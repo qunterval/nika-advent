@@ -3165,135 +3165,469 @@
     }
 
     /* ==========================================================================
-       11.06. ИНТЕРАКТИВНАЯ СКРЕТЧ-КАРТА (ДЕНЬ 2)
+       11.06. СКАЗОЧНАЯ ИГРА «НАПЁРСТКИ ДЕДА МОРОЗА» (ДЕНЬ 2)
        ========================================================================== */
-    .scratch-card-widget {
+    .shells-game-widget {
       position: relative;
       z-index: 3;
       margin: 2px auto 18px;
-      padding: 14px 12px 16px;
-      border-radius: 18px;
+      padding: 16px 14px 18px;
+      border-radius: 22px;
       background:
-        radial-gradient(ellipse at 50% 0%, rgba(255, 240, 198, 0.72) 0%, transparent 65%),
-        rgba(255, 250, 238, 0.88);
-      border: 1.6px dashed rgba(34, 108, 66, 0.45);
+        radial-gradient(ellipse at 50% 38%, rgba(255, 214, 118, 0.2) 0%, rgba(255, 178, 66, 0.05) 46%, transparent 72%),
+        radial-gradient(circle at 14% 16%, rgba(214, 52, 82, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 86% 84%, rgba(28, 124, 76, 0.18) 0%, transparent 44%),
+        linear-gradient(160deg, #101b3f 0%, #1a2c5e 52%, #0e1634 100%);
+      border: 2px solid #e6b85c;
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.9),
-        0 6px 18px rgba(32, 68, 42, 0.1);
+        0 0 0 3px rgba(16, 27, 63, 0.85),
+        0 0 0 4.5px rgba(230, 184, 92, 0.42),
+        0 14px 32px rgba(10, 14, 34, 0.42),
+        inset 0 0 26px rgba(255, 206, 102, 0.12);
       display: none;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
-    }
-
-    .scratch-card-widget.is-active {
-      display: flex;
-    }
-
-    .scratch-hint-pill {
-      font-family: var(--font-sans);
-      font-size: 0.78rem;
-      font-weight: 800;
-      color: #164b2e;
-      background: rgba(255, 252, 240, 0.9);
-      border: 1.2px solid rgba(207, 163, 78, 0.65);
-      padding: 4px 12px;
-      border-radius: 999px;
-      box-shadow: 0 2px 6px rgba(24, 62, 38, 0.08);
-    }
-
-    .scratch-stage {
-      position: relative;
-      width: min(82vw, 316px);
-      height: 164px;
-      border-radius: 16px;
+      gap: 11px;
       overflow: hidden;
-      border: 2.5px solid #d6a452;
-      box-shadow:
-        0 0 0 3px #fffdf7,
-        0 10px 22px rgba(42, 28, 12, 0.22);
-      user-select: none;
-      -webkit-user-select: none;
     }
 
-    /* Секретный купон под защитным слоем */
-    .scratch-coupon-under {
-      position: absolute;
-      inset: 0;
-      padding: 14px 16px;
-      background:
-        radial-gradient(ellipse at 50% 0%, rgba(255, 238, 184, 0.75) 0%, transparent 62%),
-        linear-gradient(155deg, #fffdf7 0%, #f8ebd0 58%, #ebd2a4 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      gap: 5px;
-    }
-
-    .scratch-coupon-under::before {
+    .shells-game-widget::before {
       content: '';
       position: absolute;
       inset: 6px;
-      border-radius: 10px;
-      border: 1.4px dashed rgba(186, 128, 52, 0.55);
+      border-radius: 16px;
+      border: 1px solid rgba(246, 214, 134, 0.34);
       pointer-events: none;
     }
 
-    .scratch-coupon-kicker {
+    .shells-game-widget.is-active {
+      display: flex;
+    }
+
+    .shells-kicker {
+      position: relative;
+      z-index: 3;
+      font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 700;
+      font-size: 1.02rem;
+      letter-spacing: 0.03em;
+      color: #ffe8a3;
+      text-shadow: 0 1px 6px rgba(6, 10, 26, 0.9);
+    }
+
+    /* Индикатор 3 раундов */
+    .shells-rounds-bar {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .shells-round-pill {
+      padding: 4px 11px;
+      border-radius: 999px;
       font-family: var(--font-sans);
-      font-size: 0.68rem;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: rgba(255, 244, 214, 0.65);
+      background: rgba(9, 15, 38, 0.65);
+      border: 1.2px solid rgba(230, 184, 92, 0.32);
+      transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .shells-round-pill.is-current {
+      color: #fff8de;
+      background: rgba(184, 36, 52, 0.45);
+      border-color: #ffd166;
+      transform: scale(1.04);
+    }
+
+    .shells-round-pill.is-won {
+      color: #4a1e07;
+      background: linear-gradient(135deg, #fff3c4 0%, #f5c65c 100%);
+      border-color: #fff8dc;
+      box-shadow: 0 0 12px rgba(255, 209, 102, 0.45);
+    }
+
+    /* Игровая сцена с 3 подарочными коробочками */
+    .shells-stage {
+      position: relative;
+      z-index: 3;
+      width: min(84vw, 340px);
+      height: 158px;
+      border-radius: 16px;
+      background:
+        radial-gradient(ellipse at 50% 45%, rgba(255, 224, 148, 0.14) 0%, transparent 66%),
+        linear-gradient(180deg, rgba(11, 18, 46, 0.78) 0%, rgba(20, 34, 78, 0.85) 74%, rgba(226, 238, 252, 0.96) 75%, #ffffff 100%);
+      border: 1.6px solid rgba(230, 184, 92, 0.55);
+      box-shadow:
+        inset 0 4px 14px rgba(4, 8, 22, 0.6),
+        0 6px 16px rgba(4, 8, 22, 0.36);
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    /* Мягкий сугроб-столик внизу сцены */
+    .shells-table-snow {
+      position: absolute;
+      left: -6%;
+      right: -6%;
+      bottom: -8px;
+      height: 44px;
+      border-radius: 50% 50% 0 0;
+      background: linear-gradient(180deg, #ffffff 0%, #dce9f8 100%);
+      border-top: 2px solid #ffffff;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Контейнер одной коробочки-напёрстка */
+    .shell-box {
+      position: absolute;
+      top: 42px;
+      left: 0;
+      width: 78px;
+      height: 88px;
+      appearance: none;
+      background: none;
+      border: none;
+      padding: 0;
+      margin: 0;
+      cursor: default;
+      z-index: 4;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      will-change: transform;
+    }
+
+    .shell-box.is-pickable {
+      cursor: pointer;
+    }
+
+    .shell-box.is-pickable:hover .shell-box-visual {
+      transform: translate3d(0, -6px, 0) scale(1.04);
+    }
+
+    .shell-box.is-pickable:active .shell-box-visual {
+      transform: translate3d(0, -2px, 0) scale(0.98);
+    }
+
+    /* Тень под коробочкой на снегу */
+    .shell-box-shadow {
+      position: absolute;
+      bottom: -3px;
+      left: 50%;
+      width: 66px;
+      height: 12px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: rgba(68, 94, 132, 0.42);
+      transition: transform 0.34s ease, opacity 0.34s ease;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .shell-box.is-lifted .shell-box-shadow {
+      transform: translateX(-50%) scale(0.72);
+      opacity: 0.24;
+    }
+
+    /* Спрятанный предмет под коробочкой (Звезда или милый пряник/конфетка) */
+    .shell-under-item {
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      width: 44px;
+      height: 44px;
+      transform: translateX(-50%) scale(0.75);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.55rem;
+      line-height: 1;
+      opacity: 0;
+      transition: opacity 0.26s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .shell-under-item.is-star {
+      background: radial-gradient(circle, #fffbe0 0%, #ffd166 58%, rgba(255, 175, 54, 0) 100%);
+      box-shadow: 0 0 18px rgba(255, 209, 102, 0.95);
+    }
+
+    .shell-under-item.is-decoy {
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.9) 0%, rgba(220, 234, 248, 0) 75%);
+    }
+
+    .shell-box.is-lifted .shell-under-item {
+      opacity: 1;
+      transform: translateX(-50%) scale(1.06);
+    }
+
+    /* Визуал самой подарочной коробочки, который плавно поднимается вверх */
+    .shell-box-visual {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .shell-box.is-lifted .shell-box-visual {
+      transform: translate3d(0, -48px, 0) rotate(-6deg);
+    }
+
+    /* Бантик на крышке */
+    .shell-bow {
+      position: relative;
+      width: 34px;
+      height: 14px;
+      margin-bottom: -3px;
+      z-index: 4;
+    }
+
+    .shell-bow::before,
+    .shell-bow::after {
+      content: '';
+      position: absolute;
+      top: 1px;
+      width: 16px;
+      height: 12px;
+      border-radius: 50% 50% 20% 50%;
+      background: linear-gradient(135deg, #fff5c4 0%, #f0c259 60%, #b5741d 100%);
+      border: 1.4px solid #6b380e;
+    }
+
+    .shell-bow::before {
+      left: 1px;
+      transform: rotate(-16deg);
+    }
+
+    .shell-bow::after {
+      right: 1px;
+      border-radius: 50% 50% 50% 20%;
+      transform: rotate(16deg);
+    }
+
+    .shell-bow-knot {
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #fff4c4;
+      border: 1.4px solid #6b380e;
+      z-index: 2;
+    }
+
+    /* Крышка коробочки */
+    .shell-lid {
+      position: relative;
+      width: 74px;
+      height: 16px;
+      border-radius: 6px;
+      border: 1.8px solid #f7dfa0;
+      box-shadow: 0 3px 6px rgba(10, 12, 28, 0.42);
+      z-index: 3;
+      overflow: hidden;
+    }
+
+    .shell-lid::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 11px;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, #fff3c4 0%, #e6b85c 100%);
+    }
+
+    /* Корпус коробочки */
+    .shell-body {
+      position: relative;
+      width: 66px;
+      height: 52px;
+      margin-top: -1px;
+      border-radius: 3px 3px 9px 9px;
+      border: 1.8px solid #f7dfa0;
+      border-top: none;
+      box-shadow:
+        inset 0 5px 8px rgba(12, 10, 24, 0.35),
+        0 6px 12px rgba(10, 14, 34, 0.45);
+      z-index: 2;
+      overflow: hidden;
+    }
+
+    .shell-body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 11px;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, #e6b85c 0%, #f5d47c 50%, #c98e2e 100%);
+    }
+
+    .shell-body::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 46%;
+      height: 9px;
+      transform: translateY(-50%);
+      background: linear-gradient(90deg, #c98e2e 0%, #f5d47c 50%, #c98e2e 100%);
+    }
+
+    /* Индивидуальные благородные цвета для каждой из 3 коробочек */
+    .shell-box.box-ruby .shell-lid,
+    .shell-box.box-ruby .shell-body {
+      background: linear-gradient(160deg, #d62b42 0%, #8f1426 100%);
+    }
+
+    .shell-box.box-emerald .shell-lid,
+    .shell-box.box-emerald .shell-body {
+      background: linear-gradient(160deg, #217a4d 0%, #10452a 100%);
+    }
+
+    .shell-box.box-sapphire .shell-lid,
+    .shell-box.box-sapphire .shell-body {
+      background: linear-gradient(160deg, #2f5e9e 0%, #173461 100%);
+    }
+
+    .shells-status-text {
+      position: relative;
+      z-index: 3;
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #fff6dc;
+      text-align: center;
+      line-height: 1.35;
+      min-height: 2.3em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6px;
+    }
+
+    .shells-action-btn {
+      position: relative;
+      z-index: 3;
+      appearance: none;
+      cursor: pointer;
+      padding: 11px 24px;
+      border-radius: 999px;
+      border: 2px solid #fff3c4;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(255, 252, 232, 0.45) 0%, transparent 65%),
+        linear-gradient(135deg, #fff2be 0%, #f5c65c 52%, #e0962a 100%);
+      color: #4d1f07;
+      font-family: var(--font-sans);
+      font-weight: 800;
+      font-size: 0.92rem;
+      letter-spacing: 0.02em;
+      box-shadow:
+        0 0 0 2px rgba(230, 184, 92, 0.45),
+        0 8px 20px rgba(4, 8, 22, 0.45),
+        inset 0 1.5px 0 #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .shells-action-btn:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 0 0 2px rgba(255, 226, 146, 0.78),
+        0 10px 24px rgba(4, 8, 22, 0.54),
+        0 0 22px rgba(255, 209, 102, 0.45),
+        inset 0 1.5px 0 #ffffff;
+    }
+
+    .shells-action-btn:active {
+      transform: scale(0.97);
+    }
+
+    .shells-action-btn.is-hidden {
+      display: none;
+    }
+
+    /* Карточка награды при победе во всех 3 раундах */
+    .shells-reward-card {
+      position: relative;
+      z-index: 3;
+      display: none;
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 16px;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(255, 246, 214, 0.9) 0%, transparent 65%),
+        linear-gradient(155deg, #fffdf7 0%, #f8ebd0 58%, #ebd2a4 100%);
+      border: 2px solid #e6b85c;
+      box-shadow:
+        inset 0 0 0 2px rgba(255, 255, 255, 0.85),
+        0 8px 20px rgba(4, 8, 22, 0.36);
+      text-align: center;
+      animation: prizeRevealPop 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .shells-reward-card.is-shown {
+      display: block;
+    }
+
+    .shells-reward-kicker {
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
       font-weight: 800;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: #a32635;
+      margin-bottom: 4px;
     }
 
-    .scratch-coupon-title {
+    .shells-reward-title {
       font-family: var(--font-display);
-      font-size: clamp(1.24rem, 4.4vw, 1.48rem);
+      font-size: clamp(1.32rem, 4.4vw, 1.58rem);
       font-weight: 700;
-      color: #164b2e;
-      line-height: 1.15;
+      color: #5c2208;
+      line-height: 1.18;
+      margin-bottom: 4px;
     }
 
-    .scratch-coupon-desc {
+    .shells-reward-desc {
       font-family: var(--font-sans);
-      font-size: 0.82rem;
+      font-size: 0.86rem;
       font-weight: 600;
-      color: #4f2c12;
-      line-height: 1.36;
-      max-width: 260px;
+      color: #6b3818;
+      line-height: 1.42;
     }
 
-    #scratch-card-canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      cursor: crosshair;
-      touch-action: none;
-      -webkit-tap-highlight-color: transparent;
-      transition: opacity 0.55s ease;
-    }
-
-    #scratch-card-canvas.is-revealed {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .scratch-status-text {
-      font-family: var(--font-sans);
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: #1d5e3a;
-      min-height: 1.2em;
-    }
-
-    .scratch-reset-test-btn {
-      display: none;
+    .shells-replay-btn {
+      margin-top: 10px;
       appearance: none;
       cursor: pointer;
       padding: 7px 16px;
@@ -3309,13 +3643,7 @@
       touch-action: manipulation;
     }
 
-    .scratch-reset-test-btn.visible {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .scratch-reset-test-btn:active {
+    .shells-replay-btn:active {
       transform: scale(0.96);
     }
 
@@ -8310,23 +8638,69 @@
         </div>
       </div>
 
-      <!-- Интерактивная скретч-карта (показывается 2 декабря) -->
-      <div class="scratch-card-widget" id="scratch-card-widget" aria-label="Скретч-карта с секретным купоном">
-        <div class="scratch-hint-pill" id="scratch-hint-pill">✨ Потри золотой слой пальцем</div>
-        <div class="scratch-stage">
-          <div class="scratch-coupon-under">
-            <div class="scratch-coupon-kicker">🎟️ Официальный купон · 2 декабря</div>
-            <div class="scratch-coupon-title" id="scratch-coupon-title">Уютный вечер вдвоём ☕🎬</div>
-            <div class="scratch-coupon-desc" id="scratch-coupon-desc">
-              Горячий какао с маршмеллоу, тёплый плед и фильм на твой выбор! Покажи мне этот купон ❤️
-            </div>
-          </div>
-          <canvas id="scratch-card-canvas" width="316" height="164" aria-label="Защитный слой скретч-карты"></canvas>
+      <!-- Интерактивная мини-игра «Напёрстки Деда Мороза» (показывается 2 декабря) -->
+      <div class="shells-game-widget" id="shells-game-widget" aria-label="Игра Напёрстки Деда Мороза">
+        <div class="shells-kicker">✦ Напёрстки Деда Мороза ✦</div>
+
+        <div class="shells-rounds-bar" aria-label="Прогресс раундов">
+          <span class="shells-round-pill is-current" id="shells-round-pill-1">Раунд 1</span>
+          <span class="shells-round-pill" id="shells-round-pill-2">Раунд 2</span>
+          <span class="shells-round-pill" id="shells-round-pill-3">Раунд 3</span>
         </div>
-        <div class="scratch-status-text" id="scratch-status-text">Сотри защитный слой, чтобы узнать сюрприз…</div>
-        <button type="button" class="scratch-reset-test-btn" id="scratch-reset-test-btn">
-          ↺ Стереть ещё раз (проверка)
+
+        <div class="shells-stage" id="shells-stage">
+          <div class="shells-table-snow" aria-hidden="true"></div>
+
+          <button type="button" class="shell-box box-ruby" id="shell-box-0" data-box="0" aria-label="Первая подарочная коробочка">
+            <span class="shell-box-shadow" aria-hidden="true"></span>
+            <span class="shell-under-item" id="shell-under-0" aria-hidden="true">⭐</span>
+            <span class="shell-box-visual" aria-hidden="true">
+              <span class="shell-bow"><span class="shell-bow-knot"></span></span>
+              <span class="shell-lid"></span>
+              <span class="shell-body"></span>
+            </span>
+          </button>
+
+          <button type="button" class="shell-box box-emerald" id="shell-box-1" data-box="1" aria-label="Вторая подарочная коробочка">
+            <span class="shell-box-shadow" aria-hidden="true"></span>
+            <span class="shell-under-item" id="shell-under-1" aria-hidden="true">🍪</span>
+            <span class="shell-box-visual" aria-hidden="true">
+              <span class="shell-bow"><span class="shell-bow-knot"></span></span>
+              <span class="shell-lid"></span>
+              <span class="shell-body"></span>
+            </span>
+          </button>
+
+          <button type="button" class="shell-box box-sapphire" id="shell-box-2" data-box="2" aria-label="Третья подарочная коробочка">
+            <span class="shell-box-shadow" aria-hidden="true"></span>
+            <span class="shell-under-item" id="shell-under-2" aria-hidden="true">🍬</span>
+            <span class="shell-box-visual" aria-hidden="true">
+              <span class="shell-bow"><span class="shell-bow-knot"></span></span>
+              <span class="shell-lid"></span>
+              <span class="shell-body"></span>
+            </span>
+          </button>
+        </div>
+
+        <div class="shells-status-text" id="shells-status-text">
+          Нажми «Начать игру» — Дед Мороз покажет, где спряталась волшебная звезда!
+        </div>
+
+        <button type="button" class="shells-action-btn" id="shells-action-btn">
+          <span>✨</span>
+          <span id="shells-action-btn-text">Начать игру (3 раунда)</span>
         </button>
+
+        <div class="shells-reward-card" id="shells-reward-card" aria-live="polite">
+          <div class="shells-reward-kicker">🎉 Победа! Все 3 раунда пройдены</div>
+          <div class="shells-reward-title">Купон на сладкий сюрприз 🌟</div>
+          <div class="shells-reward-desc">
+            Отличная интуиция! Этот купон даёт право на любую вкусняшку или маленькую радость от меня сегодня. Просто покажи мне этот экран ❤️
+          </div>
+          <button type="button" class="shells-replay-btn" id="shells-replay-btn">
+            ↺ Сыграть ещё раз
+          </button>
+        </div>
       </div>
 
       <button type="button" class="modal-close-btn" id="modal-close-btn">Спрятать в сердечко ✨</button>
@@ -8950,12 +9324,12 @@
     const GIRL_NAME_NOM = "Ника"; // Именительный падеж: Ника
     const GIRL_NAME_GEN = "Ники"; // Родительный падеж: для Ники
     const GIRL_NAME_DAT = "Нике"; // Дательный падеж: кому — Нике
-    const ENABLE_TEST_MODE_BUTTON = false; // Поставьте false, когда захотите скрыть кнопку «Режим проверки» внизу
-    const ENABLE_SKIP_LETTER_BUTTON = false; // Поставьте false, когда захотите скрыть кнопку «Пропустить письмо»
+    const ENABLE_TEST_MODE_BUTTON = false; // Режим проверки полностью скрыт
+    const ENABLE_SKIP_LETTER_BUTTON = false; // Кнопка «Пропустить письмо» скрыта
     const STORAGE_KEY = "gingerbread_advent_opened_days_v2";
     const WISH_STORAGE_KEY = "gingerbread_advent_nika_wish_v1";
     const DAY1_WHEEL_STORAGE_KEY = "gingerbread_advent_day1_wheel_v1";
-    const DAY2_SCRATCH_STORAGE_KEY = "gingerbread_advent_day2_scratch_v1";
+    const DAY2_SHELLS_STORAGE_KEY = "gingerbread_advent_day2_shells_v1";
     const WELCOME_SEEN_STORAGE_KEY = "gingerbread_advent_welcome_seen_v1";
 
     // Призы для Сказочного Колеса Фортуны 1 декабря (можешь легко поменять любой приз под себя!)
@@ -9018,8 +9392,8 @@
       },
       {
         day: 2,
-        title: "Секретный купон дня!",
-        text: "Я спрятал для тебя кое-что очень уютное под золотым слоем. Потри карточку ниже пальцем, чтобы открыть свой сюрприз на сегодня! ✨"
+        title: "Напёрстки Деда Мороза!",
+        text: "Дед Мороз спрятал волшебную путеводную звезду под одной из трёх праздничных коробочек. Проследи за ними в трёх раундах и забери свой сюрприз на 2 декабря! ✨"
       },
       {
         day: 3,
@@ -9964,7 +10338,7 @@
         </svg>`;
     }
 
-    function openCustomCard({ pill, title, text, theme = "theme-ginger", signoff, btnLabel, showWheel = false, showScratch = false }) {
+    function openCustomCard({ pill, title, text, theme = "theme-ginger", signoff, btnLabel, showWheel = false, showShells = false }) {
       if (surpriseCardEl) {
         surpriseCardEl.classList.remove("theme-ginger", "theme-pine", "theme-berry", "theme-frost", "theme-finale");
         surpriseCardEl.classList.add(theme);
@@ -9985,8 +10359,8 @@
       if (typeof day1FortuneWheel !== "undefined" && day1FortuneWheel) {
         day1FortuneWheel.configure(showWheel);
       }
-      if (typeof day2ScratchCard !== "undefined" && day2ScratchCard) {
-        day2ScratchCard.configure(showScratch);
+      if (typeof day2ShellGame !== "undefined" && day2ShellGame) {
+        day2ShellGame.configure(showShells);
       }
       modalOverlayEl.classList.add("open");
       modalCloseBtnEl.focus();
@@ -10038,12 +10412,15 @@
           : signoffs[(dayNumber - 1) % signoffs.length],
         btnLabel: isGrandFinale ? "С Новым годом! 🥂✨" : "Спрятать в сердечко ✨",
         showWheel: dayNumber === 1,
-        showScratch: dayNumber === 2
+        showShells: dayNumber === 2
       });
     }
 
     function closeSurpriseModal() {
       modalOverlayEl.classList.remove("open");
+      if (typeof day2ShellGame !== "undefined" && day2ShellGame) {
+        day2ShellGame.cleanup();
+      }
     }
     /* ==========================================================================
        КОЛЕСО ФОРТУНЫ С ПРИЗОМ (1 ДЕКАБРЯ)
@@ -10417,214 +10794,397 @@
     })();
 
     /* ==========================================================================
-       СКРЕТЧ-КАРТА С СЕКРЕТНЫМ КУПОНОМ (2 ДЕКАБРЯ)
+       СКАЗОЧНАЯ ИГРА «НАПЁРСТКИ ДЕДА МОРОЗА» (2 ДЕКАБРЯ)
        ========================================================================== */
-    const day2ScratchCard = (() => {
-      const widgetEl = document.getElementById("scratch-card-widget");
-      const canvas = document.getElementById("scratch-card-canvas");
-      const hintPillEl = document.getElementById("scratch-hint-pill");
-      const statusTextEl = document.getElementById("scratch-status-text");
-      const resetTestBtn = document.getElementById("scratch-reset-test-btn");
+    const day2ShellGame = (() => {
+      const widgetEl = document.getElementById("shells-game-widget");
+      const stageEl = document.getElementById("shells-stage");
+      const statusTextEl = document.getElementById("shells-status-text");
+      const actionBtnEl = document.getElementById("shells-action-btn");
+      const actionBtnTextEl = document.getElementById("shells-action-btn-text");
+      const rewardCardEl = document.getElementById("shells-reward-card");
+      const replayBtnEl = document.getElementById("shells-replay-btn");
+      const roundPills = [
+        document.getElementById("shells-round-pill-1"),
+        document.getElementById("shells-round-pill-2"),
+        document.getElementById("shells-round-pill-3")
+      ];
+      const boxEls = [
+        document.getElementById("shell-box-0"),
+        document.getElementById("shell-box-1"),
+        document.getElementById("shell-box-2")
+      ];
+      const underEls = [
+        document.getElementById("shell-under-0"),
+        document.getElementById("shell-under-1"),
+        document.getElementById("shell-under-2")
+      ];
 
-      if (!widgetEl || !canvas) {
-        return { configure: () => {} };
+      if (!widgetEl || !stageEl || boxEls.some((b) => !b)) {
+        return { configure: () => {}, cleanup: () => {} };
       }
 
-      const ctx = canvas.getContext("2d", { willReadFrequently: true });
-      const logicalW = 316;
-      const logicalH = 164;
-      let isDrawing = false;
-      let isRevealed = false;
-      let lastPoint = null;
-      let moveCounter = 0;
+      // Настройки 3 раундов: количество перестановок и длительность одной перестановки (мс)
+      const ROUNDS_CONFIG = [
+        { swaps: 4, duration: 460 },
+        { swaps: 6, duration: 360 },
+        { swaps: 8, duration: 290 }
+      ];
 
-      function loadRevealed() {
+      // slotOfBox[boxIndex] = текущая позиция (0 = левая, 1 = центр, 2 = правая)
+      let slotOfBox = [0, 1, 2];
+      let winningBoxIdx = 1;
+      let currentRound = 1; // 1..3
+      let phase = "idle"; // idle | preview | shuffling | picking | result | won
+      let timers = [];
+      let rafId = null;
+
+      function schedule(fn, ms) {
+        const id = setTimeout(fn, ms);
+        timers.push(id);
+        return id;
+      }
+
+      function cleanup() {
+        timers.forEach((id) => clearTimeout(id));
+        timers = [];
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        boxEls.forEach((el) => {
+          el.classList.remove("is-pickable");
+          el.style.zIndex = "4";
+        });
+      }
+
+      function loadWon() {
         try {
-          return localStorage.getItem(DAY2_SCRATCH_STORAGE_KEY) === "1";
+          return localStorage.getItem(DAY2_SHELLS_STORAGE_KEY) === "1";
         } catch (_) {
           return false;
         }
       }
 
-      function saveRevealed() {
+      function saveWon() {
         try {
-          localStorage.setItem(DAY2_SCRATCH_STORAGE_KEY, "1");
+          localStorage.setItem(DAY2_SHELLS_STORAGE_KEY, "1");
         } catch (_) {}
       }
 
-      function paintFoil() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.floor(logicalW * dpr);
-        canvas.height = Math.floor(logicalH * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.globalCompositeOperation = "source-over";
-
-        // Переливающаяся золотая фольга
-        const grad = ctx.createLinearGradient(0, 0, logicalW, logicalH);
-        grad.addColorStop(0, "#f5d782");
-        grad.addColorStop(0.28, "#d49a3a");
-        grad.addColorStop(0.55, "#fae29c");
-        grad.addColorStop(0.82, "#c28628");
-        grad.addColorStop(1, "#e8be63");
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, logicalW, logicalH);
-
-        // Тонкий диагональный блеск фольги
-        ctx.save();
-        ctx.strokeStyle = "rgba(255, 252, 232, 0.28)";
-        ctx.lineWidth = 6;
-        for (let x = -logicalH; x < logicalW + logicalH; x += 22) {
-          ctx.beginPath();
-          ctx.moveTo(x, 0);
-          ctx.lineTo(x + logicalH, logicalH);
-          ctx.stroke();
-        }
-        ctx.restore();
-
-        // Внутренняя тонкая рамка и праздничные звёздочки на фольге
-        ctx.strokeStyle = "rgba(116, 62, 12, 0.35)";
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(7, 7, logicalW - 14, logicalH - 14);
-
-        ctx.fillStyle = "rgba(255, 250, 224, 0.72)";
-        ctx.font = "16px Nunito, sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        const decoPts = [[30, 30], [286, 30], [30, 134], [286, 134], [158, 28], [158, 136]];
-        decoPts.forEach(([x, y], i) => {
-          ctx.fillText(i % 2 === 0 ? "✦" : "❄", x, y);
-        });
-
-        // Приглашающая надпись поверх фольги
-        ctx.fillStyle = "#5c290a";
-        ctx.font = "800 17px Nunito, sans-serif";
-        ctx.fillText("✨ СОТРИ ПАЛЬЦЕМ ✨", logicalW / 2, logicalH / 2 - 8);
-        ctx.font = "700 12px Nunito, sans-serif";
-        ctx.fillStyle = "rgba(92, 41, 10, 0.82)";
-        ctx.fillText("Под золотым слоем спрятан купон", logicalW / 2, logicalH / 2 + 15);
-
-        canvas.classList.remove("is-revealed");
-        isRevealed = false;
-        moveCounter = 0;
-        if (hintPillEl) hintPillEl.textContent = "✨ Потри золотой слой пальцем";
-        if (statusTextEl) statusTextEl.textContent = "Сотри защитный слой, чтобы узнать сюрприз…";
-        if (resetTestBtn) resetTestBtn.classList.remove("visible");
+      function playSwapSwoosh() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(420, now + 0.11);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.032, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        } catch (_) {}
       }
 
-      function markRevealed(withSound) {
-        isRevealed = true;
-        isDrawing = false;
-        canvas.classList.add("is-revealed");
+      function getSlotX(slot) {
+        const stageW = stageEl.clientWidth || 320;
+        const boxW = 78;
+        const padding = Math.max(12, Math.floor((stageW - boxW * 3) / 4));
+        const step = (stageW - padding * 2 - boxW) / 2;
+        return Math.round(padding + slot * step);
+      }
+
+      function setBoxTransform(boxIdx, x, y = 0) {
+        boxEls[boxIdx].style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      }
+
+      function snapBoxesToSlots() {
+        for (let b = 0; b < 3; b++) {
+          setBoxTransform(b, getSlotX(slotOfBox[b]), 0);
+        }
+      }
+
+      function updateRoundPills(activeRound, allWon = false) {
+        roundPills.forEach((pill, idx) => {
+          if (!pill) return;
+          const rNum = idx + 1;
+          pill.classList.remove("is-current", "is-won");
+          if (allWon || rNum < activeRound) {
+            pill.classList.add("is-won");
+            pill.textContent = `⭐ Раунд ${rNum}`;
+          } else if (rNum === activeRound) {
+            pill.classList.add("is-current");
+            pill.textContent = `Раунд ${rNum}`;
+          } else {
+            pill.textContent = `Раунд ${rNum}`;
+          }
+        });
+      }
+
+      function setAllLifted(lifted) {
+        boxEls.forEach((el) => el.classList.toggle("is-lifted", lifted));
+      }
+
+      function assignUnderItems(starBoxIdx) {
+        const decoys = ["🍪", "🍬"];
+        let decoyPtr = 0;
+        for (let b = 0; b < 3; b++) {
+          const u = underEls[b];
+          if (!u) continue;
+          if (b === starBoxIdx) {
+            u.textContent = "⭐";
+            u.classList.add("is-star");
+            u.classList.remove("is-decoy");
+          } else {
+            u.textContent = decoys[decoyPtr % decoys.length];
+            decoyPtr += 1;
+            u.classList.remove("is-star");
+            u.classList.add("is-decoy");
+          }
+        }
+      }
+
+      function animateSingleSwap(boxA, boxB, duration, onDone) {
+        const slotA = slotOfBox[boxA];
+        const slotB = slotOfBox[boxB];
+        const startXA = getSlotX(slotA);
+        const startXB = getSlotX(slotB);
+        const arcHeight = 20;
+
+        boxEls[boxA].style.zIndex = "6";
+        boxEls[boxB].style.zIndex = "3";
+        playSwapSwoosh();
+
+        const startTime = performance.now();
+        function step(now) {
+          const rawT = Math.min(1, (now - startTime) / duration);
+          // Плавная синусоидальная интерполяция easeInOutCubic
+          const t = rawT < 0.5
+            ? 4 * rawT * rawT * rawT
+            : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
+
+          const arc = Math.sin(rawT * Math.PI) * arcHeight;
+          const curXA = startXA + (startXB - startXA) * t;
+          const curXB = startXB + (startXA - startXB) * t;
+
+          setBoxTransform(boxA, curXA, -arc);
+          setBoxTransform(boxB, curXB, arc);
+
+          if (rawT < 1) {
+            rafId = requestAnimationFrame(step);
+          } else {
+            rafId = null;
+            slotOfBox[boxA] = slotB;
+            slotOfBox[boxB] = slotA;
+            boxEls[boxA].style.zIndex = "4";
+            boxEls[boxB].style.zIndex = "4";
+            snapBoxesToSlots();
+            onDone();
+          }
+        }
+        rafId = requestAnimationFrame(step);
+      }
+
+      function runShuffleSequence(totalSwaps, duration, onComplete) {
+        phase = "shuffling";
+        let remaining = totalSwaps;
+        let lastPairKey = "";
+
+        function nextSwap() {
+          if (remaining <= 0) {
+            onComplete();
+            return;
+          }
+          remaining -= 1;
+
+          // Выбираем два разных индекса коробочек, не повторяя ту же пару дважды подряд
+          const pairs = [
+            [0, 1],
+            [1, 2],
+            [0, 2]
+          ];
+          const candidates = pairs.filter(([a, b]) => `${a}-${b}` !== lastPairKey);
+          const [boxA, boxB] = candidates[Math.floor(Math.random() * candidates.length)];
+          lastPairKey = `${boxA}-${boxB}`;
+
+          animateSingleSwap(boxA, boxB, duration, () => {
+            schedule(nextSwap, 55);
+          });
+        }
+
+        nextSwap();
+      }
+
+      function startRound(roundNum) {
+        cleanup();
+        currentRound = roundNum;
+        updateRoundPills(currentRound, false);
+
+        if (rewardCardEl) rewardCardEl.classList.remove("is-shown");
+        if (actionBtnEl) actionBtnEl.classList.add("is-hidden");
+
+        // Выбираем случайную коробочку, под которую прячется звезда
+        winningBoxIdx = Math.floor(Math.random() * 3);
+        assignUnderItems(winningBoxIdx);
+        snapBoxesToSlots();
+
+        // Шаг 1: Поднимаем все коробочки и показываем звезду
+        phase = "preview";
+        if (statusTextEl) {
+          statusTextEl.textContent = `Раунд ${currentRound} из 3 · Запоминай, где спряталась звезда… ⭐`;
+        }
+        setAllLifted(true);
+
+        // Шаг 2: Опускаем коробочки и начинаем перемешивание
+        schedule(() => {
+          setAllLifted(false);
+          if (statusTextEl) {
+            statusTextEl.textContent = "Следи внимательно за коробочками… ✨";
+          }
+
+          schedule(() => {
+            const cfg = ROUNDS_CONFIG[currentRound - 1] || ROUNDS_CONFIG[0];
+            runShuffleSequence(cfg.swaps, cfg.duration, () => {
+              phase = "picking";
+              boxEls.forEach((el) => el.classList.add("is-pickable"));
+              if (statusTextEl) {
+                statusTextEl.textContent = `👆 Нажми на коробочку со звездой! (Раунд ${currentRound} из 3)`;
+              }
+            });
+          }, 420);
+        }, 1250);
+      }
+
+      function showVictoryState(withSound) {
+        phase = "won";
+        updateRoundPills(3, true);
+        boxEls.forEach((el) => el.classList.remove("is-pickable"));
+        if (actionBtnEl) actionBtnEl.classList.add("is-hidden");
+        if (statusTextEl) {
+          statusTextEl.textContent = "Браво! Все три волшебные звезды найдены! 🌟";
+        }
+        if (rewardCardEl) {
+          rewardCardEl.classList.add("is-shown");
+        }
         if (!isTestMode) {
-          saveRevealed();
+          saveWon();
         }
         if (withSound) {
-          playChimeSound(false);
-        }
-        if (hintPillEl) hintPillEl.textContent = "🎉 Купон открыт!";
-        if (statusTextEl) statusTextEl.textContent = "Покажи мне этот экран, чтобы забрать сюрприз ❤️";
-        if (resetTestBtn) {
-          resetTestBtn.classList.toggle("visible", isTestMode);
+          playChimeSound(true);
         }
       }
 
-      function getCanvasPoint(e) {
-        const rect = canvas.getBoundingClientRect();
-        return {
-          x: ((e.clientX - rect.left) / rect.width) * logicalW,
-          y: ((e.clientY - rect.top) / rect.height) * logicalH
-        };
-      }
+      function handleBoxChoice(chosenBoxIdx) {
+        if (phase !== "picking") return;
+        phase = "result";
+        boxEls.forEach((el) => el.classList.remove("is-pickable"));
 
-      function scratchAt(pt) {
-        ctx.globalCompositeOperation = "destination-out";
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        ctx.lineWidth = 34;
+        // Поднимаем выбранную коробочку
+        boxEls[chosenBoxIdx].classList.add("is-lifted");
 
-        if (lastPoint) {
-          ctx.beginPath();
-          ctx.moveTo(lastPoint.x, lastPoint.y);
-          ctx.lineTo(pt.x, pt.y);
-          ctx.stroke();
+        if (chosenBoxIdx === winningBoxIdx) {
+          if (currentRound < 3) {
+            playChimeSound(false);
+            updateRoundPills(currentRound + 1, false);
+            if (statusTextEl) {
+              statusTextEl.textContent = `Угадала! ✨ Готовимся к раунду ${currentRound + 1}…`;
+            }
+            schedule(() => {
+              setAllLifted(false);
+              schedule(() => {
+                startRound(currentRound + 1);
+              }, 380);
+            }, 1150);
+          } else {
+            showVictoryState(true);
+          }
         } else {
-          ctx.beginPath();
-          ctx.arc(pt.x, pt.y, 17, 0, Math.PI * 2);
-          ctx.fill();
+          // Мимо — показываем, что под выбранной пряник, а затем приоткрываем настоящую звезду
+          if (statusTextEl) {
+            statusTextEl.textContent = "Ой, тут спрятался имбирный пряник! 🍪 Смотри, где была звезда…";
+          }
+          schedule(() => {
+            boxEls[winningBoxIdx].classList.add("is-lifted");
+            schedule(() => {
+              if (statusTextEl) {
+                statusTextEl.textContent = `Ничего страшного! Попробуй раунд ${currentRound} ещё раз ✨`;
+              }
+              if (actionBtnTextEl) {
+                actionBtnTextEl.textContent = `↺ Попробовать раунд ${currentRound} снова`;
+              }
+              if (actionBtnEl) {
+                actionBtnEl.classList.remove("is-hidden");
+              }
+            }, 900);
+          }, 700);
         }
-        lastPoint = pt;
       }
 
-      function checkScratchedPercent() {
-        try {
-          const w = canvas.width;
-          const h = canvas.height;
-          const data = ctx.getImageData(0, 0, w, h).data;
-          let cleared = 0;
-          let total = 0;
-          // Сэмплируем каждый 16-й пиксель для быстрой работы на телефоне
-          for (let i = 3; i < data.length; i += 64) {
-            total += 1;
-            if (data[i] < 60) cleared += 1;
-          }
-          if (total > 0 && cleared / total >= 0.45) {
-            markRevealed(true);
-          }
-        } catch (_) {}
-      }
-
-      canvas.addEventListener("pointerdown", (e) => {
-        if (isRevealed) return;
-        isDrawing = true;
-        lastPoint = null;
-        if (typeof canvas.setPointerCapture === "function") {
-          try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
-        }
-        scratchAt(getCanvasPoint(e));
+      boxEls.forEach((btn, idx) => {
+        btn.addEventListener("click", () => handleBoxChoice(idx));
       });
 
-      canvas.addEventListener("pointermove", (e) => {
-        if (!isDrawing || isRevealed) return;
-        scratchAt(getCanvasPoint(e));
-        moveCounter += 1;
-        if (moveCounter % 6 === 0) {
-          checkScratchedPercent();
-        }
-      });
-
-      const stopDrawing = () => {
-        if (!isDrawing) return;
-        isDrawing = false;
-        lastPoint = null;
-        if (!isRevealed) {
-          checkScratchedPercent();
-        }
-      };
-
-      canvas.addEventListener("pointerup", stopDrawing);
-      canvas.addEventListener("pointercancel", stopDrawing);
-
-      if (resetTestBtn) {
-        resetTestBtn.addEventListener("click", () => {
-          paintFoil();
+      if (actionBtnEl) {
+        actionBtnEl.addEventListener("click", () => {
+          startRound(currentRound);
         });
       }
 
+      if (replayBtnEl) {
+        replayBtnEl.addEventListener("click", () => {
+          slotOfBox = [0, 1, 2];
+          snapBoxesToSlots();
+          setAllLifted(false);
+          startRound(1);
+        });
+      }
+
+      window.addEventListener("resize", () => {
+        if (widgetEl.classList.contains("is-active") && phase !== "shuffling") {
+          snapBoxesToSlots();
+        }
+      });
+
       function configure(show) {
+        cleanup();
         widgetEl.classList.toggle("is-active", Boolean(show));
         if (!show) return;
 
-        if (!isTestMode && loadRevealed()) {
-          paintFoil();
-          markRevealed(false);
+        slotOfBox = [0, 1, 2];
+        // Раскладываем коробочки после отрисовки модального окна
+        requestAnimationFrame(() => {
+          snapBoxesToSlots();
+        });
+
+        if (!isTestMode && loadWon()) {
+          winningBoxIdx = 1;
+          assignUnderItems(winningBoxIdx);
+          setAllLifted(false);
+          boxEls[winningBoxIdx].classList.add("is-lifted");
+          showVictoryState(false);
         } else {
-          paintFoil();
+          currentRound = 1;
+          phase = "idle";
+          setAllLifted(false);
+          updateRoundPills(1, false);
+          if (rewardCardEl) rewardCardEl.classList.remove("is-shown");
+          if (actionBtnTextEl) actionBtnTextEl.textContent = "Начать игру (3 раунда)";
+          if (actionBtnEl) actionBtnEl.classList.remove("is-hidden");
+          if (statusTextEl) {
+            statusTextEl.textContent = "Нажми «Начать игру» — Дед Мороз покажет, где спряталась волшебная звезда!";
+          }
         }
       }
 
-      return { configure };
+      return { configure, cleanup };
     })();
-
 
     function handleDayClick(dayNumber) {
       if (!isDayUnlocked(dayNumber)) {
