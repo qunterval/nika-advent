@@ -2523,15 +2523,7 @@
       transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .surprise-card::before {
-      content: '';
-      position: absolute;
-      inset: 7px;
-      border-radius: 17px;
-      border: 1.2px solid rgba(206, 152, 72, 0.44);
-      pointer-events: none;
-      z-index: 1;
-    }
+    /* Внутренняя рамка убрана для идеального скролла без обрывов посередине */
 
     .modal-overlay.open .surprise-card {
       transform: scale(1) translateY(0);
@@ -2639,10 +2631,7 @@
         inset 0 0 42px rgba(255, 204, 102, 0.16);
     }
 
-    .surprise-card.theme-finale::before {
-      border-color: rgba(255, 226, 148, 0.54);
-      box-shadow: inset 0 0 0 3px rgba(12, 18, 44, 0.48), inset 0 0 0 4px rgba(255, 214, 120, 0.24);
-    }
+
 
     /* Праздничная верхняя гирлянда-шапка внутри окна сюрприза */
     .surprise-top-banner {
@@ -2673,17 +2662,7 @@
       opacity: 0.55;
     }
 
-    /* Золотые уголки внизу карточки */
-    .surprise-corner {
-      position: absolute;
-      width: 26px;
-      height: 26px;
-      pointer-events: none;
-      z-index: 2;
-      opacity: 0.78;
-    }
-    .surprise-corner.bl { bottom: 10px; left: 10px; transform: scaleY(-1); }
-    .surprise-corner.br { bottom: 10px; right: 10px; transform: scale(-1); }
+    .surprise-corner { display: none; }
 
     .modal-day-pill {
       position: relative;
@@ -3648,6 +3627,479 @@
     }
 
     /* ==========================================================================
+       11.07. СКВОЗНОЙ КВЕСТ «ТАЙНЫ ДОМИКА» (0/7) И ДНЕВНИК СЛЕДОПЫТА
+       ========================================================================== */
+    .hud-secrets-btn {
+      position: relative;
+      z-index: 2;
+      margin-top: 10px;
+      width: 100%;
+      appearance: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, rgba(11, 18, 44, 0.78) 0%, rgba(26, 40, 86, 0.72) 100%);
+      border: 1.3px solid rgba(246, 212, 134, 0.45);
+      color: #fff6dc;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 800;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .hud-secrets-btn:hover {
+      border-color: #ffd166;
+      background: linear-gradient(135deg, rgba(18, 28, 66, 0.9) 0%, rgba(36, 52, 108, 0.85) 100%);
+      transform: translateY(-1px);
+    }
+
+    .hud-secrets-btn:active {
+      transform: scale(0.985);
+    }
+
+    .hud-secrets-btn.is-complete {
+      background: linear-gradient(135deg, rgba(196, 44, 62, 0.48) 0%, rgba(230, 168, 52, 0.42) 100%);
+      border-color: #ffd982;
+      box-shadow: 0 0 14px rgba(255, 209, 102, 0.3);
+    }
+
+    .hud-secrets-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hud-secrets-num {
+      color: var(--gold-glow);
+      font-size: 1.05em;
+    }
+
+    .hud-secrets-cta {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #ffe6a3;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 209, 102, 0.14);
+      border: 1px solid rgba(255, 209, 102, 0.36);
+      white-space: nowrap;
+    }
+
+    .porch-potted-tree.interactive-tree-trigger {
+      pointer-events: auto;
+      cursor: pointer;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .porch-potted-tree.interactive-tree-trigger:hover {
+      transform: translateY(-3px) scale(1.06);
+    }
+
+    .porch-potted-tree.interactive-tree-trigger:active {
+      transform: scale(0.96);
+    }
+
+    /* Список 7 тайн в модальном окне «Дневник следопыта» */
+    .secrets-progress-summary {
+      position: relative;
+      z-index: 3;
+      margin: 0 auto 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .secrets-progress-track {
+      width: 100%;
+      max-width: 300px;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(94, 48, 18, 0.16);
+      border: 1px solid rgba(196, 142, 68, 0.45);
+      overflow: hidden;
+    }
+
+    .secrets-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #e07a22 0%, #f4c454 60%, #fff0a8 100%);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .secrets-grid {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .secret-slot-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 9px 12px;
+      border-radius: 14px;
+      background: rgba(255, 252, 244, 0.72);
+      border: 1.4px dashed rgba(182, 128, 66, 0.42);
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .secret-slot-item.is-found {
+      background: linear-gradient(135deg, rgba(255, 250, 234, 0.96) 0%, rgba(252, 236, 198, 0.88) 100%);
+      border: 1.5px solid #d6a452;
+      box-shadow: 0 3px 10px rgba(132, 74, 22, 0.1);
+    }
+
+    .secret-slot-item.is-active {
+      background: linear-gradient(135deg, #fffdf8 0%, #fff3d6 100%);
+      border: 1.8px solid #c94a28;
+      box-shadow:
+        0 4px 14px rgba(168, 52, 28, 0.16),
+        inset 0 1px 0 #ffffff;
+    }
+
+    .secret-slot-item.is-locked {
+      opacity: 0.66;
+      background: rgba(248, 238, 218, 0.5);
+      border: 1.3px dashed rgba(166, 118, 66, 0.36);
+    }
+
+    .secret-slot-badge {
+      display: inline-block;
+      margin-bottom: 3px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: var(--font-sans);
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, #b82434 0%, #8e1524 100%);
+      color: #fff6dc;
+    }
+
+    .secret-slot-item.is-active .secret-slot-icon {
+      background: linear-gradient(135deg, #ffe9b3 0%, #f5b942 100%);
+      border-color: #b84a1e;
+    }
+
+    .secret-slot-item.is-active .secret-slot-title {
+      color: #6b1d0e;
+    }
+
+    .secret-slot-item.is-active .secret-slot-hint {
+      color: #4f2612;
+      font-weight: 700;
+    }
+
+    .secret-slot-icon {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.12rem;
+      background: rgba(145, 92, 46, 0.12);
+      border: 1.4px solid rgba(182, 128, 66, 0.35);
+    }
+
+    .secret-slot-item.is-found .secret-slot-icon {
+      background: linear-gradient(135deg, #fff5c8 0%, #f2c14e 100%);
+      border-color: #c28524;
+    }
+
+    .secret-slot-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .secret-slot-title {
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #5c240c;
+      line-height: 1.2;
+    }
+
+    .secret-slot-item:not(.is-found) .secret-slot-title {
+      color: #7c4d2e;
+    }
+
+    .secret-slot-hint {
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #7d5336;
+      line-height: 1.3;
+      margin-top: 2px;
+    }
+
+    .secret-slot-check {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #187544;
+      flex-shrink: 0;
+    }
+
+    .secrets-superprize-box {
+      position: relative;
+      z-index: 3;
+      margin-bottom: 16px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: linear-gradient(155deg, #121c44 0%, #1e2d64 55%, #11183a 100%);
+      border: 2px solid #f4cc72;
+      color: #fff5de;
+      text-align: center;
+      box-shadow: 0 8px 22px rgba(10, 14, 34, 0.3);
+    }
+
+    .secrets-superprize-box.is-locked {
+      background: rgba(255, 250, 238, 0.82);
+      border: 1.5px dashed rgba(176, 118, 52, 0.52);
+      color: #6b3818;
+      box-shadow: none;
+    }
+
+    .secrets-superprize-title {
+      font-family: var(--font-display);
+      font-size: 1.26rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #ffe8a3;
+    }
+
+    .secrets-superprize-box.is-locked .secrets-superprize-title {
+      color: #6b290c;
+    }
+
+    .secrets-superprize-desc {
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      line-height: 1.4;
+      margin-bottom: 10px;
+    }
+
+    .secrets-superprize-box.is-locked .secrets-superprize-desc {
+      margin-bottom: 0;
+    }
+
+    .secrets-claim-btn {
+      appearance: none;
+      cursor: pointer;
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: 1.8px solid #fff5cc;
+      background: linear-gradient(135deg, #fff3c4 0%, #f5c65c 55%, #e0962a 100%);
+      color: #4d1f07;
+      font-family: var(--font-sans);
+      font-weight: 800;
+      font-size: 0.88rem;
+      box-shadow: 0 6px 16px rgba(4, 8, 22, 0.42);
+      transition: transform 0.18s ease;
+      touch-action: manipulation;
+    }
+
+    .secrets-claim-btn:hover {
+      transform: translateY(-1.5px);
+    }
+
+    .secrets-claim-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* ==========================================================================
+       11.08. УЮТНАЯ МАСТЕРСКАЯ «НАРЯДИ СВОЮ МИНИ-ЁЛОЧКУ»
+       ========================================================================== */
+    .tree-studio-card {
+      width: min(95vw, 510px);
+    }
+
+    .tree-studio-stage {
+      position: relative;
+      z-index: 3;
+      margin: 2px auto 12px;
+      padding: 14px 12px 12px;
+      border-radius: 20px;
+      background:
+        radial-gradient(ellipse at 50% 34%, rgba(255, 214, 118, 0.22) 0%, rgba(255, 178, 66, 0.05) 48%, transparent 74%),
+        linear-gradient(160deg, #0f193c 0%, #1a2c5e 56%, #0d1634 100%);
+      border: 2px solid #e6b85c;
+      box-shadow:
+        0 0 0 3px rgba(15, 25, 60, 0.82),
+        0 12px 26px rgba(10, 14, 34, 0.34),
+        inset 0 0 24px rgba(255, 206, 102, 0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mini-tree-svg {
+      width: min(74vw, 250px);
+      height: auto;
+      display: block;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    .tree-spot-group {
+      cursor: pointer;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .tree-spot-ring {
+      fill: rgba(255, 246, 204, 0.18);
+      stroke: rgba(255, 224, 138, 0.72);
+      stroke-width: 1.4;
+      stroke-dasharray: 2.5 2.5;
+      transition: fill 0.18s ease, stroke-opacity 0.18s ease;
+    }
+
+    .tree-spot-group:hover .tree-spot-ring {
+      fill: rgba(255, 224, 138, 0.36);
+      stroke: #ffffff;
+    }
+
+    .tree-spot-group.has-ornament .tree-spot-ring {
+      fill: transparent;
+      stroke: transparent;
+    }
+
+    .tree-spot-group.has-ornament:hover .tree-spot-ring {
+      stroke: rgba(255, 244, 200, 0.65);
+    }
+
+    .tree-palette-label {
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #ffe8a3;
+      text-transform: uppercase;
+    }
+
+    .tree-palette-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      width: 100%;
+    }
+
+    .tree-toy-btn {
+      appearance: none;
+      cursor: pointer;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1.6px solid rgba(246, 214, 134, 0.42);
+      background: rgba(10, 17, 42, 0.76);
+      color: #fffaf0;
+      font-size: 1.12rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .tree-toy-btn:hover {
+      transform: translateY(-1.5px);
+      border-color: #ffd166;
+    }
+
+    .tree-toy-btn.is-selected {
+      background: linear-gradient(135deg, #fff2be 0%, #f2c14e 100%);
+      border-color: #ffffff;
+      box-shadow: 0 0 12px rgba(255, 209, 102, 0.6);
+      transform: scale(1.08);
+    }
+
+    .tree-switches-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      width: 100%;
+      padding-top: 4px;
+    }
+
+    .tree-switch-btn {
+      appearance: none;
+      cursor: pointer;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1.4px solid rgba(246, 214, 134, 0.56);
+      background: rgba(16, 27, 63, 0.85);
+      color: #fff4d2;
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .tree-switch-btn:hover {
+      border-color: #ffd166;
+      background: rgba(28, 44, 96, 0.95);
+      transform: translateY(-1px);
+    }
+
+    .tree-switch-btn:active {
+      transform: scale(0.96);
+    }
+
+    .tree-switch-btn.magic {
+      background: linear-gradient(135deg, #fff2be 0%, #f5c65c 55%, #e0962a 100%);
+      color: #4d1f07;
+      border-color: #fff8dc;
+    }
+
+    .tree-praise-note {
+      position: relative;
+      z-index: 3;
+      margin: 0 auto 14px;
+      padding: 9px 14px;
+      border-radius: 14px;
+      background: rgba(255, 253, 245, 0.86);
+      border: 1.3px dashed rgba(34, 108, 66, 0.44);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #164b2e;
+      line-height: 1.35;
+    }
+
+    /* ==========================================================================
        11.1. ВСТУПИТЕЛЬНЫЙ ЭКРАН С НОВОГОДНИМ КОНВЕРТОМ И УЮТНЫМИ ПИСЬМАМИ
        ========================================================================== */
     .welcome-flow-container {
@@ -4294,16 +4746,7 @@
         transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Тонкая ажурная внутренняя рамка внутри письма */
-    .letter-card::before {
-      content: '';
-      position: absolute;
-      inset: 7px;
-      border-radius: 12px;
-      border: 1px solid rgba(188, 134, 62, 0.36);
-      pointer-events: none;
-      z-index: 1;
-    }
+
 
     .letter-card.is-hidden {
       display: none;
@@ -4331,14 +4774,7 @@
     }
 
     /* Золотые барочные уголки внутри письма (не задевают текст!) */
-    .paper-corner-flourish {
-      position: absolute;
-      width: 28px;
-      height: 28px;
-      pointer-events: none;
-      z-index: 2;
-      opacity: 0.72;
-    }
+    .paper-corner-flourish { display: none; }
     .paper-corner-flourish.bl { bottom: 10px; left: 10px; transform: scaleY(-1); }
     .paper-corner-flourish.br { bottom: 10px; right: 10px; transform: scale(-1); }
 
@@ -4382,15 +4818,7 @@
       transition: opacity .48s ease, transform .52s cubic-bezier(.22,1,.36,1);
     }
 
-    .december-welcome-card::before {
-      content: '';
-      position: absolute;
-      inset: 7px;
-      border-radius: 14px;
-      border: 1px solid rgba(188, 134, 62, 0.36);
-      pointer-events: none;
-      z-index: 1;
-    }
+
 
     .december-welcome-card.is-hidden { display: none; }
     .december-welcome-card.is-visible { opacity: 1; transform: translateY(0) scale(1); }
@@ -6327,6 +6755,13 @@
       <div class="progress-track" aria-hidden="true">
         <div class="progress-fill" id="progress-fill"></div>
       </div>
+      <button type="button" class="hud-secrets-btn" id="secrets-hud-btn" title="Открыть дневник тайн домика">
+        <span class="hud-secrets-left">
+          <span id="secrets-hud-icon">🔍</span>
+          <span>Тайны домика: <span class="hud-secrets-num" id="secrets-found-count">0</span> / 7</span>
+        </span>
+        <span class="hud-secrets-cta" id="secrets-hud-cta">Подсказки ✨</span>
+      </button>
     </div>
   </header>
 
@@ -6579,8 +7014,16 @@
               <circle class="chimney-puff p4" cx="732" cy="-48" r="48" fill="url(#smokeGrad)" />
             </g>
 
-            <!-- Кирпично-пряничная труба с золотым пояском и пышной снежной шапкой -->
-            <g transform="translate(632, 62)">
+            <!-- Кирпично-пряничная труба с золотым пояском и пышной снежной шапкой (секретная пасхалка) -->
+            <g
+              id="roof-chimney-secret"
+              class="interactive-scene-prop"
+              transform="translate(632, 62)"
+              role="button"
+              tabindex="0"
+              aria-label="Секретная пряничная труба на крыше"
+            >
+              <rect x="-10" y="-12" width="84" height="92" fill="transparent" />
               <rect x="4" y="18" width="56" height="74" rx="5" fill="url(#chimneyBrickGrad)" stroke="#3b1406" stroke-width="3" />
               <!-- Рельефная кирпичная кладка -->
               <g stroke="#f6dfae" stroke-width="1.4" opacity="0.5" stroke-linecap="round">
@@ -6873,8 +7316,16 @@
               <circle cx="0" cy="4" r="5" fill="url(#baubleGold3D)" stroke="#5e240e" stroke-width="1" />
             </g>
 
-            <!-- Сияющая гранёная вифлеемская звезда на пике крыши -->
-            <g transform="translate(460, 8)">
+            <!-- Сияющая гранёная вифлеемская звезда на пике крыши (секретная пасхалка) -->
+            <g
+              id="roof-star-secret"
+              class="interactive-scene-prop"
+              transform="translate(460, 8)"
+              role="button"
+              tabindex="0"
+              aria-label="Путеводная звезда на макушке крыши"
+            >
+              <circle cx="0" cy="0" r="38" fill="transparent" />
               <circle cx="0" cy="0" r="42" fill="url(#roofBulbHalo)" />
               <g stroke="#fff4c4" stroke-width="1.6" stroke-linecap="round" opacity="0.85">
                 <line x1="0" y1="-36" x2="0" y2="-28" />
@@ -7028,7 +7479,7 @@
             </div>
 
             <!-- Нарядная мини-ёлочка в карамельном кашпо слева от двери -->
-            <svg class="porch-potted-tree" viewBox="0 0 76 114" aria-hidden="true">
+            <svg class="porch-potted-tree interactive-tree-trigger" id="porch-tree-left" viewBox="0 0 76 114" role="button" tabindex="0" aria-label="Нарядить свою мини-ёлочку">
               <g>
                 <!-- Золото-рубиновое резное кашпо -->
                 <polygon points="20,86 56,86 51,110 25,110" fill="#8f1e2c" stroke="#f6dfae" stroke-width="2" />
@@ -7407,7 +7858,7 @@
             </div>
 
             <!-- Нарядная мини-ёлочка в карамельном кашпо справа от двери -->
-            <svg class="porch-potted-tree" viewBox="0 0 76 114" aria-hidden="true">
+            <svg class="porch-potted-tree interactive-tree-trigger" id="porch-tree-right" viewBox="0 0 76 114" role="button" tabindex="0" aria-label="Нарядить свою мини-ёлочку">
               <g transform="translate(76, 0) scale(-1, 1)">
                 <!-- Золото-рубиновое резное кашпо -->
                 <polygon points="20,86 56,86 51,110 25,110" fill="#8f1e2c" stroke="#f6dfae" stroke-width="2" />
@@ -7935,50 +8386,6 @@
         <use href="#snowBerryBush" transform="translate(832, 116) scale(0.84)" />
         <use href="#snowBerryBush" transform="translate(902, 118) scale(0.82)" />
 
-        <!-- Маленький улыбчивый снеговичок в шапочке и шарфике, выглядывающий из-за левой ёлочки у тропинки -->
-        <g transform="translate(646, 56) scale(0.76)" aria-hidden="true">
-          <ellipse cx="18" cy="54" rx="14" ry="4" fill="#8aa6cc" opacity="0.62" />
-          <!-- Веточки-ручки -->
-          <path d="M7,36 L-1,30 M29,36 L37,29" stroke="#5c2c10" stroke-width="2" stroke-linecap="round" />
-          <path d="M-1,30 L-3,26 M37,29 L39,25" stroke="#5c2c10" stroke-width="1.3" stroke-linecap="round" />
-          <!-- Нижний и верхний снежные комочки -->
-          <circle cx="18" cy="42" r="12.5" fill="#ffffff" stroke="#c8daf0" stroke-width="1.6" />
-          <circle cx="18" cy="24" r="9.2" fill="#ffffff" stroke="#c8daf0" stroke-width="1.5" />
-          <!-- Вязаный рубиново-золотой шарфик -->
-          <path d="M10,30.5 Q18,35 26,30.5 L27,34.5 Q18,39 9,34.5 Z" fill="#c92a3e" stroke="#fff6e0" stroke-width="0.7" />
-          <path d="M22,33.5 L26,33.5 L27.5,43 L23,43 Z" fill="#b52234" stroke="#fff6e0" stroke-width="0.6" />
-          <line x1="23.5" y1="38.5" x2="26.8" y2="38.5" stroke="#ffd166" stroke-width="1.5" />
-          <!-- Личико: угольки-глазки, румянец, носик-морковка и пуговки -->
-          <circle cx="14.8" cy="22" r="1.4" fill="#233047" />
-          <circle cx="21.2" cy="22" r="1.4" fill="#233047" />
-          <ellipse cx="12.2" cy="24.8" rx="1.9" ry="1.1" fill="#ff9eb0" opacity="0.75" />
-          <ellipse cx="23.8" cy="24.8" rx="1.9" ry="1.1" fill="#ff9eb0" opacity="0.75" />
-          <polygon points="18,23.5 24.5,25.2 18,26.6" fill="#ff8533" stroke="#cc5200" stroke-width="0.5" />
-          <path d="M14.5,27.5 Q18,30.2 21.5,27.5" fill="none" stroke="#233047" stroke-width="1.1" stroke-linecap="round" />
-          <circle cx="18" cy="40.5" r="1.5" fill="#233047" />
-          <circle cx="18" cy="46" r="1.5" fill="#233047" />
-          <!-- Уютная рубиновая шапочка с белой опушкой и помпоном -->
-          <path d="M9.5,18.5 C10,9 26,9 26.5,18.5 Z" fill="#c92a3e" stroke="#8c1625" stroke-width="1" />
-          <rect x="8.5" y="16.5" width="19" height="4.2" rx="2.1" fill="#fffdf8" stroke="#d5e2f2" stroke-width="0.9" />
-          <circle cx="18" cy="9.5" r="3.4" fill="#fffdf8" stroke="#d5e2f2" stroke-width="0.8" />
-        </g>
-
-        <!-- Пушистый красногрудый снегирь на заснеженном столбике заборчика справа от тропинки -->
-        <g transform="translate(771, 69) scale(0.84)" aria-hidden="true">
-          <!-- Хвостик и лапки -->
-          <path d="M18,16 L26,20 L24,23 L16,19 Z" fill="#1e293b" />
-          <path d="M11,20 L10,24 M15,20 L16,24" stroke="#3b1f14" stroke-width="1.4" stroke-linecap="round" />
-          <!-- Тельце с ярко-алой грудкой и сизо-серой спинкой -->
-          <ellipse cx="13" cy="14" rx="8.5" ry="7" fill="#d92b3a" stroke="#7c1522" stroke-width="0.8" />
-          <path d="M10,7.5 C16,7 21.5,11 21,15.5 C17,15 13,13.5 10,11 Z" fill="#64748b" />
-          <path d="M12,11.5 C16,11.5 19.5,13.5 19,16 C16,16.5 13.5,15.5 12,13.5 Z" fill="#1e293b" />
-          <line x1="13" y1="13.8" x2="18" y2="14.8" stroke="#f8fafc" stroke-width="1.2" stroke-linecap="round" />
-          <!-- Чёрная шапочка-головка, глазик и клювик -->
-          <circle cx="8" cy="9.5" r="4.8" fill="#1e293b" />
-          <circle cx="6.8" cy="8.8" r="1" fill="#ffffff" />
-          <polygon points="3.5,9.5 0.5,11 4,12.2" fill="#f59e0b" />
-        </g>
-
         <!-- Тёплые далёкие огоньки-звёздочки в глубине заснеженного леса -->
         <g fill="#fff5cc" opacity="0.72" aria-hidden="true">
           <circle class="tree-light-glow" cx="508" cy="48" r="2.2" />
@@ -8070,6 +8477,61 @@
         <!-- Тёплое золотистое отражение на снегу прямо под обоими винтажными фонарями -->
         <ellipse cx="533" cy="242" rx="52" ry="14" fill="url(#lanternSnowGlow)" />
         <ellipse cx="907" cy="242" rx="52" ry="14" fill="url(#lanternSnowGlow)" />
+
+        <!-- Интерактивный улыбчивый снеговичок в красной шапочке слева у тропинки (секретная пасхалка) -->
+        <g
+          id="yard-snowman-secret"
+          class="interactive-scene-prop"
+          transform="translate(636, 134) scale(0.92)"
+          role="button"
+          tabindex="0"
+          aria-label="Секретный снеговичок у тропинки"
+        >
+          <circle cx="18" cy="34" r="30" fill="transparent" />
+          <ellipse cx="18" cy="54" rx="14" ry="4" fill="#8aa6cc" opacity="0.62" />
+          <path d="M7,36 L-1,30 M29,36 L37,29" stroke="#5c2c10" stroke-width="2" stroke-linecap="round" />
+          <path d="M-1,30 L-3,26 M37,29 L39,25" stroke="#5c2c10" stroke-width="1.3" stroke-linecap="round" />
+          <circle cx="18" cy="42" r="12.5" fill="#ffffff" stroke="#c8daf0" stroke-width="1.6" />
+          <circle cx="18" cy="24" r="9.2" fill="#ffffff" stroke="#c8daf0" stroke-width="1.5" />
+          <path d="M10,30.5 Q18,35 26,30.5 L27,34.5 Q18,39 9,34.5 Z" fill="#c92a3e" stroke="#fff6e0" stroke-width="0.7" />
+          <path d="M22,33.5 L26,33.5 L27.5,43 L23,43 Z" fill="#b52234" stroke="#fff6e0" stroke-width="0.6" />
+          <line x1="23.5" y1="38.5" x2="26.8" y2="38.5" stroke="#ffd166" stroke-width="1.5" />
+          <circle cx="14.8" cy="22" r="1.4" fill="#233047" />
+          <circle cx="21.2" cy="22" r="1.4" fill="#233047" />
+          <ellipse cx="12.2" cy="24.8" rx="1.9" ry="1.1" fill="#ff9eb0" opacity="0.75" />
+          <ellipse cx="23.8" cy="24.8" rx="1.9" ry="1.1" fill="#ff9eb0" opacity="0.75" />
+          <polygon points="18,23.5 24.5,25.2 18,26.6" fill="#ff8533" stroke="#cc5200" stroke-width="0.5" />
+          <path d="M14.5,27.5 Q18,30.2 21.5,27.5" fill="none" stroke="#233047" stroke-width="1.1" stroke-linecap="round" />
+          <circle cx="18" cy="40.5" r="1.5" fill="#233047" />
+          <circle cx="18" cy="46" r="1.5" fill="#233047" />
+          <path d="M9.5,18.5 C10,9 26,9 26.5,18.5 Z" fill="#c92a3e" stroke="#8c1625" stroke-width="1" />
+          <rect x="8.5" y="16.5" width="19" height="4.2" rx="2.1" fill="#fffdf8" stroke="#d5e2f2" stroke-width="0.9" />
+          <circle cx="18" cy="9.5" r="3.4" fill="#fffdf8" stroke="#d5e2f2" stroke-width="0.8" />
+        </g>
+
+        <!-- Интерактивный пушистый красногрудый снегирь справа у тропинки (секретная пасхалка с комплиментами) -->
+        <g
+          id="yard-bullfinch-secret"
+          class="interactive-scene-prop"
+          transform="translate(778, 138) scale(1.04)"
+          role="button"
+          tabindex="0"
+          aria-label="Секретный красногрудый снегирь — нажми за комплиментом"
+        >
+          <circle cx="13" cy="14" r="24" fill="transparent" />
+          <!-- Мини-пенёк-жёрдочка в снегу под лапками снегиря -->
+          <rect x="6" y="23" width="14" height="12" rx="3" fill="#6b3214" stroke="#3b1707" stroke-width="1.1" />
+          <path d="M4,24 Q13,20 22,24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" />
+          <path d="M18,16 L26,20 L24,23 L16,19 Z" fill="#1e293b" />
+          <path d="M11,20 L10,24 M15,20 L16,24" stroke="#3b1f14" stroke-width="1.4" stroke-linecap="round" />
+          <ellipse cx="13" cy="14" rx="8.5" ry="7" fill="#d92b3a" stroke="#7c1522" stroke-width="0.8" />
+          <path d="M10,7.5 C16,7 21.5,11 21,15.5 C17,15 13,13.5 10,11 Z" fill="#64748b" />
+          <path d="M12,11.5 C16,11.5 19.5,13.5 19,16 C16,16.5 13.5,15.5 12,13.5 Z" fill="#1e293b" />
+          <line x1="13" y1="13.8" x2="18" y2="14.8" stroke="#f8fafc" stroke-width="1.2" stroke-linecap="round" />
+          <circle cx="8" cy="9.5" r="4.8" fill="#1e293b" />
+          <circle cx="6.8" cy="8.8" r="1" fill="#ffffff" />
+          <polygon points="3.5,9.5 0.5,11 4,12.2" fill="#f59e0b" />
+        </g>
 
         <!-- 6. ВИНТАЖНЫЙ ЛЕВЫЙ УЛИЧНЫЙ ФОНАРЬ (ближе к центру, полностью в кадре) -->
         <g
@@ -8534,6 +8996,10 @@
           <span>✉️</span>
           <span>Письмо</span>
         </button>
+        <button type="button" class="test-mode-btn" id="open-mini-tree-btn" title="Нарядить свою новогоднюю мини-ёлочку">
+          <span>🎄</span>
+          <span>Ёлочка</span>
+        </button>
         <button type="button" class="reset-progress-btn" id="reset-progress-btn" title="Очистить открытые окошки">
           ↺ Сбросить
         </button>
@@ -8766,6 +9232,191 @@
         <button type="button" class="modal-close-btn" id="mailbox-save-btn">Опустить в ящик ✨</button>
         <button type="button" class="modal-secondary-btn" id="mailbox-close-btn">Закрыть</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно «Дневник тайн домика» (квест на 7 пасхалок + суперприз) -->
+  <div class="modal-overlay" id="secrets-modal" role="dialog" aria-modal="true" aria-labelledby="secrets-modal-title">
+    <div class="surprise-card theme-ginger">
+      <div class="surprise-top-banner" aria-hidden="true">
+        <svg viewBox="0 0 460 54" preserveAspectRatio="xMidYMin meet">
+          <rect x="0" y="0" width="460" height="5" fill="#9e3f18" />
+          <rect x="0" y="5" width="460" height="2" fill="#e6b85c" />
+          <path d="M-4,11 Q115,38 230,17 Q345,38 464,11" fill="none" stroke="#0d3822" stroke-width="13" stroke-linecap="round" />
+          <path d="M-4,11 Q115,38 230,17 Q345,38 464,11" fill="none" stroke="#1b6b42" stroke-width="8" stroke-dasharray="4 5" stroke-linecap="round" />
+          <path d="M12,16 Q115,39 230,19 Q345,39 448,16" fill="none" stroke="#f6d57a" stroke-width="1.6" stroke-dasharray="4 7" />
+          <circle cx="72" cy="24" r="4.2" fill="#e6b85c" />
+          <circle cx="136" cy="27" r="3.6" fill="#ffd166" />
+          <circle cx="324" cy="27" r="3.6" fill="#ffd166" />
+          <circle cx="388" cy="24" r="4.2" fill="#e6b85c" />
+          <polygon points="230,6 233.2,14.5 242,15.5 235.4,21.2 237.2,30 230,25.2 222.8,30 224.6,21.2 218,15.5 226.8,14.5" fill="#ffd166" stroke="#fffdf7" stroke-width="1.4" stroke-linejoin="round" />
+        </svg>
+      </div>
+
+      <svg class="surprise-corner bl" viewBox="0 0 28 28" aria-hidden="true">
+        <path d="M3,23 L3,9 Q3,3 9,3 L23,3" fill="none" stroke="#d4a04e" stroke-width="1.6" stroke-linecap="round" />
+        <circle cx="7" cy="7" r="1.9" fill="#e6b85c" />
+      </svg>
+      <svg class="surprise-corner br" viewBox="0 0 28 28" aria-hidden="true">
+        <path d="M3,23 L3,9 Q3,3 9,3 L23,3" fill="none" stroke="#d4a04e" stroke-width="1.6" stroke-linecap="round" />
+        <circle cx="7" cy="7" r="1.9" fill="#e6b85c" />
+      </svg>
+
+      <div class="modal-day-pill">🔍 Новогодний квест</div>
+      <h2 class="modal-title" id="secrets-modal-title">Тайны пряничного домика</h2>
+
+      <div class="secrets-progress-summary">
+        <div style="font-family: var(--font-sans); font-size: 0.84rem; font-weight: 800; color: #6b2d0e;">
+          Найдено секретов: <span id="secrets-modal-count">0</span> из 7
+        </div>
+        <div class="secrets-progress-track" aria-hidden="true">
+          <div class="secrets-progress-fill" id="secrets-modal-fill"></div>
+        </div>
+      </div>
+
+      <div class="secrets-grid" id="secrets-grid"></div>
+
+      <div class="secrets-superprize-box is-locked" id="secrets-superprize-box">
+        <div class="secrets-superprize-title" id="secrets-superprize-box-title">🔒 Секретный суперприз следопыта</div>
+        <div class="secrets-superprize-desc" id="secrets-superprize-box-desc">
+          Найди все 7 пасхалок вокруг пряничного домика — и откроется особенный сюрприз от Деда Мороза и Лёши!
+        </div>
+        <button type="button" class="secrets-claim-btn" id="secrets-claim-btn" style="display: none;">
+          🏆 Открыть суперприз!
+        </button>
+      </div>
+
+      <button type="button" class="modal-close-btn" id="secrets-close-btn">Искать дальше ✨</button>
+    </div>
+  </div>
+
+  <!-- Модальное окно «Наряди свою мини-ёлочку» -->
+  <div class="modal-overlay" id="tree-modal" role="dialog" aria-modal="true" aria-labelledby="tree-modal-title">
+    <div class="surprise-card theme-pine tree-studio-card">
+      <div class="surprise-top-banner" aria-hidden="true">
+        <svg viewBox="0 0 460 54" preserveAspectRatio="xMidYMin meet">
+          <rect x="0" y="0" width="460" height="5" fill="#185e3a" />
+          <rect x="0" y="5" width="460" height="2" fill="#e6b85c" />
+          <path d="M-4,11 Q115,38 230,17 Q345,38 464,11" fill="none" stroke="#0d3822" stroke-width="13" stroke-linecap="round" />
+          <path d="M-4,11 Q115,38 230,17 Q345,38 464,11" fill="none" stroke="#237a4c" stroke-width="8" stroke-dasharray="4 5" stroke-linecap="round" />
+          <path d="M12,16 Q115,39 230,19 Q345,39 448,16" fill="none" stroke="#f6d57a" stroke-width="1.6" stroke-dasharray="4 7" />
+          <circle cx="68" cy="23" r="4.4" fill="#d92b3a" stroke="#fff4cc" stroke-width="0.8" />
+          <circle cx="144" cy="27" r="3.6" fill="#ffd166" />
+          <circle cx="316" cy="27" r="3.6" fill="#ffd166" />
+          <circle cx="392" cy="23" r="4.4" fill="#d92b3a" stroke="#fff4cc" stroke-width="0.8" />
+          <polygon points="230,6 233.2,14.5 242,15.5 235.4,21.2 237.2,30 230,25.2 222.8,30 224.6,21.2 218,15.5 226.8,14.5" fill="#ffd166" stroke="#fffdf7" stroke-width="1.4" stroke-linejoin="round" />
+        </svg>
+      </div>
+
+      <svg class="surprise-corner bl" viewBox="0 0 28 28" aria-hidden="true">
+        <path d="M3,23 L3,9 Q3,3 9,3 L23,3" fill="none" stroke="#cfa34e" stroke-width="1.6" stroke-linecap="round" />
+        <circle cx="7" cy="7" r="1.9" fill="#e6b85c" />
+      </svg>
+      <svg class="surprise-corner br" viewBox="0 0 28 28" aria-hidden="true">
+        <path d="M3,23 L3,9 Q3,3 9,3 L23,3" fill="none" stroke="#cfa34e" stroke-width="1.6" stroke-linecap="round" />
+        <circle cx="7" cy="7" r="1.9" fill="#e6b85c" />
+      </svg>
+
+      <div class="modal-day-pill">🎄 Новогодняя мастерская</div>
+      <h2 class="modal-title" id="tree-modal-title">Наряди свою мини-ёлочку</h2>
+
+      <div class="tree-studio-stage">
+        <svg class="mini-tree-svg" id="mini-tree-svg" viewBox="0 0 260 300" aria-label="Интерактивная новогодняя мини-ёлочка">
+          <defs>
+            <linearGradient id="mtPine1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#2c8f59" />
+              <stop offset="100%" stop-color="#114529" />
+            </linearGradient>
+            <linearGradient id="mtPine2" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#227548" />
+              <stop offset="100%" stop-color="#0d3821" />
+            </linearGradient>
+            <linearGradient id="mtPine3" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#1b613c" />
+              <stop offset="100%" stop-color="#0a2b19" />
+            </linearGradient>
+            <linearGradient id="mtPotGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#7c1522" />
+              <stop offset="45%" stop-color="#c42b3e" />
+              <stop offset="100%" stop-color="#69101c" />
+            </linearGradient>
+            <radialGradient id="mtTopGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fffbe0" stop-opacity="0.9" />
+              <stop offset="55%" stop-color="#ffd166" stop-opacity="0.38" />
+              <stop offset="100%" stop-color="#ff9f43" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+
+          <!-- Нежные звёздочки на фоне мастерской -->
+          <g fill="#ffe9a3" opacity="0.65">
+            <circle cx="32" cy="42" r="1.8" />
+            <circle cx="228" cy="48" r="1.6" />
+            <circle cx="46" cy="112" r="1.4" />
+            <circle cx="218" cy="118" r="1.8" />
+            <path d="M24,78 L25.4,81.6 L29,83 L25.4,84.4 L24,88 L22.6,84.4 L19,83 L22.6,81.6 Z" />
+            <path d="M234,82 L235.4,85.6 L239,87 L235.4,88.4 L234,92 L232.6,88.4 L229,87 L232.6,85.6 Z" />
+          </g>
+
+          <!-- Сугробик и тень под кашпо -->
+          <ellipse cx="130" cy="276" rx="88" ry="15" fill="#dce9f8" opacity="0.92" />
+          <ellipse cx="130" cy="274" rx="46" ry="7" fill="#7c98be" opacity="0.48" />
+
+          <!-- Нарядное рубиново-золотое кашпо -->
+          <polygon points="94,234 166,234 156,274 104,274" fill="url(#mtPotGrad)" stroke="#f6dfae" stroke-width="2.2" />
+          <line x1="99" y1="254" x2="161" y2="254" stroke="#e6b85c" stroke-width="2.4" />
+          <rect x="86" y="226" width="88" height="11" rx="5" fill="#e6b85c" stroke="#5e240e" stroke-width="1.6" />
+          <rect x="121" y="212" width="18" height="16" rx="3" fill="#632b10" stroke="#3b1606" stroke-width="1.4" />
+
+          <!-- 4 пышных фестончатых яруса мини-ёлочки -->
+          <path d="M130,148 L24,224 Q58,238 94,228 Q112,238 130,230 Q148,238 166,228 Q202,238 236,224 Z" fill="url(#mtPine3)" stroke="#082414" stroke-width="1.8" />
+          <path d="M130,108 L40,180 Q70,192 100,184 Q115,192 130,186 Q145,192 160,184 Q190,192 220,180 Z" fill="url(#mtPine2)" stroke="#0c321d" stroke-width="1.6" />
+          <path d="M130,72 L58,136 Q84,146 106,140 Q118,146 130,141 Q142,146 154,140 Q176,146 202,136 Z" fill="url(#mtPine1)" stroke="#114528" stroke-width="1.5" />
+          <path d="M130,38 L78,94 Q102,103 130,98 Q158,103 182,94 Z" fill="url(#mtPine1)" stroke="#155733" stroke-width="1.4" />
+
+          <!-- Лёгкий снежок на краях ветвей -->
+          <g fill="none" stroke="#ffffff" stroke-linecap="round" opacity="0.88">
+            <path d="M82,93 Q106,101 130,97 Q154,101 178,93" stroke-width="3.6" />
+            <path d="M62,135 Q94,146 130,140 Q166,146 198,135" stroke-width="4" />
+            <path d="M44,179 Q86,192 130,185 Q174,192 216,179" stroke-width="4.4" />
+            <path d="M29,223 Q78,238 130,229 Q182,238 231,223" stroke-width="4.8" />
+          </g>
+
+          <!-- Слой гирлянды (заполняется через JS) -->
+          <g id="mini-tree-garland-layer"></g>
+
+          <!-- Слой 12 интерактивных мест под игрушки (заполняется через JS) -->
+          <g id="mini-tree-spots-layer"></g>
+
+          <!-- Слой верхушки ёлочки (заполняется через JS) -->
+          <g id="mini-tree-topper-layer" transform="translate(130, 34)"></g>
+        </svg>
+
+        <div class="tree-palette-label">Выбери игрушку и нажми на кружок на ёлке:</div>
+
+        <div class="tree-palette-row" id="tree-palette-row" role="radiogroup" aria-label="Выбор ёлочной игрушки">
+          <button type="button" class="tree-toy-btn is-selected" data-toy="red" title="Рубиновый шар">🔴</button>
+          <button type="button" class="tree-toy-btn" data-toy="gold" title="Золотой шар">🟡</button>
+          <button type="button" class="tree-toy-btn" data-toy="blue" title="Морозный шар">🔵</button>
+          <button type="button" class="tree-toy-btn" data-toy="bow" title="Алый бантик">🎀</button>
+          <button type="button" class="tree-toy-btn" data-toy="heart" title="Сердечко">❤️</button>
+          <button type="button" class="tree-toy-btn" data-toy="cookie" title="Пряничек">🍪</button>
+          <button type="button" class="tree-toy-btn" data-toy="candy" title="Леденец">🍬</button>
+          <button type="button" class="tree-toy-btn" data-toy="clear" title="Снять игрушку">🧹</button>
+        </div>
+
+        <div class="tree-switches-row">
+          <button type="button" class="tree-switch-btn" id="tree-garland-btn">✨ Гирлянда: Золото</button>
+          <button type="button" class="tree-switch-btn" id="tree-topper-btn">⭐ Макушка: Звезда</button>
+          <button type="button" class="tree-switch-btn magic" id="tree-magic-btn">🪄 Нарядить красиво</button>
+          <button type="button" class="tree-switch-btn" id="tree-reset-btn">↺ Очистить</button>
+        </div>
+      </div>
+
+      <div class="tree-praise-note" id="tree-praise-note">
+        Нажми на любой пунктирный кружок на ветках, чтобы повесить игрушку! Твоя ёлочка сохраняется автоматически ✨
+      </div>
+
+      <button type="button" class="modal-close-btn" id="tree-close-btn">Сохранить ёлочку ✨</button>
     </div>
   </div>
 
@@ -9331,6 +9982,17 @@
     const DAY1_WHEEL_STORAGE_KEY = "gingerbread_advent_day1_wheel_v1";
     const DAY2_SHELLS_STORAGE_KEY = "gingerbread_advent_day2_shells_v1";
     const WELCOME_SEEN_STORAGE_KEY = "gingerbread_advent_welcome_seen_v1";
+    const SECRETS_STORAGE_KEY = "gingerbread_advent_secrets_chain_v2";
+    const SECRETS_CLAIMED_STORAGE_KEY = "gingerbread_advent_secrets_claimed_v2";
+    const MINI_TREE_STORAGE_KEY = "gingerbread_advent_custom_tree_v1";
+
+    // КОДОВОЕ СЛОВО ДЛЯ ФИНАЛЬНОЙ 7-Й ТАЙНЫ В ПОЧТОВОМ ЯЩИКЕ (можешь поменять на любое своё!)
+    const SECRETS_CODEWORD = "СНЕЖИНКА";
+
+    // СУПЕРПРИЗ ЗА ВСЕ 7 НАЙДЕННЫХ ТАЙН ДОМИКА (можешь легко поменять заголовок и текст под свой сюрприз!)
+    const SECRETS_SUPERPRIZE_TITLE = "🏆 Диплом главного следопыта!";
+    const SECRETS_SUPERPRIZE_TEXT =
+      "Ура, ты разгадала всю цепочку из 7 тайн пряничного домика! ✨\n\nДед Мороз и Лёша официально награждают тебя званием Главного Новогоднего Следопыта! Покажи мне этот экран — тебя ждёт особенный секретный суперприз, который я приготовил специально для тебя ❤️🎁";
 
     // Призы для Сказочного Колеса Фортуны 1 декабря (можешь легко поменять любой приз под себя!)
     const DAY1_WHEEL_PRIZES = [
@@ -11205,6 +11867,14 @@
         if (mailboxModal && mailboxModal.classList.contains("open")) {
           mailboxModal.classList.remove("open");
         }
+        const secretsModal = document.getElementById("secrets-modal");
+        if (secretsModal && secretsModal.classList.contains("open")) {
+          secretsModal.classList.remove("open");
+        }
+        const treeModal = document.getElementById("tree-modal");
+        if (treeModal && treeModal.classList.contains("open")) {
+          treeModal.classList.remove("open");
+        }
       }
     });
 
@@ -11728,6 +12398,23 @@
           }
         } catch (_) {}
 
+        const normInput = text.toLowerCase().replace(/ё/g, "е");
+        const normCode = SECRETS_CODEWORD.toLowerCase().replace(/ё/g, "е");
+        const hasCodeword = Boolean(normCode) && normInput.includes(normCode);
+
+        if (typeof secretsQuest !== "undefined" && secretsQuest.isCurrentStep("mailbox-codeword")) {
+          if (hasCodeword) {
+            closeMailbox();
+            secretsQuest.completeStep("mailbox-codeword", { immediateCelebrate: true });
+            return;
+          } else {
+            playChimeSound(false);
+            closeMailbox();
+            showToast("📮 Желание сохранено! А для Тайны №7 впиши сюда тайное слово, которое проболтались прянички ✨");
+            return;
+          }
+        }
+
         playChimeSound(false);
         closeMailbox();
         showToast(
@@ -11744,102 +12431,557 @@
     }
 
     /* ==========================================================================
-       СЕКРЕТНЫЕ ПАСХАЛКИ (ЧЕРДАЧНОЕ ОКОШКО, ПРЯНИЧНЫЕ ЧЕЛОВЕЧКИ, ФОНАРИ И ПОДАРКИ)
+       ЗВУК НЕЖНОГО ЧИРИКАНЬЯ СНЕГИРЯ (WEB AUDIO API)
        ========================================================================== */
-    function initSecretEasterEggs() {
-      const atticWindow = document.getElementById("attic-secret-window");
-      if (atticWindow) {
-        const triggerAttic = () => {
-          playChimeSound(false);
-          openCustomCard({
-            theme: "theme-frost",
-            signoff: "Секретная канцелярия Северного полюса ❄️",
-            pill: "🕵️‍♂️ Секретный чердак · Срочно",
-            title: "Официальное заявление от Санты и его эльфов",
-            text: `Да-да, ${GIRL_NAME_NOM}, тот самый подозрительный «дзынь-дзынь», который ты случайно услышала — это вовсе не игра про тебя, а секретная симуляция строительства имбирной империи!\n\n(Ладно-ладно, раскусила… всё это волшебство создавалось только ради твоей улыбки 😉✨)`
-          });
-        };
-        atticWindow.addEventListener("click", () => {
-          if (typeof atticWindow.blur === "function") atticWindow.blur();
-          triggerAttic();
+    function playBirdChirpSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [0, 0.13].forEach((offset, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          const startFreq = i === 0 ? 1560 : 1820;
+          const endFreq = i === 0 ? 2280 : 2540;
+          osc.frequency.setValueAtTime(startFreq, now + offset);
+          osc.frequency.exponentialRampToValueAtTime(endFreq, now + offset + 0.085);
+          gain.gain.setValueAtTime(0.0001, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.045, now + offset + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.11);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.12);
         });
-        atticWindow.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            triggerAttic();
+      } catch (_) {}
+    }
+
+    /* ==========================================================================
+       СКВОЗНОЙ КВЕСТ-ЦЕПОЧКА «ТАЙНЫ ПРЯНИЧНОГО ДОМИКА» (7 ЗАГАДОК + УСЛОВИЯ)
+       ========================================================================== */
+    const secretsQuest = (() => {
+      const SECRETS_META = [
+        {
+          id: "yard-bullfinch",
+          icon: "🐦",
+          title: "Птичья почта",
+          riddle: "Красной грудкой согревает зимний двор и хранит под крылышком тёплые слова. Найди пернатого почтальона и послушай его песенку.",
+          solvedNote: "Снегирь доставил комплимент! ✨"
+        },
+        {
+          id: "roof-chimney",
+          icon: "🧱",
+          title: "Тройной стук в дымоход",
+          riddle: "Отсюда в ночное небо убегают пушистые облачка тепла с запахом корицы. Чтобы Дед Мороз услышал тебя, постучи туда ровно три раза подряд.",
+          solvedNote: "Дед Мороз услышал твой стук! ✨"
+        },
+        {
+          id: "yard-snowman",
+          icon: "⛄",
+          title: "Хранитель тропинки",
+          riddle: "Он не тает даже от самой солнечной улыбки, носит яркий красный колпак и молча сторожит дорогу к крыльцу. Загляни к нему в гости.",
+          solvedNote: "Снеговичок передал свой секрет! ✨"
+        },
+        {
+          id: "dark-star",
+          icon: "⭐",
+          title: "Тайна полной темноты",
+          riddle: "Самая высокая звезда на крыше стесняется яркого света. Погаси ОБА уличных фонаря во дворе — и только в тихой темноте коснись её.",
+          solvedNote: "Ты зажгла звезду в темноте! ✨"
+        },
+        {
+          id: "mini-tree-full",
+          icon: "🎄",
+          title: "Идеальная мини-ёлочка",
+          riddle: "У парадной двери притаилась маленькая лесная гостья. Загляни в её мастерскую, укрась игрушками ВСЕ 12 веточек и обязательно зажги гирлянду!",
+          solvedNote: "Волшебная мини-ёлочка готова! ✨"
+        },
+        {
+          id: "ginger-couple",
+          icon: "🍪",
+          title: "Секрет пряничных свидетелей",
+          riddle: "Двое сладких свидетелей стоят рядом в сугробе и притворяются обычными печеньками. Расспроси их трижды подряд — они проболтаются и шепнут тайное слово.",
+          solvedNote: `Прянички шепнули слово: «${SECRETS_CODEWORD}» ✨`
+        },
+        {
+          id: "mailbox-codeword",
+          icon: "📮",
+          title: "Тайный пароль для Деда Мороза",
+          riddle: "Финальный шаг! Открой волшебный почтовый ящик у крыльца, впиши туда тайное слово от пряничков и опусти письмо в ящик.",
+          solvedNote: "Пароль принят Дедом Морозом! 🏆"
+        }
+      ];
+
+      const hudBtnEl = document.getElementById("secrets-hud-btn");
+      const hudIconEl = document.getElementById("secrets-hud-icon");
+      const hudCountEl = document.getElementById("secrets-found-count");
+      const hudCtaEl = document.getElementById("secrets-hud-cta");
+
+      const modalEl = document.getElementById("secrets-modal");
+      const modalCountEl = document.getElementById("secrets-modal-count");
+      const modalFillEl = document.getElementById("secrets-modal-fill");
+      const gridEl = document.getElementById("secrets-grid");
+      const prizeBoxEl = document.getElementById("secrets-superprize-box");
+      const prizeBoxTitleEl = document.getElementById("secrets-superprize-box-title");
+      const prizeBoxDescEl = document.getElementById("secrets-superprize-box-desc");
+      const claimBtnEl = document.getElementById("secrets-claim-btn");
+      const closeBtnEl = document.getElementById("secrets-close-btn");
+
+      // Храним число пройденных шагов в цепочке (0..7)
+      let solvedCount = 0;
+      let pendingCelebration = false;
+
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(SECRETS_STORAGE_KEY);
+          if (!raw) return;
+          const n = parseInt(raw, 10);
+          if (!Number.isNaN(n) && n >= 0 && n <= SECRETS_META.length) {
+            solvedCount = n;
           }
+        } catch (_) {}
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(SECRETS_STORAGE_KEY, String(solvedCount));
+        } catch (_) {}
+      }
+
+      function getCurrentStep() {
+        return SECRETS_META[solvedCount] || null;
+      }
+
+      function isCurrentStep(id) {
+        const cur = getCurrentStep();
+        return Boolean(cur && cur.id === id);
+      }
+
+      function isStepSolved(id) {
+        const idx = SECRETS_META.findIndex((s) => s.id === id);
+        return idx !== -1 && idx < solvedCount;
+      }
+
+      function renderUI() {
+        const total = SECRETS_META.length;
+        const isAllFound = solvedCount >= total;
+
+        if (hudCountEl) hudCountEl.textContent = String(solvedCount);
+        if (hudBtnEl) hudBtnEl.classList.toggle("is-complete", isAllFound);
+        if (hudIconEl) hudIconEl.textContent = isAllFound ? "🏆" : "🔍";
+        if (hudCtaEl) hudCtaEl.textContent = isAllFound ? "Забрать суперприз!" : `Загадка ${solvedCount + 1} ✨`;
+
+        if (modalCountEl) modalCountEl.textContent = String(solvedCount);
+        if (modalFillEl) modalFillEl.style.width = `${Math.round((solvedCount / total) * 100)}%`;
+
+        if (gridEl) {
+          gridEl.innerHTML = "";
+          SECRETS_META.forEach((item, idx) => {
+            const isFound = idx < solvedCount;
+            const isActive = idx === solvedCount;
+            const row = document.createElement("div");
+
+            if (isFound) {
+              row.className = "secret-slot-item is-found";
+              row.innerHTML = `
+                <div class="secret-slot-icon" aria-hidden="true">${item.icon}</div>
+                <div class="secret-slot-body">
+                  <div class="secret-slot-title">${item.title}</div>
+                  <div class="secret-slot-hint">${item.solvedNote}</div>
+                </div>
+                <div class="secret-slot-check" aria-hidden="true">✓</div>
+              `;
+            } else if (isActive) {
+              row.className = "secret-slot-item is-active";
+              row.innerHTML = `
+                <div class="secret-slot-icon" aria-hidden="true">🔎</div>
+                <div class="secret-slot-body">
+                  <span class="secret-slot-badge">Текущая загадка · №${idx + 1}</span>
+                  <div class="secret-slot-title">Тайна №${idx + 1}</div>
+                  <div class="secret-slot-hint">${item.riddle}</div>
+                </div>
+              `;
+            } else {
+              row.className = "secret-slot-item is-locked";
+              row.innerHTML = `
+                <div class="secret-slot-icon" aria-hidden="true">🔒</div>
+                <div class="secret-slot-body">
+                  <div class="secret-slot-title">Тайна №${idx + 1}</div>
+                  <div class="secret-slot-hint">Откроется, когда разгадаешь предыдущую загадку…</div>
+                </div>
+              `;
+            }
+
+            gridEl.appendChild(row);
+          });
+        }
+
+        if (prizeBoxEl) {
+          prizeBoxEl.classList.toggle("is-locked", !isAllFound);
+          if (isAllFound) {
+            if (prizeBoxTitleEl) prizeBoxTitleEl.textContent = "🏆 Все 7 тайн разгаданы!";
+            if (prizeBoxDescEl) prizeBoxDescEl.textContent = "Секретный суперприз следопыта открыт специально для тебя!";
+            if (claimBtnEl) claimBtnEl.style.display = "inline-flex";
+          } else {
+            if (prizeBoxTitleEl) prizeBoxTitleEl.textContent = "🔒 Секретный суперприз следопыта";
+            if (prizeBoxDescEl) {
+              prizeBoxDescEl.textContent = `Разгадай всю цепочку из 7 тайн (осталось ${total - solvedCount}) — и откроется особенный сюрприз от Деда Мороза и Лёши!`;
+            }
+            if (claimBtnEl) claimBtnEl.style.display = "none";
+          }
+        }
+      }
+
+      function openSuperprizeModal() {
+        if (modalEl) modalEl.classList.remove("open");
+        playChimeSound(true);
+        launchGoldenFireworks();
+        try {
+          localStorage.setItem(SECRETS_CLAIMED_STORAGE_KEY, "1");
+        } catch (_) {}
+        openCustomCard({
+          theme: "theme-finale",
+          pill: "🏆 Суперприз следопыта · 7 / 7",
+          title: SECRETS_SUPERPRIZE_TITLE,
+          text: SECRETS_SUPERPRIZE_TEXT,
+          signoff: `Для самой внимательной ${GIRL_NAME_GEN} ❤️✨`,
+          btnLabel: "Ура! Забрать в сердечко 🏆"
         });
       }
 
+      function completeStep(secretId, { immediateCelebrate = false } = {}) {
+        if (!isCurrentStep(secretId)) return false;
+        solvedCount += 1;
+        saveProgress();
+        renderUI();
+
+        const total = SECRETS_META.length;
+        if (solvedCount >= total) {
+          if (immediateCelebrate) {
+            setTimeout(() => openSuperprizeModal(), 360);
+          } else {
+            pendingCelebration = true;
+            showToast("🏆 Все 7 тайн разгаданы! Закрой карточку, чтобы забрать суперприз!");
+          }
+        } else {
+          showToast(`🔍 Тайна №${solvedCount} разгадана! В Дневнике открылась загадка №${solvedCount + 1} ✨`);
+        }
+        return true;
+      }
+
+      function checkPendingCelebration() {
+        if (!pendingCelebration) return;
+        pendingCelebration = false;
+        setTimeout(() => openSuperprizeModal(), 260);
+      }
+
+      function openJournal() {
+        renderUI();
+        playChimeSound(false);
+        if (modalEl) modalEl.classList.add("open");
+      }
+
+      function closeJournal() {
+        if (modalEl) modalEl.classList.remove("open");
+      }
+
+      if (hudBtnEl) hudBtnEl.addEventListener("click", openJournal);
+      if (closeBtnEl) closeBtnEl.addEventListener("click", closeJournal);
+      if (claimBtnEl) claimBtnEl.addEventListener("click", openSuperprizeModal);
+      if (modalEl) {
+        modalEl.addEventListener("click", (e) => {
+          if (e.target === modalEl) closeJournal();
+        });
+      }
+
+      modalCloseBtnEl.addEventListener("click", checkPendingCelebration);
+      modalOverlayEl.addEventListener("click", (e) => {
+        if (e.target === modalOverlayEl) checkPendingCelebration();
+      });
+
+      function init() {
+        loadProgress();
+        renderUI();
+      }
+
+      return { init, isCurrentStep, isStepSolved, completeStep, openJournal };
+    })();
+
+    /* ==========================================================================
+       СЕКРЕТНЫЕ ПАСХАЛКИ (ЦЕПОЧКА ИЗ 7 ТАЙН + ЖИВЫЕ ДЕТАЛИ ДВОРА)
+       ========================================================================== */
+    function initSecretEasterEggs() {
+      const bindInteractive = (el, handler) => {
+        if (!el) return;
+        el.addEventListener("click", () => {
+          if (typeof el.blur === "function") el.blur();
+          handler();
+        });
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            handler();
+          }
+        });
+      };
+
+      // ТАЙНА №1: Красногрудый снегирь — чирикает и приносит комплименты в любой день
+      const BULLFINCH_COMPLIMENTS = [
+        `Твоя улыбка умеет мгновенно делать любой день теплее и светлее, ${GIRL_NAME_NOM} ✨`,
+        "С тобой даже самый обычный вечер превращается в маленькое уютное кино 🎬❤️",
+        "У тебя невероятно красивые глаза — в них хочется смотреть снова и снова 🌟",
+        "Мне безумно нравится твой смех — он звучит лучше любой новогодней мелодии 🔔💛",
+        "Ты удивительно чуткая, нежная и настоящая — рядом с тобой всегда спокойно ❄️❤️",
+        "Ты умеешь замечать красоту в мелочах, и это делает тебя по-настоящему особенной ✨",
+        "Просто напоминание от снегиря: сегодня ты выглядишь потрясающе! 🐦💖",
+        "Каждая минута, проведённая рядом с тобой, — мой самый любимый момент дня ☕❤️",
+        "В тебе идеально сочетаются нежность, харизма и искорка озорства 😉✨",
+        "С тобой хочется строить планы, мечтать и встречать ещё очень-очень много зим 🎄❤️",
+        "Ты — моё главное новогоднее чудо, и мне невероятно повезло с тобой 🌟",
+        "Твои объятия — самое уютное место на всей планете 🤍✨"
+      ];
+      let complimentIdx = 0;
+
+      bindInteractive(document.getElementById("yard-bullfinch-secret"), () => {
+        playBirdChirpSound();
+        const unlockedNow = secretsQuest.completeStep("yard-bullfinch");
+        const note = BULLFINCH_COMPLIMENTS[complimentIdx % BULLFINCH_COMPLIMENTS.length];
+        complimentIdx += 1;
+        openCustomCard({
+          theme: "theme-berry",
+          pill: unlockedNow ? "🐦 Тайна №1 разгадана · Птичья почта" : "🐦 Почтовый снегирь · Комплимент",
+          title: "Тёплая записочка на крыльях",
+          text: `«Чирик-чирик! Я прилетел с веточки прямо к тебе с секретным посланием:»
+
+${note}
+
+${
+            unlockedNow
+              ? "Первая тайна разгадана! Загляни в «Тайны домика» сверху — там уже появилась загадка №2 🔍✨"
+              : "(Нажимай на меня в любой день — у меня в запасе ещё много тёплых слов для тебя! 🐦💌)"
+          }`,
+          signoff: "Доставлено лично снегирём ❤️"
+        });
+      });
+
+      // ТАЙНА №2: Пряничная труба с дымком — нужно постучать 3 раза подряд!
+      let chimneyKnocks = 0;
+      let chimneyResetTimer = null;
+      bindInteractive(document.getElementById("roof-chimney-secret"), () => {
+        const isStep2 = secretsQuest.isCurrentStep("roof-chimney");
+        const alreadySolved = secretsQuest.isStepSolved("roof-chimney");
+
+        if (!isStep2 && !alreadySolved) {
+          playChimeSound(false);
+          showToast("🧱 Из трубы вкусно пахнет корицей… но сначала разгадай текущую загадку в Дневнике 🔍");
+          return;
+        }
+
+        if (alreadySolved) {
+          playChimeSound(false);
+          openCustomCard({
+            theme: "theme-ginger",
+            pill: "🧱 Тайна дымохода · Разгадано",
+            title: "Послание из пряничной трубы",
+            text: `«Кхе-кхе! Осторожно, я тут чуть не застрял с огромным мешком подарков для ${GIRL_NAME_GEN}! Хорошо, что труба пахнет корицей и имбирём — так даже уютнее!»
+
+— Дед Мороз, который передаёт тебе самый тёплый привет 🎅✨`,
+            signoff: "Из самого тёплого камина 🔥"
+          });
+          return;
+        }
+
+        chimneyKnocks += 1;
+        if (chimneyResetTimer) clearTimeout(chimneyResetTimer);
+        chimneyResetTimer = setTimeout(() => {
+          chimneyKnocks = 0;
+        }, 3800);
+
+        if (chimneyKnocks === 1) {
+          playChimeSound(false);
+          showToast("🧱 Тук… В трубе кто-то зашуршал! Постучи ещё… (1 / 3)");
+        } else if (chimneyKnocks === 2) {
+          playChimeSound(false);
+          showToast("🧱 Тук-тук! Кажется, Дед Мороз уже почти слышит — ещё разок! (2 / 3)");
+        } else if (chimneyKnocks >= 3) {
+          chimneyKnocks = 0;
+          playChimeSound(true);
+          secretsQuest.completeStep("roof-chimney");
+          openCustomCard({
+            theme: "theme-ginger",
+            pill: "🧱 Тайна №2 разгадана · Ой-ой!",
+            title: "Дед Мороз услышал твой стук!",
+            text: `«Кхе-кхе! Тук-тук-тук — слышу-слышу! Я тут чуть не застрял с огромным мешком подарков для ${GIRL_NAME_GEN}! Хорошо, что труба пахнет корицей и имбирём — так даже уютнее!»
+
+Вторая тайна твоя — загляни в Дневник за следующей загадкой 🔍✨`,
+            signoff: "Из самого тёплого камина 🔥"
+          });
+        }
+      });
+
+      // ТАЙНА №3: Улыбчивый снеговичок в красной шапке у тропинки
+      bindInteractive(document.getElementById("yard-snowman-secret"), () => {
+        const isStep3 = secretsQuest.isCurrentStep("yard-snowman");
+        const alreadySolved = secretsQuest.isStepSolved("yard-snowman");
+
+        if (!isStep3 && !alreadySolved) {
+          playChimeSound(false);
+          showToast("⛄ Снеговичок весело подмигнул: «Тсс! Сперва разгадай текущую загадку в Дневнике 🔍»");
+          return;
+        }
+
+        playChimeSound(false);
+        const unlockedNow = secretsQuest.completeStep("yard-snowman");
+        openCustomCard({
+          theme: "theme-frost",
+          pill: unlockedNow ? "⛄ Тайна №3 разгадана · Хранитель" : "⛄ Хранитель тропинки",
+          title: "Снеговичок подмигнул тебе!",
+          text: `«Привет, ${GIRL_NAME_NOM}! Я тут стою в своей любимой красной шапке, караулю тропинку к домику и считаю снежинки.
+
+Мне поручили передать важный секрет: даже в самый морозный день твоя улыбка греет лучше любого камина ❄️💛»${
+            unlockedNow ? "\n\nТретья тайна разгадана! В Дневнике открылась загадка №4 — там понадобится хитрость 🔍✨" : ""
+          }`,
+          signoff: "Твой снежный друг ⛄✨"
+        });
+      });
+
+      // Интерактивные уличные фонарики по бокам домика (можно зажигать и гасить — нужны для Тайны №4!)
+      ["left-street-lantern", "right-street-lantern"].forEach((id) => {
+        const lanternEl = document.getElementById(id);
+        bindInteractive(lanternEl, () => {
+          const isDimmed = lanternEl.classList.toggle("is-dimmed");
+          playChimeSound(false);
+
+          const leftOff = document.getElementById("left-street-lantern")?.classList.contains("is-dimmed");
+          const rightOff = document.getElementById("right-street-lantern")?.classList.contains("is-dimmed");
+
+          if (leftOff && rightOff && secretsQuest.isCurrentStep("dark-star")) {
+            showToast("🌌 Во дворе наступила тихая темнота… Самое время коснуться звезды на крыше! ⭐");
+          } else {
+            showToast(
+              isDimmed
+                ? "Фонарик приглушён — теперь звёзды над домиком сияют ещё ярче ✨"
+                : "Уютный огонёк фонаря снова согревает дорожку к домику 🏮💛"
+            );
+          }
+        });
+      });
+
+      // ТАЙНА №4: Путеводная звезда на макушке крыши — требует погасить ОБА фонаря во дворе!
+      bindInteractive(document.getElementById("roof-star-secret"), () => {
+        const isStep4 = secretsQuest.isCurrentStep("dark-star");
+        const alreadySolved = secretsQuest.isStepSolved("dark-star");
+        const leftOff = document.getElementById("left-street-lantern")?.classList.contains("is-dimmed");
+        const rightOff = document.getElementById("right-street-lantern")?.classList.contains("is-dimmed");
+
+        if (!isStep4 && !alreadySolved) {
+          playChimeSound(false);
+          showToast("⭐ Путеводная звезда ярко блеснула с крыши! Её секрет откроется чуть позже — загляни в Дневник 🔍");
+          return;
+        }
+
+        if (isStep4 && !(leftOff && rightOff)) {
+          playChimeSound(false);
+          showToast("⭐ Во дворе слишком светло! Погаси ОБА уличных фонаря, и тогда звезда раскроет свой секрет 🏮");
+          return;
+        }
+
+        playChimeSound(true);
+        launchGoldenFireworks();
+        const unlockedNow = secretsQuest.completeStep("dark-star");
+        openCustomCard({
+          theme: "theme-finale",
+          pill: unlockedNow ? "⭐ Тайна №4 разгадана · Звезда в темноте" : "⭐ Звезда желаний",
+          title: "Ты зажгла путеводную звезду!",
+          text: `В тихой звёздной темноте путеводная звезда вспыхнула праздничным салютом прямо над пряничным домиком!
+
+Загадай прямо сейчас одно желание, ${GIRL_NAME_NOM} — пусть оно обязательно сбудется! ✨🎆${
+            unlockedNow ? "\n\nЧетвёртая тайна разгадана! Теперь можешь снова зажечь фонарики и открыть загадку №5 в Дневнике 🔍" : ""
+          }`,
+          signoff: "С любовью под звёздным небом ✨"
+        });
+      });
+
+      // ТАЙНА №6: Парочка пряничных человечков в сугробе — 3 клика подряд выдают кодовое слово!
       const gingerCouple = document.getElementById("gingerbread-couple-secret");
       if (gingerCouple) {
         let tapCount = 0;
         let resetTapTimer = null;
-        const triggerCouple = () => {
+        bindInteractive(gingerCouple, () => {
           gingerCouple.classList.remove("is-hopping");
           void gingerCouple.offsetWidth;
           gingerCouple.classList.add("is-hopping");
 
-          tapCount += 1;
-          if (resetTapTimer) clearTimeout(resetTapTimer);
-          resetTapTimer = setTimeout(() => {
-            tapCount = 0;
-          }, 2200);
+          const isStep6 = secretsQuest.isCurrentStep("ginger-couple");
+          const alreadySolved = secretsQuest.isStepSolved("ginger-couple");
 
-          if (tapCount === 1) {
-            showToast("🍪 Прянички шепчутся: «Тсс, она смотрит…»");
-          } else if (tapCount === 2) {
-            showToast("🍪 «Делай вид, что мы просто печеньки в сугробе!»");
-          } else if (tapCount >= 3) {
-            tapCount = 0;
+          if (!isStep6 && !alreadySolved) {
+            playChimeSound(false);
+            showToast("🍪 Прянички хихикнули: «Тсс! Мы раскроем наш секрет позже — загляни в Дневник следопыта 🔍»");
+            return;
+          }
+
+          if (alreadySolved) {
             playChimeSound(false);
             openCustomCard({
               theme: "theme-ginger",
               signoff: "Подписано двумя пряничками 🍪❤️",
               pill: "🍪 Протокол допроса №31",
               title: "Показания пряничных свидетелей",
-              text: `«Мы официально заявляем: нет-нет, это точно не игра про ${GIRL_NAME_GEN}, мы просто тестировали звук волшебной арфы… честно-честно! 🤫✨\n\nНу а если серьёзно — кто-то очень сильно старался, чтобы каждый день декабря приносил тебе капельку чуда ❤️»`
+              text: `«Ладно-ладно, напоминаем по секрету! Тайное слово для почтового ящика Деда Мороза — «${SECRETS_CODEWORD}»! 🤫✨
+
+Ну а если серьёзно — кто-то очень сильно старался, чтобы каждый день декабря приносил тебе капельку чуда ❤️»`
             });
+            return;
           }
-        };
-        gingerCouple.addEventListener("click", () => {
-          if (typeof gingerCouple.blur === "function") gingerCouple.blur();
-          triggerCouple();
-        });
-        gingerCouple.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            triggerCouple();
+
+          tapCount += 1;
+          if (resetTapTimer) clearTimeout(resetTapTimer);
+          resetTapTimer = setTimeout(() => {
+            tapCount = 0;
+          }, 3400);
+
+          if (tapCount === 1) {
+            showToast("🍪 Прянички шепчутся: «Тсс, она смотрит…» (1 / 3)");
+          } else if (tapCount === 2) {
+            showToast("🍪 «Делай вид, что мы просто печеньки в сугробе!» (2 / 3)");
+          } else if (tapCount >= 3) {
+            tapCount = 0;
+            playChimeSound(true);
+            secretsQuest.completeStep("ginger-couple");
+            openCustomCard({
+              theme: "theme-ginger",
+              signoff: "Подписано двумя пряничками 🍪❤️",
+              pill: "🍪 Тайна №6 разгадана · Протокол №31",
+              title: "Прянички проболтались!",
+              text: `«Ой, всё-всё, сдаёмся! Мы честно признаёмся: да, это всё создавалось только ради твоей улыбки! 🤫❤️
+
+И раз уж ты нас раскусила — лови тайное слово для Деда Мороза:
+
+✨ «${SECRETS_CODEWORD}» ✨
+
+Запомни его и скорее смотри финальную загадку №7 в Дневнике!»`
+            });
           }
         });
       }
 
-      // Интерактивные уличные фонарики по бокам домика (можно зажигать и гасить)
-      ["left-street-lantern", "right-street-lantern"].forEach((id) => {
-        const lanternEl = document.getElementById(id);
-        if (!lanternEl) return;
-        const toggleLantern = () => {
-          const isDimmed = lanternEl.classList.toggle("is-dimmed");
-          playChimeSound(false);
-          showToast(
-            isDimmed
-              ? "Фонарик приглушён — теперь звёзды над домиком сияют ещё ярче ✨"
-              : "Уютный огонёк фонаря снова согревает дорожку к домику 🏮💛"
-          );
-        };
-        lanternEl.addEventListener("click", () => {
-          if (typeof lanternEl.blur === "function") lanternEl.blur();
-          toggleLantern();
-        });
-        lanternEl.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            toggleLantern();
-          }
+      // Приятные бонусные пасхалки вне цепочки: Чердачное окошко + Подарки с предсказаниями
+      bindInteractive(document.getElementById("attic-secret-window"), () => {
+        playChimeSound(false);
+        openCustomCard({
+          theme: "theme-frost",
+          signoff: "Секретная канцелярия Северного полюса ❄️",
+          pill: "🕵️‍♂️ Секретный чердак · Бонус",
+          title: "Официальное заявление от Санты и его эльфов",
+          text: `Да-да, ${GIRL_NAME_NOM}, тот самый подозрительный «дзынь-дзынь», который ты случайно услышала — это вовсе не игра про тебя, а секретная симуляция строительства имбирной империи!
+
+(Ладно-ладно, раскусила… всё это волшебство создавалось только ради твоей улыбки 😉✨)`
         });
       });
 
-      // Интерактивные подарки справа у крыльца — дарят тёплое новогоднее предсказание
       const giftSackEl = document.getElementById("magic-gift-sack");
       if (giftSackEl) {
         const PREDICTIONS = [
@@ -11851,7 +12993,7 @@
         ];
         let predIndex = 0;
 
-        const triggerGiftPrediction = () => {
+        bindInteractive(giftSackEl, () => {
           giftSackEl.classList.remove("is-bouncing");
           void giftSackEl.offsetWidth;
           giftSackEl.classList.add("is-bouncing");
@@ -11866,19 +13008,380 @@
             title: "Маленькое новогоднее пророчество",
             text: prediction
           });
-        };
-
-        giftSackEl.addEventListener("click", () => {
-          if (typeof giftSackEl.blur === "function") giftSackEl.blur();
-          triggerGiftPrediction();
-        });
-        giftSackEl.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            triggerGiftPrediction();
-          }
         });
       }
+    }
+
+    /* ==========================================================================
+       УЮТНАЯ МАСТЕРСКАЯ «НАРЯДИ СВОЮ МИНИ-ЁЛОЧКУ» (С СОХРАНЕНИЕМ И ТАЙНОЙ №5)
+       ========================================================================== */
+    function initMiniTreeStudio() {
+      const modalEl = document.getElementById("tree-modal");
+      const closeBtnEl = document.getElementById("tree-close-btn");
+      const footerOpenBtnEl = document.getElementById("open-mini-tree-btn");
+      const porchTrees = [
+        document.getElementById("porch-tree-left"),
+        document.getElementById("porch-tree-right")
+      ];
+
+      const garlandLayerEl = document.getElementById("mini-tree-garland-layer");
+      const spotsLayerEl = document.getElementById("mini-tree-spots-layer");
+      const topperLayerEl = document.getElementById("mini-tree-topper-layer");
+      const paletteRowEl = document.getElementById("tree-palette-row");
+      const garlandBtnEl = document.getElementById("tree-garland-btn");
+      const topperBtnEl = document.getElementById("tree-topper-btn");
+      const magicBtnEl = document.getElementById("tree-magic-btn");
+      const resetBtnEl = document.getElementById("tree-reset-btn");
+      const praiseEl = document.getElementById("tree-praise-note");
+
+      if (!modalEl || !spotsLayerEl || !garlandLayerEl || !topperLayerEl) return;
+
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const SPOTS = [
+        { x: 130, y: 74 },
+        { x: 104, y: 112 }, { x: 156, y: 112 },
+        { x: 84,  y: 154 }, { x: 130, y: 150 }, { x: 176, y: 154 },
+        { x: 66,  y: 196 }, { x: 108, y: 192 }, { x: 152, y: 192 }, { x: 194, y: 196 },
+        { x: 90,  y: 218 }, { x: 170, y: 218 }
+      ];
+
+      const GARLANDS = [
+        { id: "gold",    label: "✨ Гирлянда: Золото",     wire: "#f6d57a", bulbs: ["#fff9d6", "#ffd166", "#ffb84d"] },
+        { id: "festive", label: "✨ Гирлянда: Праздник",   wire: "#e6b85c", bulbs: ["#ff6b81", "#ffd166", "#38bdf8", "#4ade80"] },
+        { id: "frost",   label: "❄️ Гирлянда: Снежная",    wire: "#bae6fd", bulbs: ["#ffffff", "#7dd3fc", "#e0f2fe"] },
+        { id: "off",     label: "✨ Гирлянда: Выкл",       wire: "",        bulbs: [] }
+      ];
+
+      const TOPPERS = [
+        { id: "star",  label: "⭐ Макушка: Звезда" },
+        { id: "heart", label: "❤️ Макушка: Сердечко" },
+        { id: "snow",  label: "❄️ Макушка: Снежинка" },
+        { id: "bow",   label: "🎀 Макушка: Бант" }
+      ];
+
+      let selectedToy = "red";
+      let state = {
+        garlandIdx: 0,
+        topperIdx: 0,
+        ornaments: new Array(SPOTS.length).fill(null)
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(MINI_TREE_STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.ornaments) && parsed.ornaments.length === SPOTS.length) {
+            state.ornaments = parsed.ornaments;
+            state.garlandIdx = Number(parsed.garlandIdx) % GARLANDS.length || 0;
+            state.topperIdx = Number(parsed.topperIdx) % TOPPERS.length || 0;
+          }
+        } catch (_) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(MINI_TREE_STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+
+      function isTreeCompleteForQuest() {
+        const allDecorated = state.ornaments.every(Boolean);
+        const garlandOn = (GARLANDS[state.garlandIdx] || GARLANDS[0]).id !== "off";
+        return allDecorated && garlandOn;
+      }
+
+      function checkTreeQuestCompletion() {
+        if (secretsQuest.isCurrentStep("mini-tree-full") && isTreeCompleteForQuest()) {
+          playChimeSound(true);
+          secretsQuest.completeStep("mini-tree-full");
+          if (praiseEl) {
+            praiseEl.textContent = "🎉 Тайна №5 разгадана! Идеальная мини-ёлочка сияет! В Дневнике открылась загадка №6 🔍✨";
+          }
+        }
+      }
+
+      function svgEl(tag, attrs = {}) {
+        const el = document.createElementNS(SVG_NS, tag);
+        Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
+        return el;
+      }
+
+      function renderGarland() {
+        garlandLayerEl.innerHTML = "";
+        const gCfg = GARLANDS[state.garlandIdx] || GARLANDS[0];
+        if (garlandBtnEl) garlandBtnEl.textContent = gCfg.label;
+        if (!gCfg.wire) return;
+
+        const paths = [
+          "M92,86 Q130,104 168,86",
+          "M70,126 Q130,148 190,126",
+          "M52,168 Q130,194 208,168",
+          "M36,210 Q130,238 224,210"
+        ];
+        paths.forEach((d) => {
+          garlandLayerEl.appendChild(svgEl("path", {
+            d,
+            fill: "none",
+            stroke: gCfg.wire,
+            "stroke-width": "2.2",
+            "stroke-dasharray": "4 5",
+            "stroke-linecap": "round",
+            opacity: "0.9"
+          }));
+        });
+
+        const bulbPts = [
+          [104, 92], [130, 96], [156, 92],
+          [86, 133], [114, 139], [146, 139], [174, 133],
+          [70, 176], [100, 183], [130, 185], [160, 183], [190, 176],
+          [56, 218], [92, 226], [130, 229], [168, 226], [204, 218]
+        ];
+        bulbPts.forEach(([cx, cy], idx) => {
+          const color = gCfg.bulbs[idx % gCfg.bulbs.length];
+          garlandLayerEl.appendChild(svgEl("circle", { cx, cy, r: 5.5, fill: color, opacity: "0.28" }));
+          garlandLayerEl.appendChild(svgEl("circle", { cx, cy, r: 2.8, fill: color }));
+        });
+      }
+
+      function renderTopper() {
+        topperLayerEl.innerHTML = "";
+        const tCfg = TOPPERS[state.topperIdx] || TOPPERS[0];
+        if (topperBtnEl) topperBtnEl.textContent = tCfg.label;
+
+        topperLayerEl.appendChild(svgEl("circle", { cx: 0, cy: 0, r: 24, fill: "url(#mtTopGlow)" }));
+
+        if (tCfg.id === "star") {
+          topperLayerEl.appendChild(svgEl("polygon", {
+            points: "0,-19 5,-6 19,-4.5 8.5,4.5 11.5,18 0,11 -11.5,18 -8.5,4.5 -19,-4.5 -5,-6",
+            fill: "#f5c65c",
+            stroke: "#fffdf7",
+            "stroke-width": "1.8",
+            "stroke-linejoin": "round"
+          }));
+          topperLayerEl.appendChild(svgEl("circle", { cx: 0, cy: 0, r: 3.5, fill: "#ffffff" }));
+        } else if (tCfg.id === "heart") {
+          topperLayerEl.appendChild(svgEl("path", {
+            d: "M0,-5 C-5,-14 -17,-10 -17,0 C-17,10 0,20 0,20 C0,20 17,10 17,0 C17,-10 5,-14 0,-5 Z",
+            fill: "#e63956",
+            stroke: "#fff6e0",
+            "stroke-width": "2"
+          }));
+          topperLayerEl.appendChild(svgEl("ellipse", { cx: -6, cy: -2, rx: 3, ry: 1.6, fill: "#ffd6dc", opacity: "0.8" }));
+        } else if (tCfg.id === "snow") {
+          const g = svgEl("g", { stroke: "#e0f2fe", "stroke-width": "2.6", "stroke-linecap": "round" });
+          g.appendChild(svgEl("path", { d: "M0,-17 L0,17 M-17,0 L17,0 M-12,-12 L12,12 M12,-12 L-12,12" }));
+          topperLayerEl.appendChild(g);
+          topperLayerEl.appendChild(svgEl("circle", { cx: 0, cy: 0, r: 4.5, fill: "#ffffff", stroke: "#7dd3fc", "stroke-width": "1.5" }));
+        } else {
+          topperLayerEl.appendChild(svgEl("path", {
+            d: "M0,2 C-16,-11 -22,9 -4,9 L-14,22 L-4,16 L0,9 L4,16 L14,22 L4,9 C22,9 16,-11 0,2 Z",
+            fill: "#d62839",
+            stroke: "#fff4cc",
+            "stroke-width": "1.7",
+            "stroke-linejoin": "round"
+          }));
+          topperLayerEl.appendChild(svgEl("circle", { cx: 0, cy: 5, r: 4.5, fill: "#ffd166" }));
+        }
+      }
+
+      function buildOrnamentGraphic(toy) {
+        const g = svgEl("g");
+        if (toy === "red" || toy === "gold" || toy === "blue") {
+          const fillMap = { red: "#d92b3e", gold: "#f2c14e", blue: "#38bdf8" };
+          const hiMap = { red: "#ff9ca6", gold: "#fffbe0", blue: "#e0f2fe" };
+          g.appendChild(svgEl("rect", { x: -3, y: -13.5, width: 6, height: 3.5, rx: 1, fill: "#e6b85c", stroke: "#5e240e", "stroke-width": "0.8" }));
+          g.appendChild(svgEl("circle", { cx: 0, cy: 0, r: 10.5, fill: fillMap[toy], stroke: "#fff6dc", "stroke-width": "1.4" }));
+          g.appendChild(svgEl("circle", { cx: -3.5, cy: -3.5, r: 2.8, fill: hiMap[toy], opacity: "0.8" }));
+        } else if (toy === "bow") {
+          g.appendChild(svgEl("path", {
+            d: "M0,-2 C-11,-10 -15,5 -3,5 L-9,13 L-2,9 L0,5 L2,9 L9,13 L3,5 C15,5 11,-10 0,-2 Z",
+            fill: "#e63956",
+            stroke: "#fff4cc",
+            "stroke-width": "1.3",
+            "stroke-linejoin": "round"
+          }));
+          g.appendChild(svgEl("circle", { cx: 0, cy: 1.5, r: 2.8, fill: "#ffd166" }));
+        } else if (toy === "heart") {
+          g.appendChild(svgEl("path", {
+            d: "M0,-3 C-3.5,-9 -11,-6 -11,0.5 C-11,7 0,13 0,13 C0,13 11,7 11,0.5 C11,-6 3.5,-9 0,-3 Z",
+            fill: "#f43f5e",
+            stroke: "#fff8e8",
+            "stroke-width": "1.5"
+          }));
+          g.appendChild(svgEl("circle", { cx: -4, cy: -1, r: 1.8, fill: "#ffd6dc", opacity: "0.85" }));
+        } else if (toy === "cookie") {
+          g.appendChild(svgEl("circle", { cx: 0, cy: 0, r: 10, fill: "#b86228", stroke: "#fff6dc", "stroke-width": "1.8" }));
+          g.appendChild(svgEl("circle", { cx: -3.2, cy: -2, r: 1.4, fill: "#3a1608" }));
+          g.appendChild(svgEl("circle", { cx: 3.2, cy: -2, r: 1.4, fill: "#3a1608" }));
+          g.appendChild(svgEl("path", { d: "M-4,2.5 Q0,6 4,2.5", fill: "none", stroke: "#fffdf7", "stroke-width": "1.6", "stroke-linecap": "round" }));
+        } else if (toy === "candy") {
+          g.appendChild(svgEl("circle", { cx: 0, cy: 0, r: 9.5, fill: "#fffdf7", stroke: "#d92b3e", "stroke-width": "2.6", "stroke-dasharray": "4 3" }));
+          g.appendChild(svgEl("circle", { cx: 0, cy: 0, r: 4.5, fill: "#d92b3e" }));
+          g.appendChild(svgEl("circle", { cx: 0, cy: 0, r: 2, fill: "#fffdf7" }));
+        }
+        return g;
+      }
+
+      function updatePraise() {
+        if (!praiseEl) return;
+        const count = state.ornaments.filter(Boolean).length;
+        const garlandOn = (GARLANDS[state.garlandIdx] || GARLANDS[0]).id !== "off";
+        if (count === 0) {
+          praiseEl.textContent = "Нажми на любой пунктирный кружок на ветках, чтобы повесить игрушку! Твоя ёлочка сохраняется автоматически ✨";
+        } else if (count < 5) {
+          praiseEl.textContent = `Уже украшено игрушками: ${count} из ${SPOTS.length} · Продолжай, получается очень уютно! 🎄`;
+        } else if (count < SPOTS.length) {
+          praiseEl.textContent = `Красота! Уже ${count} из ${SPOTS.length} игрушек на ветках — настоящая зимняя сказка для ${GIRL_NAME_GEN} ✨`;
+        } else if (!garlandOn) {
+          praiseEl.textContent = `Все ${SPOTS.length} игрушек на месте! Осталось только включить гирлянду ✨`;
+        } else {
+          praiseEl.textContent = `Все ${SPOTS.length} игрушек и гирлянда сияют! Самая нарядная новогодняя ёлочка готова 🎄❤️✨`;
+        }
+      }
+
+      function renderSpots() {
+        spotsLayerEl.innerHTML = "";
+        SPOTS.forEach((pt, idx) => {
+          const toy = state.ornaments[idx];
+          const g = svgEl("g", {
+            class: `tree-spot-group${toy ? " has-ornament" : ""}`,
+            transform: `translate(${pt.x}, ${pt.y})`,
+            role: "button",
+            tabindex: "0",
+            "aria-label": `Место для игрушки ${idx + 1}`
+          });
+
+          g.appendChild(svgEl("circle", { cx: 0, cy: 0, r: 15, fill: "transparent" }));
+          g.appendChild(svgEl("circle", { class: "tree-spot-ring", cx: 0, cy: 0, r: 10 }));
+
+          if (toy) {
+            g.appendChild(buildOrnamentGraphic(toy));
+          }
+
+          const onSpotTap = () => {
+            if (selectedToy === "clear") {
+              state.ornaments[idx] = null;
+            } else if (state.ornaments[idx] === selectedToy) {
+              state.ornaments[idx] = null;
+            } else {
+              state.ornaments[idx] = selectedToy;
+              playChimeSound(false);
+            }
+            saveState();
+            renderSpots();
+            updatePraise();
+            checkTreeQuestCompletion();
+          };
+
+          g.addEventListener("click", onSpotTap);
+          g.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              onSpotTap();
+            }
+          });
+
+          spotsLayerEl.appendChild(g);
+        });
+      }
+
+      if (paletteRowEl) {
+        paletteRowEl.querySelectorAll(".tree-toy-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            selectedToy = btn.dataset.toy || "red";
+            paletteRowEl.querySelectorAll(".tree-toy-btn").forEach((b) => {
+              b.classList.toggle("is-selected", b === btn);
+            });
+          });
+        });
+      }
+
+      if (garlandBtnEl) {
+        garlandBtnEl.addEventListener("click", () => {
+          state.garlandIdx = (state.garlandIdx + 1) % GARLANDS.length;
+          saveState();
+          renderGarland();
+          updatePraise();
+          playChimeSound(false);
+          checkTreeQuestCompletion();
+        });
+      }
+
+      if (topperBtnEl) {
+        topperBtnEl.addEventListener("click", () => {
+          state.topperIdx = (state.topperIdx + 1) % TOPPERS.length;
+          saveState();
+          renderTopper();
+          playChimeSound(false);
+        });
+      }
+
+      if (magicBtnEl) {
+        magicBtnEl.addEventListener("click", () => {
+          const toys = ["red", "gold", "blue", "bow", "heart", "cookie", "candy"];
+          state.ornaments = SPOTS.map((_, i) => toys[(i + Math.floor(Math.random() * toys.length)) % toys.length]);
+          state.garlandIdx = Math.floor(Math.random() * 3);
+          state.topperIdx = Math.floor(Math.random() * TOPPERS.length);
+          saveState();
+          renderGarland();
+          renderTopper();
+          renderSpots();
+          updatePraise();
+          playChimeSound(true);
+          checkTreeQuestCompletion();
+        });
+      }
+
+      if (resetBtnEl) {
+        resetBtnEl.addEventListener("click", () => {
+          state.ornaments = new Array(SPOTS.length).fill(null);
+          saveState();
+          renderSpots();
+          updatePraise();
+        });
+      }
+
+      const openStudio = () => {
+        renderGarland();
+        renderTopper();
+        renderSpots();
+        updatePraise();
+        playChimeSound(false);
+        modalEl.classList.add("open");
+        // Если Ника нарядила ёлочку заранее до 5-й загадки — засчитаем сразу, как только она заглянет в мастерскую на шаге 5!
+        setTimeout(() => checkTreeQuestCompletion(), 350);
+      };
+
+      const closeStudio = () => {
+        modalEl.classList.remove("open");
+      };
+
+      if (footerOpenBtnEl) footerOpenBtnEl.addEventListener("click", openStudio);
+      if (closeBtnEl) closeBtnEl.addEventListener("click", closeStudio);
+      modalEl.addEventListener("click", (e) => {
+        if (e.target === modalEl) closeStudio();
+      });
+
+      porchTrees.forEach((treeEl) => {
+        if (!treeEl) return;
+        treeEl.addEventListener("click", () => {
+          if (typeof treeEl.blur === "function") treeEl.blur();
+          openStudio();
+        });
+        treeEl.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openStudio();
+          }
+        });
+      });
+
+      loadState();
+      renderGarland();
+      renderTopper();
+      renderSpots();
+      updatePraise();
     }
 
     /* ==========================================================================
@@ -11967,7 +13470,9 @@
       initSnowfall();
       initWelcomeModal();
       initWishMailbox();
+      secretsQuest.init();
       initSecretEasterEggs();
+      initMiniTreeStudio();
     });
   </script>
 </body>
