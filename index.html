@@ -3627,6 +3627,265 @@
     }
 
     /* ==========================================================================
+       11.065. СЕЙФ ДЕДА МОРОЗА — ВЗЛОМ КОДА (ДЕНЬ 3 · ДЕЛО №1)
+       ========================================================================== */
+    .safe-game-widget {
+      position: relative;
+      z-index: 3;
+      margin: 2px auto 18px;
+      padding: 16px 14px 18px;
+      border-radius: 22px;
+      background:
+        radial-gradient(ellipse at 50% 28%, rgba(255, 214, 118, 0.18) 0%, transparent 66%),
+        linear-gradient(160deg, #101938 0%, #192854 55%, #0d1430 100%);
+      border: 2px solid #e6b85c;
+      box-shadow:
+        0 0 0 3px rgba(16, 25, 56, 0.85),
+        0 0 0 4.5px rgba(230, 184, 92, 0.42),
+        0 14px 32px rgba(10, 14, 34, 0.42),
+        inset 0 0 24px rgba(255, 206, 102, 0.1);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 11px;
+      overflow: hidden;
+    }
+
+    .safe-game-widget.is-active {
+      display: flex;
+    }
+
+    .safe-kicker {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-weight: 700;
+      font-size: 1.02rem;
+      letter-spacing: 0.03em;
+      color: #ffe8a3;
+    }
+
+    .safe-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 12px;
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #e6dcc8;
+    }
+
+    .safe-legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin-right: 4px;
+      vertical-align: -1px;
+    }
+    .safe-legend-dot.exact { background: #22c55e; }
+    .safe-legend-dot.present { background: #f59e0b; }
+    .safe-legend-dot.absent { background: #475569; }
+
+    .safe-hint-box {
+      width: 100%;
+      max-width: 310px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(255, 244, 212, 0.1);
+      border: 1px dashed rgba(246, 214, 134, 0.55);
+      color: #fff3cf;
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 0.96rem;
+      line-height: 1.35;
+      text-align: center;
+    }
+
+    .safe-display-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 10px;
+      border-radius: 14px;
+      background: rgba(7, 12, 30, 0.82);
+      border: 1.5px solid rgba(246, 214, 134, 0.5);
+      box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.6);
+    }
+
+    .safe-digit-slot {
+      width: 36px;
+      height: 44px;
+      border-radius: 9px;
+      background: rgba(24, 36, 76, 0.85);
+      border: 1.6px solid rgba(246, 214, 134, 0.38);
+      color: #fff6d6;
+      font-family: var(--font-sans);
+      font-size: 1.28rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .safe-digit-slot.is-filled {
+      border-color: #ffd166;
+      background: rgba(38, 56, 114, 0.92);
+      transform: scale(1.04);
+    }
+
+    .safe-history {
+      width: 100%;
+      max-width: 300px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 168px;
+      overflow-y: auto;
+      padding: 2px 4px;
+    }
+
+    .safe-history-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 10px;
+      border-radius: 11px;
+      background: rgba(8, 14, 34, 0.66);
+      border: 1px solid rgba(230, 184, 92, 0.25);
+    }
+
+    .safe-history-num {
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: rgba(255, 236, 186, 0.7);
+      min-width: 24px;
+    }
+
+    .safe-history-tiles {
+      display: flex;
+      gap: 6px;
+    }
+
+    .safe-tile {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+    }
+
+    .safe-tile.is-exact { background: #16a34a; border: 1px solid #86efac; }
+    .safe-tile.is-present { background: #d97706; border: 1px solid #fde68a; }
+    .safe-tile.is-absent { background: #334155; border: 1px solid #64748b; color: #cbd5e1; }
+
+    .safe-keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      width: 100%;
+      max-width: 260px;
+    }
+
+    .safe-key-btn {
+      appearance: none;
+      cursor: pointer;
+      height: 42px;
+      border-radius: 11px;
+      border: 1.4px solid rgba(246, 214, 134, 0.45);
+      background: linear-gradient(180deg, rgba(28, 44, 96, 0.92) 0%, rgba(16, 26, 62, 0.95) 100%);
+      color: #fff6dc;
+      font-family: var(--font-sans);
+      font-size: 1.08rem;
+      font-weight: 800;
+      transition: transform 0.12s ease, background 0.16s ease, border-color 0.16s ease;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .safe-key-btn:active {
+      transform: scale(0.94);
+    }
+
+    .safe-key-btn.is-action {
+      font-size: 0.92rem;
+      background: linear-gradient(135deg, #fff2be 0%, #f5c65c 55%, #e0962a 100%);
+      color: #4d1f07;
+      border-color: #fff8dc;
+    }
+
+    .safe-key-btn.is-del {
+      background: rgba(158, 36, 52, 0.65);
+      border-color: rgba(255, 180, 190, 0.5);
+    }
+
+    .safe-status-text {
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #ffe8a3;
+      text-align: center;
+      line-height: 1.35;
+      min-height: 2.2em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6px;
+    }
+
+    .safe-reward-card {
+      display: none;
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 16px;
+      background: linear-gradient(155deg, #fffdf7 0%, #f8ebd0 58%, #ebd2a4 100%);
+      border: 2px solid #e6b85c;
+      text-align: center;
+    }
+
+    .safe-reward-card.is-shown {
+      display: block;
+    }
+
+    .safe-reward-kicker {
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #a32635;
+      margin-bottom: 4px;
+    }
+
+    .safe-reward-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.28rem, 4.2vw, 1.5rem);
+      font-weight: 700;
+      color: #5c2208;
+      line-height: 1.18;
+      margin-bottom: 5px;
+    }
+
+    .safe-reward-desc {
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #6b3818;
+      line-height: 1.44;
+      white-space: pre-line;
+    }
+
+    /* ==========================================================================
        11.07. СКВОЗНОЙ КВЕСТ «ТАЙНЫ ДОМИКА» (0/7) И ДНЕВНИК СЛЕДОПЫТА
        ========================================================================== */
     .hud-secrets-btn {
@@ -9169,6 +9428,61 @@
         </div>
       </div>
 
+      <!-- Интерактивная мини-игра «Сейф Деда Мороза» (показывается 3 декабря · Дело №1) -->
+      <div class="safe-game-widget" id="safe-game-widget" aria-label="Сейф Деда Мороза — взлом кода">
+        <div class="safe-kicker">🔐 Сейф Канцелярии · Код из 6 цифр</div>
+
+        <div class="safe-hint-box">
+          📜 <strong>Шифр архива:</strong> «День, когда в календаре правят сердца, а две истории впервые стали одной. Шесть цифр без точек — с него всё началось».
+        </div>
+
+        <div class="safe-legend" aria-hidden="true">
+          <span><i class="safe-legend-dot exact"></i>На месте</span>
+          <span><i class="safe-legend-dot present"></i>Есть, но не там</span>
+          <span><i class="safe-legend-dot absent"></i>Нет в коде</span>
+        </div>
+
+        <div class="safe-display-row" aria-live="polite">
+          <div class="safe-digit-slot" id="safe-slot-0">•</div>
+          <div class="safe-digit-slot" id="safe-slot-1">•</div>
+          <div class="safe-digit-slot" id="safe-slot-2">•</div>
+          <div class="safe-digit-slot" id="safe-slot-3">•</div>
+          <div class="safe-digit-slot" id="safe-slot-4">•</div>
+          <div class="safe-digit-slot" id="safe-slot-5">•</div>
+        </div>
+
+        <div class="safe-history" id="safe-history"></div>
+
+        <div class="safe-status-text" id="safe-status-text">
+          Введи 6 цифр шифра (осталось попыток: 8)
+        </div>
+
+        <div class="safe-keypad" id="safe-keypad">
+          <button type="button" class="safe-key-btn" data-key="1">1</button>
+          <button type="button" class="safe-key-btn" data-key="2">2</button>
+          <button type="button" class="safe-key-btn" data-key="3">3</button>
+          <button type="button" class="safe-key-btn" data-key="4">4</button>
+          <button type="button" class="safe-key-btn" data-key="5">5</button>
+          <button type="button" class="safe-key-btn" data-key="6">6</button>
+          <button type="button" class="safe-key-btn" data-key="7">7</button>
+          <button type="button" class="safe-key-btn" data-key="8">8</button>
+          <button type="button" class="safe-key-btn" data-key="9">9</button>
+          <button type="button" class="safe-key-btn is-del" data-key="del" aria-label="Стереть">⌫</button>
+          <button type="button" class="safe-key-btn" data-key="0">0</button>
+          <button type="button" class="safe-key-btn is-action" data-key="ok">ОК ✓</button>
+        </div>
+
+        <div class="safe-reward-card" id="safe-reward-card" aria-live="polite">
+          <div class="safe-reward-kicker">📂 ДЕЛО №1 · УЛИКА №1 ПОЛУЧЕНА</div>
+          <div class="safe-reward-title">Сейф взломан! 🔓</div>
+          <div class="safe-reward-desc" id="safe-reward-desc">Внутри сейфа лежит протокол осмотра архива:
+«Ночью кто-то пробрался в Канцелярию и вычеркнул из списка подарков ВСЕ мандарины. На полу остались крошки имбирного печенья и мокрый след. Подозреваемых трое: Снеговик, Снегирь и Пряничная парочка.»
+
+Запомни эту улику! Досье на подозреваемых скоро придёт в Telegram, а продолжение дела откроется завтра (4 декабря) 🕵️‍♀️❄️</div>
+          <button type="button" class="shells-replay-btn" id="safe-replay-btn">Ввести код ещё раз 🔁</button>
+        </div>
+      </div>
+
       <button type="button" class="modal-close-btn" id="modal-close-btn">Спрятать в сердечко ✨</button>
     </div>
   </div>
@@ -10059,18 +10373,18 @@
       },
       {
         day: 3,
-        title: "Маленькое напоминание",
-        text: "Просто хочу напомнить: ты — моё самое главное новогоднее чудо, и я бесконечно счастлив, что мы вместе. ❤️"
+        title: "Дело №1 · Сейф Канцелярии 🔐",
+        text: "Внимание, агент [Имя]! В Канцелярии Деда Мороза ЧП: ночью кто-то подменил список подарков. Первая улика заперта в архивном сейфе. Разгадай шифр из 6 цифр, чтобы начать расследование!"
       },
       {
         day: 4,
-        title: "Сладкий сюрприз",
-        text: "Загляни сегодня в своё любимое местечко (или жди меня вечером) — тебя там будет ждать кое-что очень вкусное! 🍫"
+        title: "Дело №1 · Экспертиза и поворот 🕵️‍♀️",
+        text: "Эльфы-криминалисты только что прислали результаты экспертизы по делу о пропавших мандаринах!\n\n📄 Улика №2:\n1. Мокрый след на полу — это НЕ растаявший снег, а пролитый горячий чай с лимоном.\n2. Крошки имбирного печенья оказались магазинные — их специально подбросили, чтобы подставить Пряничную парочку!\n\nКруг подозреваемых сужается… Завтра (5 декабря) появится финальная улика! ❄️"
       },
       {
         day: 5,
-        title: "Купон на массаж",
-        text: "Этот виртуальный купон даёт право на 30 минут самого нежного расслабляющего массажа спины и плеч в любое удобное для тебя время. 💆‍♀️✨"
+        title: "Дело №1 · Финальная улика и вердикт ⚖️",
+        text: "Нашёлся главный свидетель — правый уличный фонарь во дворе! Вот его показания:\n\n📄 Улика №3:\n«Ровно в 00:15 я видел, как из форточки архива вылетела тень с крыльями. Она еле тащила в лапах горячую термокружку с чаем и громко чирикала что-то про то, что мандарины слишком тяжёлые для доставки!»\n\nДело раскрыто! Отправь в Telegram официальный вердикт Канцелярии: кто виновен и зачем он это сделал — и забери награду за Дело №1! 🏆✨"
       },
       {
         day: 6,
@@ -11000,7 +11314,7 @@
         </svg>`;
     }
 
-    function openCustomCard({ pill, title, text, theme = "theme-ginger", signoff, btnLabel, showWheel = false, showShells = false }) {
+    function openCustomCard({ pill, title, text, theme = "theme-ginger", signoff, btnLabel, showWheel = false, showShells = false, showSafe = false }) {
       if (surpriseCardEl) {
         surpriseCardEl.classList.remove("theme-ginger", "theme-pine", "theme-berry", "theme-frost", "theme-finale");
         surpriseCardEl.classList.add(theme);
@@ -11023,6 +11337,9 @@
       }
       if (typeof day2ShellGame !== "undefined" && day2ShellGame) {
         day2ShellGame.configure(showShells);
+      }
+      if (typeof day3SafeGame !== "undefined" && day3SafeGame) {
+        day3SafeGame.configure(showSafe);
       }
       modalOverlayEl.classList.add("open");
       modalCloseBtnEl.focus();
@@ -11074,7 +11391,8 @@
           : signoffs[(dayNumber - 1) % signoffs.length],
         btnLabel: isGrandFinale ? "С Новым годом! 🥂✨" : "Спрятать в сердечко ✨",
         showWheel: dayNumber === 1,
-        showShells: dayNumber === 2
+        showShells: dayNumber === 2,
+        showSafe: dayNumber === 3
       });
     }
 
@@ -11877,6 +12195,199 @@
         }
       }
     });
+
+    /* ==========================================================================
+       СЕЙФ ДЕДА МОРОЗА — ВЗЛОМ КОДА ИЗ 4 РАЗНЫХ ЦИФР (3 ДЕКАБРЯ · ДЕЛО №1)
+       ========================================================================== */
+    const day3SafeGame = (() => {
+      const STORAGE_KEY = "gingerbread_advent_day3_safe_solved_v2";
+      const SECRET_CODE = ["1", "4", "0", "2", "2", "4"];
+      const CODE_LEN = SECRET_CODE.length;
+      const MAX_ATTEMPTS = 8;
+
+      const widgetEl = document.getElementById("safe-game-widget");
+      const slotEls = [
+        document.getElementById("safe-slot-0"),
+        document.getElementById("safe-slot-1"),
+        document.getElementById("safe-slot-2"),
+        document.getElementById("safe-slot-3"),
+        document.getElementById("safe-slot-4"),
+        document.getElementById("safe-slot-5")
+      ];
+      const historyEl = document.getElementById("safe-history");
+      const statusEl = document.getElementById("safe-status-text");
+      const keypadEl = document.getElementById("safe-keypad");
+      const rewardCardEl = document.getElementById("safe-reward-card");
+      const replayBtnEl = document.getElementById("safe-replay-btn");
+
+      let currentInput = [];
+      let attempts = [];
+      let isSolved = false;
+      let isFailed = false;
+
+      function loadSolvedFlag() {
+        try {
+          return localStorage.getItem(STORAGE_KEY) === "1";
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function saveSolvedFlag() {
+        try {
+          localStorage.setItem(STORAGE_KEY, "1");
+        } catch (_) {}
+      }
+
+      function renderSlots() {
+        slotEls.forEach((el, idx) => {
+          if (!el) return;
+          const val = currentInput[idx];
+          el.textContent = val !== undefined ? val : "•";
+          el.classList.toggle("is-filled", val !== undefined);
+        });
+      }
+
+      function renderHistory() {
+        if (!historyEl) return;
+        historyEl.innerHTML = "";
+        attempts.forEach((entry, idx) => {
+          const row = document.createElement("div");
+          row.className = "safe-history-row";
+          const tilesHtml = entry.digits
+            .map((d, i) => `<span class="safe-tile is-${entry.states[i]}">${d}</span>`)
+            .join("");
+          row.innerHTML = `<span class="safe-history-num">#${idx + 1}</span><div class="safe-history-tiles">${tilesHtml}</div>`;
+          historyEl.appendChild(row);
+        });
+        historyEl.scrollTop = historyEl.scrollHeight;
+      }
+
+      function startNewRound() {
+        currentInput = [];
+        attempts = [];
+        isSolved = false;
+        isFailed = false;
+        if (rewardCardEl) rewardCardEl.classList.remove("is-shown");
+        if (keypadEl) keypadEl.style.display = "grid";
+        if (statusEl) statusEl.textContent = `Введи 6 цифр шифра (осталось попыток: ${MAX_ATTEMPTS})`;
+        renderSlots();
+        renderHistory();
+      }
+
+      function evaluateGuess(guess) {
+        const states = new Array(CODE_LEN).fill("absent");
+        const remaining = {};
+        for (let i = 0; i < CODE_LEN; i++) {
+          if (guess[i] === SECRET_CODE[i]) {
+            states[i] = "exact";
+          } else {
+            remaining[SECRET_CODE[i]] = (remaining[SECRET_CODE[i]] || 0) + 1;
+          }
+        }
+        for (let i = 0; i < CODE_LEN; i++) {
+          if (states[i] === "exact") continue;
+          const d = guess[i];
+          if (remaining[d] > 0) {
+            states[i] = "present";
+            remaining[d] -= 1;
+          }
+        }
+        return states;
+      }
+
+      function submitGuess() {
+        if (isSolved || isFailed) return;
+        if (currentInput.length < CODE_LEN) {
+          if (statusEl) statusEl.textContent = `Нужно ввести все ${CODE_LEN} цифр кода!`;
+          return;
+        }
+
+        const states = evaluateGuess(currentInput);
+        attempts.push({ digits: [...currentInput], states });
+        renderHistory();
+
+        const won = states.every((s) => s === "exact");
+        if (won) {
+          isSolved = true;
+          saveSolvedFlag();
+          playChimeSound(true);
+          launchGoldenFireworks();
+          if (statusEl) statusEl.textContent = `🔓 Код ${SECRET_CODE.join("")} подошёл! Сейф открыт!`;
+          if (keypadEl) keypadEl.style.display = "none";
+          if (rewardCardEl) rewardCardEl.classList.add("is-shown");
+          return;
+        }
+
+        currentInput = [];
+        renderSlots();
+        const left = MAX_ATTEMPTS - attempts.length;
+        if (left <= 0) {
+          isFailed = true;
+          playChimeSound(false);
+          if (statusEl) statusEl.textContent = "🔒 Замок заблокировался! Подсказка: формат ДДММГГ, февраль ❤️ Нажми любую кнопку, чтобы попробовать снова.";
+        } else {
+          playChimeSound(false);
+          if (statusEl) statusEl.textContent = `Не совсем! Осталось попыток: ${left}`;
+        }
+      }
+
+      function handleKey(key) {
+        if (isSolved) return;
+        if (isFailed) {
+          startNewRound();
+          return;
+        }
+        if (key === "del") {
+          currentInput.pop();
+          renderSlots();
+          return;
+        }
+        if (key === "ok") {
+          submitGuess();
+          return;
+        }
+        if (/^[0-9]$/.test(key)) {
+          if (currentInput.length >= CODE_LEN) return;
+          currentInput.push(key);
+          renderSlots();
+        }
+      }
+
+      if (keypadEl) {
+        keypadEl.querySelectorAll(".safe-key-btn").forEach((btn) => {
+          btn.addEventListener("click", () => handleKey(btn.dataset.key || ""));
+        });
+      }
+
+      if (replayBtnEl) {
+        replayBtnEl.addEventListener("click", () => {
+          playChimeSound(false);
+          startNewRound();
+        });
+      }
+
+      function configure(isVisible) {
+        if (!widgetEl) return;
+        widgetEl.classList.toggle("is-active", Boolean(isVisible));
+        if (!isVisible) return;
+
+        if (loadSolvedFlag()) {
+          isSolved = true;
+          isFailed = false;
+          currentInput = [...SECRET_CODE];
+          renderSlots();
+          if (historyEl) historyEl.innerHTML = "";
+          if (keypadEl) keypadEl.style.display = "none";
+          if (statusEl) statusEl.textContent = "🔓 Сейф уже взломан! Улика №1 доступна ниже.";
+          if (rewardCardEl) rewardCardEl.classList.add("is-shown");
+        } else {
+          startNewRound();
+        }
+      }
+
+      return { configure };
+    })();
 
     /* ==========================================================================
        КНОПКИ «МУЗЫКА», «РЕЖИМ ПРОВЕРКИ» И «СБРОСИТЬ» В ПОДВАЛЕ
