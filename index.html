@@ -3886,6 +3886,872 @@
     }
 
     /* ==========================================================================
+       11.068. ГЛОБАЛЬНОЕ ОБНОВЛЕНИЕ: АТМОСФЕРА, ШИРОКИЙ РЕЖИМ И ДЕНЬ 4 (NOIR)
+       ========================================================================== */
+    body {
+      transition: background 0.7s ease;
+    }
+
+    /* Режим атмосферы 2: Северная метель */
+    body.atmo-blizzard {
+      background:
+        radial-gradient(circle at 50% 40%, rgba(125, 211, 252, 0.2) 0%, rgba(56, 189, 248, 0.08) 42%, transparent 72%),
+        linear-gradient(180deg, #040b18 0%, #0b1b36 38%, #152e52 75%, #20426e 100%);
+    }
+
+    /* Режим атмосферы 3: Тёплый вечер у камина */
+    body.atmo-cozy {
+      background:
+        radial-gradient(circle at 50% 48%, rgba(255, 179, 87, 0.32) 0%, rgba(217, 108, 44, 0.14) 42%, transparent 72%),
+        linear-gradient(180deg, #120c1c 0%, #24162b 36%, #3c212e 74%, #522e31 100%);
+    }
+
+    body.atmo-cozy .house-warm-aura {
+      background: radial-gradient(ellipse at center, rgba(255, 176, 82, 0.48) 0%, rgba(255, 132, 52, 0.18) 50%, transparent 76%);
+    }
+
+    /* Компактная строка быстрых действий в верхнем HUD (строго внутри рамки на любом экране!) */
+    .hud-actions-row {
+      position: relative;
+      z-index: 2;
+      margin-top: 10px;
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      align-items: stretch;
+      gap: 7px;
+    }
+
+    .hud-actions-row .hud-secrets-btn {
+      margin-top: 0;
+      flex: 1 1 0;
+      width: auto;
+      min-width: 0;
+      padding: 7px 10px;
+      gap: 6px;
+      overflow: hidden;
+      box-shadow:
+        0 3px 0 rgba(7, 11, 28, 0.72),
+        0 6px 14px rgba(4, 8, 22, 0.36),
+        inset 0 1px 0 rgba(255, 248, 220, 0.18);
+    }
+
+    .hud-actions-row .hud-secrets-btn:active {
+      transform: translateY(2px) scale(0.985);
+      box-shadow:
+        0 1px 0 rgba(7, 11, 28, 0.72),
+        0 2px 6px rgba(4, 8, 22, 0.3);
+    }
+
+    .hud-actions-row .hud-secrets-left {
+      white-space: nowrap;
+      flex-shrink: 0;
+      gap: 5px;
+      font-size: 0.76rem;
+    }
+
+    .hud-actions-row .hud-secrets-cta {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 0.7rem;
+      padding: 2px 7px;
+    }
+
+    /* Тонкий золотистый перелив на кнопке суперприза, когда все 7 тайн найдены */
+    .hud-secrets-btn.is-complete::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -65%;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255, 248, 214, 0.34), transparent);
+      transform: skewX(-22deg);
+      animation: tactileSheenSweep 4.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes tactileSheenSweep {
+      0%, 62% { left: -65%; opacity: 0; }
+      72% { opacity: 1; }
+      100% { left: 135%; opacity: 0; }
+    }
+
+    .hud-atmo-btn {
+      position: relative;
+      flex: 0 0 auto;
+      appearance: none;
+      cursor: pointer;
+      padding: 7px 10px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, rgba(16, 26, 58, 0.88) 0%, rgba(30, 44, 90, 0.84) 100%);
+      border: 1.3px solid rgba(246, 212, 134, 0.5);
+      color: #fff4d2;
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      box-shadow:
+        0 3px 0 rgba(7, 11, 28, 0.72),
+        0 6px 14px rgba(4, 8, 22, 0.36),
+        inset 0 1px 0 rgba(255, 248, 220, 0.22);
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background 0.2s ease, box-shadow 0.14s ease;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .hud-atmo-btn:hover {
+      border-color: #ffd166;
+      background: linear-gradient(135deg, rgba(24, 38, 82, 0.96) 0%, rgba(40, 58, 114, 0.92) 100%);
+      transform: translateY(-1px);
+    }
+
+    .hud-atmo-btn:active {
+      transform: translateY(2px) scale(0.96);
+      box-shadow:
+        0 1px 0 rgba(7, 11, 28, 0.72),
+        0 2px 6px rgba(4, 8, 22, 0.3);
+    }
+
+    body.atmo-blizzard .hud-atmo-btn {
+      border-color: rgba(125, 211, 252, 0.72);
+      background: linear-gradient(135deg, rgba(14, 42, 78, 0.92) 0%, rgba(28, 72, 118, 0.88) 100%);
+      color: #e0f2fe;
+    }
+
+    body.atmo-cozy .hud-atmo-btn {
+      border-color: rgba(251, 191, 36, 0.78);
+      background: linear-gradient(135deg, rgba(78, 36, 18, 0.92) 0%, rgba(124, 56, 22, 0.86) 100%);
+      color: #fef3c7;
+    }
+
+    @media (max-width: 340px) {
+      .hud-actions-row {
+        flex-wrap: wrap;
+      }
+      .hud-actions-row .hud-secrets-btn,
+      .hud-atmo-btn {
+        flex: 1 1 100%;
+      }
+    }
+
+    /* Атмосферная виньетка по краям экрана (лёгкая, без backdrop-filter и мерцаний) */
+    #atmo-vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 34;
+      opacity: 0;
+      transition: opacity 0.75s ease, background 0.75s ease;
+    }
+
+    body.atmo-blizzard #atmo-vignette {
+      opacity: 1;
+      background:
+        radial-gradient(ellipse at 50% 50%, transparent 56%, rgba(125, 211, 252, 0.14) 84%, rgba(186, 230, 253, 0.24) 100%);
+    }
+
+    body.atmo-cozy #atmo-vignette {
+      opacity: 1;
+      background:
+        radial-gradient(ellipse at 50% 105%, rgba(255, 166, 66, 0.28) 0%, rgba(217, 102, 34, 0.12) 38%, transparent 70%);
+    }
+
+    /* Тактильный отклик закрытого окошка (лёгкая дрожь створок при нажатии) */
+    @keyframes lockedWindowKnock {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      20% { transform: translateX(-4px) rotate(-1.6deg); }
+      45% { transform: translateX(4px) rotate(1.6deg); }
+      70% { transform: translateX(-2.5px) rotate(-0.8deg); }
+      88% { transform: translateX(2px) rotate(0.6deg); }
+    }
+
+    .advent-window.is-locked-knock {
+      animation: lockedWindowKnock 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    /* Мягкое приглашающее сияние у сегодняшнего/доступного, но ещё не открытого окошка */
+    @keyframes availableWindowBreath {
+      0%, 100% { box-shadow: 0 0 12px rgba(255, 209, 102, 0.45), 0 10px 13px #35160d, 0 0 0 2px var(--frame-shadow), 0 0 0 5px #6e321b, inset 0 2px 0 #ffffff, inset 0 -4px 0 #c89463; }
+      50% { box-shadow: 0 0 24px rgba(255, 218, 118, 0.88), 0 10px 13px #35160d, 0 0 0 2px #f6d57a, 0 0 0 5px #6e321b, inset 0 2px 0 #ffffff, inset 0 -4px 0 #c89463; }
+    }
+
+    .advent-window.is-available:not(.is-opened) .window-frame {
+      animation: availableWindowBreath 2.8s ease-in-out infinite;
+    }
+
+    /* Тактильное эхо-кольцо при находке УФ-улики и снэп обрывка чека */
+    .uv-beam-ring {
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .uv-beam-ring.is-warm {
+      border-color: rgba(125, 211, 252, 0.72);
+      box-shadow:
+        0 0 34px rgba(56, 189, 248, 0.42),
+        inset 0 0 28px rgba(125, 211, 252, 0.32);
+    }
+
+    @keyframes uvRippleExpand {
+      0% { transform: translate(-50%, -50%) scale(0.35); opacity: 0.95; }
+      100% { transform: translate(-50%, -50%) scale(2.1); opacity: 0; }
+    }
+
+    .uv-sonar-ripple {
+      position: absolute;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 2px solid #7dd3fc;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.75);
+      pointer-events: none;
+      animation: uvRippleExpand 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes receiptSlotSnap {
+      0% { transform: scale(0.94); }
+      55% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    .receipt-slot.is-just-snapped {
+      animation: receiptSlotSnap 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes receiptCompleteGlow {
+      0% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.55), 0 12px 30px rgba(0, 0, 0, 0.45); }
+      100% { box-shadow: 0 0 0 14px rgba(251, 191, 36, 0), 0 12px 30px rgba(0, 0, 0, 0.45); }
+    }
+
+    .receipt-board.is-complete {
+      animation: receiptCompleteGlow 0.85s ease-out;
+    }
+
+    /* Расширенный и более просторный формат для интерактивных дней */
+    .surprise-card.is-interactive-wide {
+      width: min(95vw, 564px);
+    }
+
+    /* Современная чистая тема для 4-го дня (Ночной архив — без визуального шума) */
+    .surprise-card.theme-noir {
+      --card-accent: #7dd3fc;
+      --card-accent-dark: #1e3a5f;
+      --card-gold: rgba(148, 163, 184, 0.34);
+      --card-text: #e2e8f0;
+      --card-title: #f8fafc;
+      --card-note-bg: rgba(15, 23, 42, 0.65);
+      --card-note-line: transparent;
+      --card-btn-bg: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+      --card-btn-text: #0f172a;
+      --card-btn-border: rgba(255, 255, 255, 0.7);
+
+      padding: clamp(20px, 4.4vw, 28px) clamp(16px, 4vw, 26px) clamp(20px, 4.4vw, 26px);
+      background:
+        radial-gradient(ellipse at 50% -10%, rgba(99, 102, 241, 0.2) 0%, transparent 52%),
+        linear-gradient(165deg, #0c1222 0%, #11192e 55%, #090e1c 100%);
+      border: 1.5px solid rgba(148, 163, 184, 0.26);
+      box-shadow:
+        0 28px 72px rgba(2, 6, 18, 0.86),
+        0 0 0 1px rgba(255, 255, 255, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .surprise-card.theme-noir .surprise-top-banner,
+    .surprise-card.theme-noir .surprise-bg-pattern,
+    .surprise-card.theme-noir .modal-divider {
+      display: none;
+    }
+
+    .surprise-card.theme-noir .modal-day-pill {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: #cbd5e1;
+      font-size: 0.76rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      box-shadow: none;
+      margin-bottom: 10px;
+    }
+
+    .surprise-card.theme-noir .modal-title {
+      font-family: var(--font-sans);
+      font-weight: 800;
+      font-size: clamp(1.28rem, 4vw, 1.58rem);
+      letter-spacing: -0.01em;
+      color: #f8fafc;
+      text-shadow: none;
+      margin-bottom: 8px;
+    }
+
+    .surprise-card.theme-noir .surprise-letter-paper {
+      padding: 0;
+      margin-bottom: 14px;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+    }
+
+    .surprise-card.theme-noir .modal-body-text {
+      font-family: var(--font-sans);
+      font-size: clamp(0.88rem, 2.7vw, 0.95rem);
+      font-weight: 500;
+      line-height: 1.52;
+      color: #94a3b8;
+      background-image: none;
+      text-shadow: none;
+    }
+
+    .surprise-card.theme-noir .surprise-note-signoff {
+      display: none;
+    }
+
+    .surprise-card.theme-noir .modal-close-btn {
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.38);
+    }
+
+    /* ==========================================================================
+       ДЕНЬ 4 · НОЧНОЙ СТОЛ АРХИВА (УФ-ФОНАРИК + СБОРКА ПОРВАННОГО ЧЕКА)
+       ========================================================================== */
+    .archive-noir-widget {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      margin: 2px auto 18px;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .archive-noir-widget.is-active {
+      display: flex;
+    }
+
+    /* Компактная строка статуса: 3 подозреваемых + шаг */
+    .noir-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .noir-suspects {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .noir-suspect-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      transition: all 0.3s ease;
+    }
+
+    .noir-suspect-chip.is-cleared {
+      color: #64748b;
+      background: rgba(15, 23, 42, 0.65);
+      border-color: rgba(71, 85, 105, 0.25);
+      text-decoration: line-through;
+    }
+
+    .noir-suspect-chip.is-prime {
+      color: #fef3c7;
+      background: rgba(180, 83, 9, 0.28);
+      border-color: rgba(251, 191, 36, 0.65);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.16);
+    }
+
+    .noir-step-pill {
+      font-family: var(--font-sans);
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #93c5fd;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(96, 165, 250, 0.24);
+    }
+
+    /* ФАЗА 1: Интерактивный стол с УФ-фонариком */
+    .uv-stage-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .uv-stage-wrap.is-hidden {
+      display: none;
+    }
+
+    .uv-desk-stage {
+      position: relative;
+      width: 100%;
+      height: 248px;
+      border-radius: 18px;
+      overflow: hidden;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.015) 0px,
+          rgba(255, 255, 255, 0.015) 14px,
+          rgba(0, 0, 0, 0.06) 14px,
+          rgba(0, 0, 0, 0.06) 28px
+        ),
+        linear-gradient(160deg, #111827 0%, #0b101d 100%);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.85);
+      cursor: crosshair;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Тёмные контуры обычного стола (видны еле-еле без УФ) */
+    .uv-desk-base-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.38;
+    }
+
+    /* УФ-слой: проявляется строго в радиусе луча фонарика */
+    .uv-reveal-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      -webkit-mask-image: radial-gradient(circle 78px at var(--uv-x, 50%) var(--uv-y, 50%), rgba(0,0,0,1) 0%, rgba(0,0,0,0.88) 46%, rgba(0,0,0,0) 100%);
+      mask-image: radial-gradient(circle 78px at var(--uv-x, 50%) var(--uv-y, 50%), rgba(0,0,0,1) 0%, rgba(0,0,0,0.88) 46%, rgba(0,0,0,0) 100%);
+      background:
+        radial-gradient(circle 88px at var(--uv-x, 50%) var(--uv-y, 50%), rgba(129, 140, 248, 0.28) 0%, rgba(56, 189, 248, 0.1) 56%, transparent 100%);
+    }
+
+    .uv-clues-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Постоянная тонкая подсветка уже найденных улик, чтобы они оставались видимыми */
+    .uv-found-marker {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(125, 211, 252, 0.65);
+      color: #e0f2fe;
+      font-family: var(--font-sans);
+      font-size: 0.68rem;
+      font-weight: 800;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .uv-found-marker.is-found {
+      opacity: 1;
+    }
+
+    /* Мягкое кольцо УФ-луча */
+    .uv-beam-ring {
+      position: absolute;
+      left: var(--uv-x, 50%);
+      top: var(--uv-y, 50%);
+      width: 146px;
+      height: 146px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 1px solid rgba(165, 180, 252, 0.34);
+      box-shadow:
+        0 0 28px rgba(99, 102, 241, 0.24),
+        inset 0 0 22px rgba(129, 140, 248, 0.22);
+      pointer-events: none;
+    }
+
+    .uv-hint-overlay {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.84);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #cbd5e1;
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .uv-hint-overlay.is-hidden {
+      opacity: 0;
+    }
+
+    /* Список найденных заметок под столом */
+    .uv-notes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .uv-note-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #64748b;
+      line-height: 1.35;
+      transition: all 0.3s ease;
+    }
+
+    .uv-note-row.is-found {
+      background: rgba(30, 41, 59, 0.82);
+      border-color: rgba(125, 211, 252, 0.35);
+      color: #e2e8f0;
+    }
+
+    .uv-note-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: #334155;
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .uv-note-row.is-found .uv-note-dot {
+      background: #38bdf8;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.8);
+    }
+
+    /* ФАЗА 2: Сборка порванного чека */
+    .receipt-stage-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .receipt-stage-wrap.is-active {
+      display: flex;
+    }
+
+    .receipt-instruction {
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    /* Контур чека из 4 слотов */
+    .receipt-board {
+      width: 100%;
+      max-width: 340px;
+      margin: 0 auto;
+      padding: 10px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: gap 0.4s ease, padding 0.4s ease, background 0.4s ease;
+    }
+
+    .receipt-board.is-complete {
+      gap: 0;
+      padding: 14px 16px;
+      background: linear-gradient(180deg, #faf7f0 0%, #f1eadc 100%);
+      border-color: #d6cbb8;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .receipt-slot {
+      position: relative;
+      min-height: 44px;
+      border-radius: 8px;
+      border: 1.5px dashed rgba(148, 163, 184, 0.32);
+      background: rgba(30, 41, 59, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 10px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease, min-height 0.3s ease;
+      touch-action: manipulation;
+    }
+
+    .receipt-slot.is-drop-target {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .receipt-slot.is-filled {
+      border-style: solid;
+      border-color: #d6cbb8;
+      background: #faf7f0;
+      cursor: default;
+      justify-content: space-between;
+    }
+
+    .receipt-board.is-complete .receipt-slot {
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      min-height: 30px;
+      padding: 4px 2px;
+      border-bottom: 1px dashed rgba(100, 116, 139, 0.28);
+    }
+
+    .receipt-board.is-complete .receipt-slot:last-child {
+      border-bottom: none;
+    }
+
+    .receipt-slot-hint {
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #64748b;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .receipt-paper-line {
+      width: 100%;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #1e293b;
+      line-height: 1.35;
+    }
+
+    .receipt-paper-line.is-header {
+      justify-content: center;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 1px;
+      color: #0f172a;
+    }
+
+    .receipt-paper-sub {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: #64748b;
+    }
+
+    /* Лоток с обрывками чека */
+    .receipt-tray {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+
+    .receipt-tray.is-hidden {
+      display: none;
+    }
+
+    .receipt-scrap {
+      appearance: none;
+      cursor: grab;
+      padding: 10px 10px;
+      border-radius: 9px;
+      background: linear-gradient(180deg, #fcfaf4 0%, #efe7d8 100%);
+      border: 1.5px solid #d5c7b2;
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.34);
+      text-align: left;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, opacity 0.2s ease;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .receipt-scrap:hover {
+      transform: translateY(-2px);
+      border-color: #7dd3fc;
+    }
+
+    .receipt-scrap.is-selected {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2.5px rgba(56, 189, 248, 0.45), 0 8px 18px rgba(0, 0, 0, 0.4);
+      transform: translateY(-2px) scale(1.02);
+    }
+
+    .receipt-scrap.is-placed {
+      display: none;
+    }
+
+    .receipt-scrap.is-wrong {
+      border-color: #f87171;
+      animation: scrapShake 0.3s ease;
+    }
+
+    @keyframes scrapShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .receipt-drag-ghost {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      transform: translate(-50%, -50%) rotate(-2deg) scale(1.04);
+      width: 190px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: #fcfaf4;
+      border: 1.5px solid #38bdf8;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Итоговый вывод расследования 4-го дня */
+    .noir-conclusion-card {
+      display: none;
+      padding: 14px 16px;
+      border-radius: 15px;
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #e2e8f0;
+      text-align: left;
+    }
+
+    .noir-conclusion-card.is-shown {
+      display: block;
+    }
+
+    .noir-conclusion-kicker {
+      font-family: var(--font-sans);
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fbbf24;
+      margin-bottom: 5px;
+    }
+
+    .noir-conclusion-text {
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 500;
+      line-height: 1.52;
+      color: #f1f5f9;
+      margin-bottom: 8px;
+    }
+
+    .noir-conclusion-ps {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 1.04rem;
+      color: #fde68a;
+      line-height: 1.38;
+    }
+
+    .noir-actions-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .noir-primary-btn {
+      appearance: none;
+      cursor: pointer;
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(125, 211, 252, 0.55);
+      background: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%);
+      color: #f8fafc;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(2, 132, 199, 0.32);
+      transition: transform 0.16s ease, filter 0.16s ease;
+      touch-action: manipulation;
+    }
+
+    .noir-primary-btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .noir-primary-btn:active {
+      transform: scale(0.97);
+    }
+
+    .noir-primary-btn.is-hidden {
+      display: none;
+    }
+
+    .noir-ghost-btn {
+      appearance: none;
+      cursor: pointer;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.72);
+      color: #94a3b8;
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      font-weight: 700;
+      transition: color 0.16s ease, border-color 0.16s ease;
+      touch-action: manipulation;
+    }
+
+    .noir-ghost-btn:hover {
+      color: #f8fafc;
+      border-color: rgba(148, 163, 184, 0.55);
+    }
+
+    .noir-ghost-btn.is-hidden {
+      display: none;
+    }
+
+    /* ==========================================================================
        11.07. СКВОЗНОЙ КВЕСТ «ТАЙНЫ ДОМИКА» (0/7) И ДНЕВНИК СЛЕДОПЫТА
        ========================================================================== */
     .hud-secrets-btn {
@@ -4356,6 +5222,347 @@
       font-weight: 700;
       color: #164b2e;
       line-height: 1.35;
+    }
+
+
+    /* ==========================================================================
+       11.09. ОДНОРАЗОВОЕ ПИСЬМО ОБ ОБНОВЛЕНИИ + СЕРТИФИКАТ ОТ ДЕДА МОРОЗА
+       ========================================================================== */
+    .footer-santa-badge {
+      appearance: none;
+      cursor: pointer;
+      margin-top: 4px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1.3px solid rgba(180, 42, 56, 0.42);
+      background: linear-gradient(135deg, rgba(255, 250, 238, 0.96) 0%, rgba(252, 234, 214, 0.9) 100%);
+      color: #8c1f2c;
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 7px rgba(138, 42, 42, 0.12), inset 0 1px 0 #ffffff;
+      transition: transform 0.16s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .footer-santa-badge:hover {
+      transform: translateY(-1px);
+      border-color: #c92a3e;
+      box-shadow: 0 4px 12px rgba(158, 36, 46, 0.2);
+    }
+
+    .footer-santa-badge:active {
+      transform: scale(0.96);
+    }
+
+    /* Карточка одноразового письма-телеграммы об обновлении */
+    .update-letter-card {
+      width: min(94vw, 512px);
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(255, 224, 140, 0.26) 0%, transparent 48%),
+        radial-gradient(circle at 12% 88%, rgba(206, 44, 72, 0.16) 0%, transparent 44%),
+        radial-gradient(circle at 88% 88%, rgba(30, 128, 78, 0.16) 0%, transparent 44%),
+        linear-gradient(162deg, #111b3f 0%, #1b2a5e 52%, #0e1634 100%);
+      border: 2.2px solid #f4cd72;
+      color: #fff5df;
+      box-shadow:
+        0 0 0 4px #16224c,
+        0 0 0 6px rgba(244, 205, 114, 0.52),
+        0 26px 64px rgba(3, 6, 18, 0.86),
+        inset 0 0 36px rgba(255, 210, 110, 0.12);
+    }
+
+    .update-letter-card .modal-day-pill {
+      background: linear-gradient(135deg, #c92438 0%, #8f1426 100%);
+      border-color: #ffd982;
+      color: #fff7dc;
+      font-size: 0.76rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .update-letter-card .modal-title {
+      font-family: var(--font-script);
+      font-weight: 400;
+      font-size: clamp(1.92rem, 5.8vw, 2.48rem);
+      color: #fff7dc;
+      text-shadow: 0 2px 10px rgba(6, 10, 26, 0.85), 0 0 18px rgba(255, 209, 102, 0.48);
+      margin-bottom: 6px;
+    }
+
+    .update-meta-strip {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 9px 12px;
+      margin: 0 auto 12px;
+      border-radius: 13px;
+      background: rgba(9, 15, 38, 0.68);
+      border: 1px dashed rgba(244, 205, 114, 0.42);
+      text-align: left;
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      line-height: 1.38;
+      color: #f3e4c3;
+    }
+
+    .update-meta-strip strong {
+      color: #ffd982;
+    }
+
+    .update-story-box {
+      position: relative;
+      z-index: 3;
+      padding: 13px 15px;
+      margin-bottom: 12px;
+      border-radius: 15px;
+      background: rgba(255, 250, 236, 0.95);
+      border: 1.5px solid #e2b866;
+      color: #45210e;
+      text-align: left;
+      font-family: var(--font-display);
+      font-size: clamp(1.06rem, 3.2vw, 1.18rem);
+      font-weight: 600;
+      line-height: 1.48;
+      box-shadow: inset 0 0 18px rgba(196, 148, 76, 0.16);
+    }
+
+    .update-story-box p + p {
+      margin-top: 8px;
+    }
+
+    .update-changelog-list {
+      position: relative;
+      z-index: 3;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 0 0 13px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(9, 16, 40, 0.62);
+      border: 1px solid rgba(244, 205, 114, 0.34);
+      text-align: left;
+    }
+
+    .update-changelog-list li {
+      font-family: var(--font-sans);
+      font-size: 0.79rem;
+      font-weight: 600;
+      line-height: 1.38;
+      color: #f7ebd2;
+    }
+
+    .update-changelog-list li strong {
+      color: #ffe294;
+    }
+
+    /* Интерактивный блок проверки подлинности Деда Мороза */
+    .santa-verify-box {
+      position: relative;
+      z-index: 3;
+      margin-bottom: 14px;
+      padding: 12px 13px;
+      border-radius: 15px;
+      background: linear-gradient(155deg, rgba(16, 28, 66, 0.9) 0%, rgba(26, 42, 92, 0.85) 100%);
+      border: 1.5px dashed rgba(125, 211, 252, 0.56);
+      text-align: center;
+    }
+
+    .santa-verify-box.is-verified {
+      border-style: solid;
+      border-color: #f4cd72;
+      background: linear-gradient(155deg, rgba(16, 56, 38, 0.82) 0%, rgba(22, 40, 74, 0.9) 100%);
+    }
+
+    .santa-verify-btn {
+      appearance: none;
+      cursor: pointer;
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 1.6px solid #bae6fd;
+      background: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      box-shadow: 0 5px 14px rgba(2, 132, 199, 0.35);
+      transition: transform 0.16s ease, filter 0.16s ease;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .santa-verify-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .santa-verify-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .santa-verify-btn:disabled {
+      opacity: 0.72;
+      cursor: default;
+    }
+
+    .santa-verify-status {
+      margin-top: 8px;
+      font-family: var(--font-sans);
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: #bae6fd;
+      line-height: 1.4;
+      min-height: 1.4em;
+    }
+
+    .santa-verified-stamp {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: rgba(255, 248, 224, 0.96);
+      border: 2px solid #c92438;
+      color: #7c1826;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 800;
+      line-height: 1.38;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      transform: rotate(-1.2deg);
+    }
+
+    .santa-verified-stamp.is-shown {
+      display: block;
+      animation: prizeRevealPop 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .santa-verified-stamp small {
+      display: block;
+      margin-top: 3px;
+      font-weight: 700;
+      color: #5c2a12;
+      font-size: 0.74rem;
+    }
+
+    .update-accept-btn {
+      position: relative;
+      z-index: 3;
+      appearance: none;
+      cursor: pointer;
+      width: min(100%, 330px);
+      padding: 12px 24px;
+      border-radius: 999px;
+      border: 2px solid #fff6d2;
+      background: linear-gradient(135deg, #fff3c4 0%, #f5c65c 52%, #e0962a 100%);
+      color: #4d1f07;
+      font-family: var(--font-sans);
+      font-weight: 800;
+      font-size: 0.94rem;
+      box-shadow: 0 8px 22px rgba(4, 8, 22, 0.45), inset 0 1.5px 0 #ffffff;
+      transition: transform 0.16s ease, box-shadow 0.18s ease;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .update-accept-btn:hover {
+      transform: translateY(-1.5px);
+      box-shadow: 0 10px 26px rgba(4, 8, 22, 0.55), 0 0 18px rgba(255, 209, 102, 0.45);
+    }
+
+    .update-accept-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Сертификат совместной работы Деда Мороза и Лёши (открывается из подвала) */
+    .santa-split-grid {
+      position: relative;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    @media (max-width: 420px) {
+      .santa-split-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .santa-role-card {
+      padding: 10px 11px;
+      border-radius: 13px;
+      background: rgba(255, 253, 246, 0.88);
+      border: 1.4px solid rgba(196, 142, 68, 0.52);
+      font-family: var(--font-sans);
+      font-size: 0.77rem;
+      line-height: 1.38;
+      color: #4f2612;
+    }
+
+    .santa-role-card strong {
+      display: block;
+      font-size: 0.82rem;
+      color: #8c1e2c;
+      margin-bottom: 3px;
+    }
+
+    .santa-alibi-list {
+      position: relative;
+      z-index: 3;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 0 0 13px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: rgba(255, 252, 244, 0.82);
+      border: 1.4px dashed rgba(176, 118, 52, 0.5);
+      text-align: left;
+      font-family: var(--font-sans);
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: #4a230e;
+      line-height: 1.4;
+    }
+
+    .santa-radio-box {
+      position: relative;
+      z-index: 3;
+      margin-bottom: 15px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: linear-gradient(155deg, #131f49 0%, #1d2f66 100%);
+      border: 1.6px solid #e6b85c;
+      color: #fff6de;
+      text-align: center;
+    }
+
+    .santa-radio-reply {
+      margin-top: 8px;
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 1.04rem;
+      font-weight: 600;
+      color: #ffe8a3;
+      line-height: 1.38;
     }
 
     /* ==========================================================================
@@ -6806,6 +8013,7 @@
   <!-- Слой падающего снега и праздничного салюта по всей высоте страницы -->
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
   <canvas id="fireworks-canvas" aria-hidden="true"></canvas>
+  <div id="atmo-vignette" aria-hidden="true"></div>
 
   <!-- Праздничная верхняя арка-гирлянда во всю ширину неба -->
   <div class="top-garland-arch" aria-hidden="true">
@@ -7014,13 +8222,19 @@
       <div class="progress-track" aria-hidden="true">
         <div class="progress-fill" id="progress-fill"></div>
       </div>
-      <button type="button" class="hud-secrets-btn" id="secrets-hud-btn" title="Открыть дневник тайн домика">
-        <span class="hud-secrets-left">
-          <span id="secrets-hud-icon">🔍</span>
-          <span>Тайны домика: <span class="hud-secrets-num" id="secrets-found-count">0</span> / 7</span>
-        </span>
-        <span class="hud-secrets-cta" id="secrets-hud-cta">Подсказки ✨</span>
-      </button>
+      <div class="hud-actions-row">
+        <button type="button" class="hud-secrets-btn" id="secrets-hud-btn" title="Открыть дневник тайн домика">
+          <span class="hud-secrets-left">
+            <span id="secrets-hud-icon">🔍</span>
+            <span>Тайны: <span class="hud-secrets-num" id="secrets-found-count">0</span>/7</span>
+          </span>
+          <span class="hud-secrets-cta" id="secrets-hud-cta">Дневник</span>
+        </button>
+        <button type="button" class="hud-atmo-btn" id="atmo-toggle-btn" title="Сменить атмосферу и погоду">
+          <span id="atmo-toggle-icon">🌙</span>
+          <span id="atmo-toggle-label">Ночь</span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -9244,6 +10458,10 @@
             <path d="M90,1.5 L91.5,5.5 L95.5,7 L91.5,8.5 L90,12.5 L88.5,8.5 L84.5,7 L88.5,5.5 Z" fill="#e6b85c" />
           </svg>
         </div>
+        <button type="button" class="footer-santa-badge" id="open-santa-proof-btn" title="Официальный сертификат от Деда Мороза и Лёши">
+          <span>🎅</span>
+          <span>Совместно с Дедом Морозом · Проверить</span>
+        </button>
       </div>
 
       <div class="footer-controls" id="footer-controls">
@@ -9480,6 +10698,142 @@
 
 Запомни эту улику! Досье на подозреваемых скоро придёт в Telegram, а продолжение дела откроется завтра (4 декабря) 🕵️‍♀️❄️</div>
           <button type="button" class="shells-replay-btn" id="safe-replay-btn">Ввести код ещё раз 🔁</button>
+        </div>
+      </div>
+
+      <!-- Обновлённый 4-й день: Ночной стол архива (УФ-фонарик + сборка порванного чека) -->
+      <div class="archive-noir-widget" id="archive-noir-widget" aria-label="Ночной осмотр архива">
+        <div class="noir-topbar">
+          <div class="noir-suspects" aria-label="Подозреваемые">
+            <span class="noir-suspect-chip" id="noir-chip-snowman">⛄ Снеговик</span>
+            <span class="noir-suspect-chip" id="noir-chip-ginger">🍪 Пряники</span>
+            <span class="noir-suspect-chip" id="noir-chip-bird">🐦 Снегирь</span>
+          </div>
+          <span class="noir-step-pill" id="noir-step-pill">01 · Осмотр стола</span>
+        </div>
+
+        <!-- ФАЗА 1: УФ-фонарик на ночном столе -->
+        <div class="uv-stage-wrap" id="uv-stage-wrap">
+          <div class="uv-desk-stage" id="uv-desk-stage" aria-label="Стол архива — проведи пальцем или мышкой, чтобы посветить ультрафиолетом">
+            <!-- Слабые очертания стола в темноте -->
+            <svg class="uv-desk-base-svg" viewBox="0 0 480 248" preserveAspectRatio="none" aria-hidden="true">
+              <rect x="18" y="18" width="130" height="84" rx="6" fill="none" stroke="#475569" stroke-width="1.2" />
+              <line x1="34" y1="42" x2="118" y2="42" stroke="#334155" stroke-width="1.5" />
+              <line x1="34" y1="58" x2="102" y2="58" stroke="#334155" stroke-width="1.5" />
+              <line x1="34" y1="74" x2="128" y2="74" stroke="#334155" stroke-width="1.5" />
+              <!-- Приоткрытая форточка справа сверху -->
+              <rect x="342" y="10" width="122" height="62" rx="4" fill="rgba(15,23,42,0.7)" stroke="#475569" stroke-width="1.4" />
+              <line x1="403" y1="10" x2="403" y2="72" stroke="#334155" stroke-width="1.2" />
+              <!-- Тёмная папка архива -->
+              <rect x="172" y="148" width="150" height="82" rx="6" fill="rgba(30,41,59,0.45)" stroke="#334155" stroke-width="1.2" />
+            </svg>
+
+            <!-- Скрытый УФ-слой (проявляется строго внутри луча!) -->
+            <div class="uv-reveal-layer" id="uv-reveal-layer">
+              <svg class="uv-clues-svg" viewBox="0 0 480 248" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <radialGradient id="uvTeaGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.7" />
+                    <stop offset="60%" stop-color="#fbbf24" stop-opacity="0.28" />
+                    <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+
+                <!-- Улика 1: Тёплый след от кружки с чаем (левый верх) -->
+                <g transform="translate(108, 76)">
+                  <circle cx="0" cy="0" r="40" fill="url(#uvTeaGlow)" />
+                  <circle cx="0" cy="0" r="24" fill="none" stroke="#fde047" stroke-width="3.2" stroke-dasharray="18 5 9 4" />
+                  <circle cx="4" cy="-3" r="19" fill="none" stroke="#f59e0b" stroke-width="1.4" opacity="0.8" />
+                  <circle cx="24" cy="14" r="3.5" fill="#fde047" />
+                  <circle cx="-26" cy="-12" r="2.5" fill="#fbbf24" />
+                  <text x="0" y="38" text-anchor="middle" font-family="Nunito, sans-serif" font-size="10.5" font-weight="800" fill="#fef08a">+74°C · ЧАЙ С ЛИМОНОМ</text>
+                </g>
+
+                <!-- Улика 2: След крыла и перья у форточки (правый верх) -->
+                <g transform="translate(382, 74)">
+                  <path d="M-28,6 Q-12,-20 18,-18 Q4,-4 26,-6 Q6,8 18,14 Q-10,16 -28,6 Z" fill="rgba(56, 189, 248, 0.25)" stroke="#7dd3fc" stroke-width="2" />
+                  <path d="M-18,4 Q-4,-8 14,-10 M-14,8 Q2,0 16,2" stroke="#bae6fd" stroke-width="1.3" fill="none" />
+                  <circle cx="-26" cy="20" r="2.2" fill="#38bdf8" />
+                  <circle cx="-18" cy="24" r="1.8" fill="#7dd3fc" />
+                  <text x="0" y="38" text-anchor="middle" font-family="Nunito, sans-serif" font-size="10.5" font-weight="800" fill="#bae6fd">ПЕРЬЯ У ФОРТОЧКИ</text>
+                </g>
+
+                <!-- Улика 3: Крошки и обрывки кассового чека (центр-низ) -->
+                <g transform="translate(242, 184)">
+                  <polygon points="-34,-12 -6,-18 2,-2 -28,6" fill="rgba(226, 232, 240, 0.22)" stroke="#e2e8f0" stroke-width="1.6" />
+                  <polygon points="8,-14 38,-6 30,12 2,4" fill="rgba(226, 232, 240, 0.22)" stroke="#e2e8f0" stroke-width="1.6" />
+                  <circle cx="-14" cy="14" r="3" fill="#fb923c" />
+                  <circle cx="4" cy="16" r="2.4" fill="#fdba74" />
+                  <circle cx="18" cy="12" r="2.8" fill="#fb923c" />
+                  <circle cx="-2" cy="11" r="2" fill="#fed7aa" />
+                  <text x="2" y="34" text-anchor="middle" font-family="Nunito, sans-serif" font-size="10.5" font-weight="800" fill="#f8fafc">КРОШКИ И ПОРВАННЫЙ ЧЕК</text>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Тонкие метки уже найденных точек -->
+            <div class="uv-found-marker" id="uv-marker-tea" style="left: 22.5%; top: 31%;">✓ След чая</div>
+            <div class="uv-found-marker" id="uv-marker-wing" style="left: 79.5%; top: 30%;">✓ Перья у окна</div>
+            <div class="uv-found-marker" id="uv-marker-receipt" style="left: 50.5%; top: 74%;">✓ Обрывки чека</div>
+
+            <div class="uv-beam-ring" id="uv-beam-ring" aria-hidden="true"></div>
+            <div class="uv-hint-overlay" id="uv-hint-overlay">Проведи по столу, чтобы посветить УФ-фонариком</div>
+          </div>
+
+          <div class="uv-notes-list">
+            <div class="uv-note-row" id="uv-note-tea">
+              <span class="uv-note-dot"></span>
+              <span id="uv-note-tea-text">Найди след от жидкости в левой части стола</span>
+            </div>
+            <div class="uv-note-row" id="uv-note-wing">
+              <span class="uv-note-dot"></span>
+              <span id="uv-note-wing-text">Осмотри подоконник у форточки справа</span>
+            </div>
+            <div class="uv-note-row" id="uv-note-receipt">
+              <span class="uv-note-dot"></span>
+              <span id="uv-note-receipt-text">Проверь, что рассыпано в нижней части стола</span>
+            </div>
+          </div>
+
+          <div class="noir-actions-bar">
+            <button type="button" class="noir-primary-btn is-hidden" id="uv-to-receipt-btn">Собрать порванный чек →</button>
+          </div>
+        </div>
+
+        <!-- ФАЗА 2: Тактильная сборка порванного чека -->
+        <div class="receipt-stage-wrap" id="receipt-stage-wrap">
+          <div class="receipt-instruction" id="receipt-instruction">
+            Перетащи 4 обрывка чека на свои места (или нажми на обрывок, затем на строку).
+          </div>
+
+          <div class="receipt-board" id="receipt-board" aria-label="Сборка кассового чека">
+            <div class="receipt-slot" data-slot="0" id="receipt-slot-0">
+              <span class="receipt-slot-hint">1 · Шапка чека</span>
+            </div>
+            <div class="receipt-slot" data-slot="1" id="receipt-slot-1">
+              <span class="receipt-slot-hint">2 · Позиция №1</span>
+            </div>
+            <div class="receipt-slot" data-slot="2" id="receipt-slot-2">
+              <span class="receipt-slot-hint">3 · Позиция №2</span>
+            </div>
+            <div class="receipt-slot" data-slot="3" id="receipt-slot-3">
+              <span class="receipt-slot-hint">4 · Итог и время</span>
+            </div>
+          </div>
+
+          <div class="receipt-tray" id="receipt-tray" aria-label="Обрывки чека"></div>
+
+          <div class="noir-conclusion-card" id="noir-conclusion-card">
+            <div class="noir-conclusion-kicker">Улика №2 подтверждена</div>
+            <div class="noir-conclusion-text">
+              Мокрый след на полу — горячий чай с лимоном (Снеговик точно ни при чём), а имбирное печенье куплено в пекарне за 20 минут до полуночи — Пряничную парочку просто подставили. Остаётся один подозреваемый, и завтра узнаем, кто видел его у форточки.
+            </div>
+            <div class="noir-conclusion-ps">А на сегодня расследование закрыто — просто иди обниму.</div>
+          </div>
+
+          <div class="noir-actions-bar">
+            <button type="button" class="noir-ghost-btn is-hidden" id="noir-replay-btn">Осмотреть стол ещё раз</button>
+          </div>
         </div>
       </div>
 
@@ -10282,6 +11636,121 @@
     </div>
   </div>
 
+
+  <!-- Одноразовое прикольное письмо об обновлении (показывается ровно 1 раз и больше никогда) -->
+  <div class="modal-overlay" id="update-letter-modal" role="dialog" aria-modal="true" aria-labelledby="update-letter-title">
+    <div class="surprise-card update-letter-card">
+      <div class="surprise-top-banner" aria-hidden="true">
+        <svg viewBox="0 0 460 54" preserveAspectRatio="xMidYMin meet">
+          <rect x="0" y="0" width="460" height="5" fill="#c92438" />
+          <rect x="0" y="5" width="460" height="2" fill="#f4cd72" />
+          <path d="M-4,11 Q115,38 230,17 Q345,38 464,11" fill="none" stroke="#0d3822" stroke-width="13" stroke-linecap="round" />
+          <path d="M-4,11 Q115,38 230,17 Q345,38 464,11" fill="none" stroke="#1f7548" stroke-width="8" stroke-dasharray="4 6" stroke-linecap="round" />
+          <path d="M-4,12 Q115,39 230,18 Q345,39 464,12" fill="none" stroke="#f6d57a" stroke-width="2" stroke-dasharray="4 7" />
+          <circle cx="88" cy="23" r="4.8" fill="#d92b3a" stroke="#fff4cc" stroke-width="0.9" />
+          <circle cx="164" cy="24" r="4.2" fill="#ffd166" />
+          <circle cx="296" cy="24" r="4.2" fill="#ffd166" />
+          <circle cx="372" cy="23" r="4.8" fill="#d92b3a" stroke="#fff4cc" stroke-width="0.9" />
+          <polygon points="230,5 233.5,14 243,15 235.8,21 237.8,30 230,25 222.2,30 224.2,21 217,15 226.5,14" fill="#ffd166" stroke="#fffdf7" stroke-width="1.3" stroke-linejoin="round" />
+        </svg>
+      </div>
+
+      <div class="modal-day-pill">🚨 Техработы окончены · Операция «Гринч»</div>
+      <h2 class="modal-title" id="update-letter-title">Фух, отбили подарки у Гринча! 🎅🥊💚</h2>
+
+      <div class="update-meta-strip">
+        <div><strong>От кого:</strong> Дед Мороз (в помятой шапке) и Лёша (герой обороны подарков)</div>
+        <div><strong>Кому:</strong> Самому любимому, но чуть-чуть недоверчивому котику — <span id="update-letter-girl">Нике</span> ❤️</div>
+        <div><strong>Статус:</strong> Полночь позади · Гринч сбежал в сугроб · Домик снова открыт ✅</div>
+      </div>
+
+      <div class="update-story-box">
+        <p>
+          Прости, что пришлось чуть задержаться после 00:00 и закрыть домик на «технические неполадки»! Ровно в полночь к крыльцу подкрался зелёный Гринч с огромным мешком и пытался утащить твои подарки и 4-е окошко! 🐾💚
+        </p>
+        <p>
+          Хорошо, что мы с Лёшей дежурили вдвоём: я запустил в Гринча северную метель и закидал его снежками, а Лёша вообще грудью закрыл твои сюрпризы и выдернул мешок обратно! В итоге зелёный хулиган удрал без шапки, а все подарки до единого целы 🥊❄️
+        </p>
+        <p>
+          И да, снегирь-разведчик мне шепнул, что ты думаешь, будто всё это сделал один Лёша… Официально заявляю как Дед Мороз со стажем: один бы он Гринча в полночь не скрутил, метель по кнопке не наколдовал и оленей в небо не запустил! Мы работаем командой: с меня зимняя магия, с Лёши — идеи и бесконечная любовь к тебе ❤️
+        </p>
+      </div>
+
+      <ul class="update-changelog-list">
+        <li>🥊 <strong>Итоги полуночной схватки:</strong> подарки и 4-е окошко отбиты у Гринча, заодно поправили кнопку в шапке, которую он задел хвостом!</li>
+        <li>❄️ <strong>Погода и магия касаний:</strong> усилили «Метель» морозным инеем, добавили тёплые угольки в «Камине» и искры прямо под пальцами.</li>
+        <li>🔦 <strong>Ночной архив (4 декабря):</strong> УФ-фонарик теперь мягко «чувствует» улики, а обрывки чека вщёлкиваются с хрустом бумаги.</li>
+        <li>🎅 <strong>Антискептик-печать:</strong> в самом низу домика теперь висит наш с Лёшей официальный Акт о совместной работе — заглядывай, если снова засомневаешься!</li>
+      </ul>
+
+      <div class="santa-verify-box" id="santa-verify-box">
+        <button type="button" class="santa-verify-btn" id="santa-verify-btn">
+          <span>🧤</span>
+          <span>Проверить улики боя с Гринчем и печать Деда Мороза</span>
+        </button>
+        <div class="santa-verify-status" id="santa-verify-status">Нажми, чтобы сверить отчёт северной охраны и подлинность чудес ✨</div>
+        <div class="santa-verified-stamp" id="santa-verified-stamp">
+          ✅ ПОДТВЕРЖДЕНО НА 100%: ЛЁША + ДЕД МОРОЗ ПРОТИВ ГРИНЧА 🎅🤝❤️
+          <small>Экспертиза подтвердила: задержка после 00:00 — уважительная (битва за подарки!), метель и снег — работа Деда Мороза, а смелость и бесконечная любовь к Нике — точно Лёшина! 🍊❄️</small>
+        </div>
+      </div>
+
+      <button type="button" class="update-accept-btn" id="update-letter-close-btn">
+        Ладно, герои, верю вам обоим! 🎅❤️
+      </button>
+    </div>
+  </div>
+
+  <!-- Модальное окно «Официальный сертификат совместной работы Деда Мороза и Лёши» -->
+  <div class="modal-overlay" id="santa-proof-modal" role="dialog" aria-modal="true" aria-labelledby="santa-proof-title">
+    <div class="surprise-card theme-berry">
+      <div class="surprise-top-banner" aria-hidden="true">
+        <svg viewBox="0 0 460 54" preserveAspectRatio="xMidYMin meet">
+          <rect x="0" y="0" width="460" height="5" fill="#a8243a" />
+          <rect x="0" y="5" width="460" height="2" fill="#e6b85c" />
+          <path d="M-4,11 Q115,38 230,17 Q345,38 464,11" fill="none" stroke="#0d3822" stroke-width="13" stroke-linecap="round" />
+          <path d="M-4,11 Q115,38 230,17 Q345,38 464,11" fill="none" stroke="#1f7548" stroke-width="8" stroke-dasharray="4 6" stroke-linecap="round" />
+          <circle cx="115" cy="24" r="4.5" fill="#ffd166" />
+          <circle cx="345" cy="24" r="4.5" fill="#ffd166" />
+          <polygon points="230,5 233.5,14 243,15 235.8,21 237.8,30 230,25 222.2,30 224.2,21 217,15 226.5,14" fill="#ffd166" stroke="#fffdf7" stroke-width="1.3" stroke-linejoin="round" />
+        </svg>
+      </div>
+
+      <div class="modal-day-pill">📜 Документ особой важности · № 24/12</div>
+      <h2 class="modal-title" id="santa-proof-title">Акт совместного чуда 🎅🤝❤️</h2>
+
+      <div class="santa-split-grid">
+        <div class="santa-role-card">
+          <strong>🎅 Вклад Деда Мороза — 50%</strong>
+          Снегопад, северная метель, сани в небе, звон колокольчиков и волшебные искры под пальцами.
+        </div>
+        <div class="santa-role-card">
+          <strong>❤️ Вклад Лёши — 50%</strong>
+          Все идеи, тёплые письма, сюрпризы в окошках, ночные правки и 1000% любви к Нике.
+        </div>
+      </div>
+
+      <ul class="santa-alibi-list">
+        <li>🥊 <strong>Алиби №1 (полуночное):</strong> Ровно в 00:00 к домику пробрался Гринч за подарками — мы с Лёшей вдвоём отбивались снежками, из-за чего и случились «технические неполадки»!</li>
+        <li>🌙 <strong>Алиби №2:</strong> В 03:17 ночи Лёша крепко спал, а снег в домике всё равно продолжал идти. Кто его подсыпал? То-то же!</li>
+        <li>🦌 <strong>Алиби №3:</strong> У Лёши нет прописки в Великом Устюге и восьми северных оленей у подъезда — значит, без меня тут не обошлось.</li>
+        <li>🧝 <strong>Свидетель-эльф:</strong> «Подтверждаю, они с Лёшей сначала вместе прогнали Гринча, а потом ещё спорили, как сделать Нику ещё счастливее!»</li>
+      </ul>
+
+      <div class="santa-radio-box">
+        <button type="button" class="santa-verify-btn" id="santa-radio-btn">
+          <span>🔔</span>
+          <span>Позвать Деда Мороза на прямую связь</span>
+        </button>
+        <div class="santa-radio-reply" id="santa-radio-reply">
+          Нажми кнопку — если я не занят с оленями, сразу отзовусь! 🎅✨
+        </div>
+      </div>
+
+      <button type="button" class="modal-close-btn" id="santa-proof-close-btn">Ладно, убедили! Вернуться в домик ✨</button>
+    </div>
+  </div>
+
   <script>
     /* ==========================================================================
        НАСТРОЙКИ КАЛЕНДАРЯ (РЕДАКТИРУЙТЕ ЗДЕСЬ ИМЯ, КНОПКУ ПРОВЕРКИ И ТЕКСТЫ ДНЕЙ)
@@ -10299,6 +11768,7 @@
     const SECRETS_STORAGE_KEY = "gingerbread_advent_secrets_chain_v2";
     const SECRETS_CLAIMED_STORAGE_KEY = "gingerbread_advent_secrets_claimed_v2";
     const MINI_TREE_STORAGE_KEY = "gingerbread_advent_custom_tree_v1";
+    const UPDATE_LETTER_SEEN_KEY = "gingerbread_advent_update_grinch_battle_v2";
 
     // КОДОВОЕ СЛОВО ДЛЯ ФИНАЛЬНОЙ 7-Й ТАЙНЫ В ПОЧТОВОМ ЯЩИКЕ (можешь поменять на любое своё!)
     const SECRETS_CODEWORD = "СНЕЖИНКА";
@@ -10373,18 +11843,18 @@
       },
       {
         day: 3,
-        title: "Дело №1 · Сейф Канцелярии 🔐",
-        text: "Внимание, агент [Имя]! В Канцелярии Деда Мороза ЧП: ночью кто-то подменил список подарков. Первая улика заперта в архивном сейфе. Разгадай шифр из 6 цифр, чтобы начать расследование!"
+        title: "Ночной архив · Сейф 🔐",
+        text: "Ночью кто-то залезал в архив и перепутал список подарков. Первая зацепка осталась внутри старого сейфа — подбери код из 6 цифр, чтобы открыть его."
       },
       {
         day: 4,
-        title: "Дело №1 · Экспертиза и поворот 🕵️‍♀️",
-        text: "Эльфы-криминалисты только что прислали результаты экспертизы по делу о пропавших мандаринах!\n\n📄 Улика №2:\n1. Мокрый след на полу — это НЕ растаявший снег, а пролитый горячий чай с лимоном.\n2. Крошки имбирного печенья оказались магазинные — их специально подбросили, чтобы подставить Пряничную парочку!\n\nКруг подозреваемых сужается… Завтра (5 декабря) появится финальная улика! ❄️"
+        title: "Ночной стол архива",
+        text: "В темноте на столе ничего не разобрать, но остались следы. Проведи ультрафиолетом по поверхности, найди три зацепки и собери порванный чек."
       },
       {
         day: 5,
-        title: "Дело №1 · Финальная улика и вердикт ⚖️",
-        text: "Нашёлся главный свидетель — правый уличный фонарь во дворе! Вот его показания:\n\n📄 Улика №3:\n«Ровно в 00:15 я видел, как из форточки архива вылетела тень с крыльями. Она еле тащила в лапах горячую термокружку с чаем и громко чирикала что-то про то, что мандарины слишком тяжёлые для доставки!»\n\nДело раскрыто! Отправь в Telegram официальный вердикт Канцелярии: кто виновен и зачем он это сделал — и забери награду за Дело №1! 🏆✨"
+        title: "Финальная улика · 00:15",
+        text: "Правый фонарь во дворе всё-таки видел, кто вылетал из форточки архива:\n\n«В 00:15 оттуда выскользнула тень с крыльями — в лапах была горячая термокружка с чаем, а рядом рассыпались мандарины.»\n\nИстория сложилась целиком. Напиши мне в Telegram, кто это был — приз за расследование уже ждёт тебя."
       },
       {
         day: 6,
@@ -11137,7 +12607,7 @@
           <div class="window-sill" aria-hidden="true">${sillCandiesHtml}</div>
         `;
 
-        btn.addEventListener("click", () => handleDayClick(day));
+        btn.addEventListener("click", () => handleDayClick(day, btn));
         windowsGridEl.appendChild(btn);
 
         if (day % 5 === 0 && day < 30) {
@@ -11314,10 +12784,13 @@
         </svg>`;
     }
 
-    function openCustomCard({ pill, title, text, theme = "theme-ginger", signoff, btnLabel, showWheel = false, showShells = false, showSafe = false }) {
+    function openCustomCard({ pill, title, text, theme = "theme-ginger", signoff, btnLabel, showWheel = false, showShells = false, showSafe = false, showLab = false }) {
       if (surpriseCardEl) {
-        surpriseCardEl.classList.remove("theme-ginger", "theme-pine", "theme-berry", "theme-frost", "theme-finale");
+        surpriseCardEl.classList.remove("theme-ginger", "theme-pine", "theme-berry", "theme-frost", "theme-finale", "theme-noir", "is-interactive-wide");
         surpriseCardEl.classList.add(theme);
+        if (showWheel || showShells || showSafe || showLab) {
+          surpriseCardEl.classList.add("is-interactive-wide");
+        }
       }
       if (surpriseTopBannerEl) {
         surpriseTopBannerEl.innerHTML = buildSurpriseTopBannerSvg(theme);
@@ -11340,6 +12813,9 @@
       }
       if (typeof day3SafeGame !== "undefined" && day3SafeGame) {
         day3SafeGame.configure(showSafe);
+      }
+      if (typeof day4LabGame !== "undefined" && day4LabGame) {
+        day4LabGame.configure(showLab);
       }
       modalOverlayEl.classList.add("open");
       modalCloseBtnEl.focus();
@@ -11372,7 +12848,9 @@
 
       const dayTheme = isGrandFinale
         ? "theme-finale"
-        : SURPRISE_THEMES[(dayNumber - 1) % SURPRISE_THEMES.length];
+        : dayNumber === 4
+          ? "theme-noir"
+          : SURPRISE_THEMES[(dayNumber - 1) % SURPRISE_THEMES.length];
 
       const signoffs = [
         `С теплом для любимой ${GIRL_NAME_GEN} ❤️`,
@@ -11389,10 +12867,11 @@
         signoff: isGrandFinale
           ? `С Новым годом, самая любимая ${GIRL_NAME_NOM}! 🥂❤️`
           : signoffs[(dayNumber - 1) % signoffs.length],
-        btnLabel: isGrandFinale ? "С Новым годом! 🥂✨" : "Спрятать в сердечко ✨",
+        btnLabel: isGrandFinale ? "С Новым годом! 🥂✨" : dayNumber === 4 ? "Закрыть архив" : "Спрятать в сердечко ✨",
         showWheel: dayNumber === 1,
         showShells: dayNumber === 2,
-        showSafe: dayNumber === 3
+        showSafe: dayNumber === 3,
+        showLab: dayNumber === 4
       });
     }
 
@@ -11400,6 +12879,9 @@
       modalOverlayEl.classList.remove("open");
       if (typeof day2ShellGame !== "undefined" && day2ShellGame) {
         day2ShellGame.cleanup();
+      }
+      if (typeof day4LabGame !== "undefined" && day4LabGame) {
+        day4LabGame.cleanup();
       }
     }
     /* ==========================================================================
@@ -12166,10 +13648,139 @@
       return { configure, cleanup };
     })();
 
-    function handleDayClick(dayNumber) {
+    /* Тактильный движок: мягкая вибрация на смартфоне + микрозвуки */
+    const tactileFX = (() => {
+      function getCtx() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          if (!window.__tactileAudioCtx) window.__tactileAudioCtx = new AudioCtx();
+          if (window.__tactileAudioCtx.state === "suspended") {
+            window.__tactileAudioCtx.resume().catch(() => {});
+          }
+          return window.__tactileAudioCtx;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function vibrate(pattern) {
+        try {
+          if (navigator && typeof navigator.vibrate === "function") {
+            navigator.vibrate(pattern);
+          }
+        } catch (_) {}
+      }
+
+      function playTick(pitch = 520, duration = 0.045, vol = 0.04) {
+        const ctx = getCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(pitch, now);
+        osc.frequency.exponentialRampToValueAtTime(pitch * 0.62, now + duration);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.006);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.01);
+      }
+
+      function playWoodKnock() {
+        const ctx = getCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [0, 0.09].forEach((offset, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          const startFreq = idx === 0 ? 195 : 165;
+          osc.frequency.setValueAtTime(startFreq, now + offset);
+          osc.frequency.exponentialRampToValueAtTime(75, now + offset + 0.065);
+          gain.gain.setValueAtTime(0.0001, now + offset);
+          gain.gain.linearRampToValueAtTime(0.075, now + offset + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.075);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.085);
+        });
+      }
+
+      function playPaperSnap() {
+        const ctx = getCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(480, now);
+        osc.frequency.exponentialRampToValueAtTime(860, now + 0.065);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.055, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.1);
+      }
+
+      function playAtmoCue(modeId) {
+        const ctx = getCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const freqs = modeId === "blizzard"
+          ? [740, 988, 1318]
+          : modeId === "cozy"
+            ? [330, 440, 554]
+            : [523, 659, 784];
+        freqs.forEach((f, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, now + idx * 0.055);
+          gain.gain.setValueAtTime(0.0001, now + idx * 0.055);
+          gain.gain.linearRampToValueAtTime(0.036, now + idx * 0.055 + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.055 + 0.28);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.055);
+          osc.stop(now + idx * 0.055 + 0.3);
+        });
+      }
+
+      return { vibrate, playTick, playWoodKnock, playPaperSnap, playAtmoCue };
+    })();
+
+    function handleDayClick(dayNumber, sourceEl = null) {
+      const targetEl = sourceEl || document.querySelector(`[data-day="${dayNumber}"]`);
+      const rect = targetEl ? targetEl.getBoundingClientRect() : null;
+      const cx = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+      const cy = rect ? rect.top + rect.height / 2 : window.innerHeight / 2;
+
       if (!isDayUnlocked(dayNumber)) {
+        tactileFX.vibrate([16, 36, 16]);
+        tactileFX.playWoodKnock();
+        if (targetEl) {
+          targetEl.classList.remove("is-locked-knock");
+          void targetEl.offsetWidth;
+          targetEl.classList.add("is-locked-knock");
+          setTimeout(() => targetEl.classList.remove("is-locked-knock"), 400);
+        }
+        if (typeof window.spawnTapBurst === "function") {
+          window.spawnTapBurst(cx, cy, "frost");
+        }
         showToast(formatLockMessage(dayNumber));
         return;
+      }
+
+      tactileFX.vibrate([14, 22, 26]);
+      if (typeof window.spawnTapBurst === "function") {
+        window.spawnTapBurst(cx, cy, dayNumber === 31 ? "finale" : "gold");
       }
       openSurpriseModal(dayNumber);
     }
@@ -12192,6 +13803,18 @@
         const treeModal = document.getElementById("tree-modal");
         if (treeModal && treeModal.classList.contains("open")) {
           treeModal.classList.remove("open");
+        }
+        const santaProofModal = document.getElementById("santa-proof-modal");
+        if (santaProofModal && santaProofModal.classList.contains("open")) {
+          santaProofModal.classList.remove("open");
+        }
+        const updateLetterModal = document.getElementById("update-letter-modal");
+        if (updateLetterModal && updateLetterModal.classList.contains("open")) {
+          if (typeof window.closeOneTimeUpdateLetter === "function") {
+            window.closeOneTimeUpdateLetter();
+          } else {
+            updateLetterModal.classList.remove("open");
+          }
         }
       }
     });
@@ -12356,7 +13979,11 @@
 
       if (keypadEl) {
         keypadEl.querySelectorAll(".safe-key-btn").forEach((btn) => {
-          btn.addEventListener("click", () => handleKey(btn.dataset.key || ""));
+          btn.addEventListener("click", () => {
+            tactileFX.vibrate(10);
+            tactileFX.playTick(btn.dataset.key === "OK" ? 640 : btn.dataset.key === "DEL" ? 310 : 480);
+            handleKey(btn.dataset.key || "");
+          });
         });
       }
 
@@ -12387,6 +14014,611 @@
       }
 
       return { configure };
+    })();
+
+    /* ==========================================================================
+       ДЕНЬ 4 · НОЧНОЙ СТОЛ АРХИВА (УФ-ФОНАРИК + СБОРКА ПОРВАННОГО ЧЕКА)
+       ========================================================================== */
+    const day4LabGame = (() => {
+      const STORAGE_KEY = "gingerbread_advent_day4_noir_done_v2";
+
+      const widgetEl = document.getElementById("archive-noir-widget");
+      const chipSnowman = document.getElementById("noir-chip-snowman");
+      const chipGinger = document.getElementById("noir-chip-ginger");
+      const chipBird = document.getElementById("noir-chip-bird");
+      const stepPillEl = document.getElementById("noir-step-pill");
+
+      // Phase 1: UV Desk
+      const uvStageWrapEl = document.getElementById("uv-stage-wrap");
+      const uvDeskEl = document.getElementById("uv-desk-stage");
+      const uvHintEl = document.getElementById("uv-hint-overlay");
+      const uvToReceiptBtnEl = document.getElementById("uv-to-receipt-btn");
+
+      const CLUES = [
+        {
+          id: "tea",
+          xPct: 22.5,
+          yPct: 30.6,
+          markerEl: document.getElementById("uv-marker-tea"),
+          noteRowEl: document.getElementById("uv-note-tea"),
+          noteTextEl: document.getElementById("uv-note-tea-text"),
+          hintText: "Найди след от жидкости в левой части стола",
+          foundText: "След от кружки (+74°C, чай с лимоном) — это не снег. Снеговик отпадает."
+        },
+        {
+          id: "wing",
+          xPct: 79.5,
+          yPct: 29.8,
+          markerEl: document.getElementById("uv-marker-wing"),
+          noteRowEl: document.getElementById("uv-note-wing"),
+          noteTextEl: document.getElementById("uv-note-wing-text"),
+          hintText: "Осмотри подоконник у форточки справа",
+          foundText: "У приоткрытой форточки остались следы перьев — кто-то залетал снаружи."
+        },
+        {
+          id: "receipt",
+          xPct: 50.4,
+          yPct: 74.2,
+          markerEl: document.getElementById("uv-marker-receipt"),
+          noteRowEl: document.getElementById("uv-note-receipt"),
+          noteTextEl: document.getElementById("uv-note-receipt-text"),
+          hintText: "Проверь, что рассыпано в нижней части стола",
+          foundText: "Среди имбирных крошек лежат обрывки кассового чека. Его можно собрать."
+        }
+      ];
+
+      // Phase 2: Torn Receipt Puzzle
+      const receiptWrapEl = document.getElementById("receipt-stage-wrap");
+      const receiptInstructionEl = document.getElementById("receipt-instruction");
+      const receiptBoardEl = document.getElementById("receipt-board");
+      const receiptTrayEl = document.getElementById("receipt-tray");
+      const conclusionCardEl = document.getElementById("noir-conclusion-card");
+      const replayBtnEl = document.getElementById("noir-replay-btn");
+
+      const RECEIPT_PIECES = [
+        {
+          slot: 0,
+          hint: "1 · Шапка чека",
+          html: `<div class="receipt-paper-line is-header"><span>СЕВЕРНАЯ ПЕКАРНЯ · КАССА №2</span><span class="receipt-paper-sub">03.12 · 23:42 · ЧЕК #0412</span></div>`
+        },
+        {
+          slot: 1,
+          hint: "2 · Позиция №1",
+          html: `<div class="receipt-paper-line"><span>Печенье имбирное (упак.)</span><span>1 × 180₽</span></div>`
+        },
+        {
+          slot: 2,
+          hint: "3 · Позиция №2",
+          html: `<div class="receipt-paper-line"><span>Чай с лимоном (в термос)</span><span>1 × 140₽</span></div>`
+        },
+        {
+          slot: 3,
+          hint: "4 · Итог и время",
+          html: `<div class="receipt-paper-line"><span>ИТОГО · ОПЛАЧЕНО</span><span>320₽</span></div>`
+        }
+      ];
+
+      const uvBeamRingEl = document.getElementById("uv-beam-ring");
+      let foundSet = new Set();
+      let placedSlots = new Set();
+      let selectedScrapSlot = null;
+      let isDragging = false;
+      let dragGhostEl = null;
+      let dragSlotId = null;
+      let isUvPointerDown = false;
+      let beamCurX = 60;
+      let beamCurY = 185;
+      let beamTargetX = 60;
+      let beamTargetY = 185;
+      let beamRafId = null;
+
+      function playSoftClick(high = false) {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!window.__noirAudioCtx) window.__noirAudioCtx = new AudioCtx();
+          const ctx = window.__noirAudioCtx;
+          if (ctx.state === "suspended") ctx.resume().catch(() => {});
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(high ? 680 : 420, now);
+          osc.frequency.exponentialRampToValueAtTime(high ? 920 : 280, now + 0.08);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.055, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.12);
+        } catch (_) {}
+      }
+
+      function loadDone() {
+        try {
+          return localStorage.getItem(STORAGE_KEY) === "1";
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function saveDone() {
+        try {
+          localStorage.setItem(STORAGE_KEY, "1");
+        } catch (_) {}
+      }
+
+      function updateSuspectsUI() {
+        const teaFound = foundSet.has("tea");
+        const receiptDone = placedSlots.size === RECEIPT_PIECES.length;
+
+        if (chipSnowman) chipSnowman.classList.toggle("is-cleared", teaFound);
+        if (chipGinger) chipGinger.classList.toggle("is-cleared", receiptDone);
+        if (chipBird) chipBird.classList.toggle("is-prime", teaFound && receiptDone);
+      }
+
+      function spawnSonarRipple(pctX, pctY) {
+        if (!uvDeskEl) return;
+        const ripple = document.createElement("div");
+        ripple.className = "uv-sonar-ripple";
+        ripple.style.left = `${pctX}%`;
+        ripple.style.top = `${pctY}%`;
+        uvDeskEl.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 700);
+      }
+
+      function applyBeamCoords(px, py) {
+        if (!uvDeskEl) return;
+        const w = Math.max(1, uvDeskEl.clientWidth);
+        const h = Math.max(1, uvDeskEl.clientHeight);
+        const clampedX = Math.max(0, Math.min(w, px));
+        const clampedY = Math.max(0, Math.min(h, py));
+        uvDeskEl.style.setProperty("--uv-x", `${clampedX.toFixed(1)}px`);
+        uvDeskEl.style.setProperty("--uv-y", `${clampedY.toFixed(1)}px`);
+
+        const pctX = (clampedX / w) * 100;
+        const pctY = (clampedY / h) * 100;
+        let nearUnfound = false;
+
+        CLUES.forEach((clue) => {
+          if (foundSet.has(clue.id)) return;
+          const dx = pctX - clue.xPct;
+          const dy = (pctY - clue.yPct) * 0.62;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 22) nearUnfound = true;
+          if (dist < 11.8) {
+            foundSet.add(clue.id);
+            playSoftClick(true);
+            tactileFX.vibrate([15, 25, 22]);
+            spawnSonarRipple(clue.xPct, clue.yPct);
+            if (clue.markerEl) clue.markerEl.classList.add("is-found");
+            if (clue.noteRowEl) clue.noteRowEl.classList.add("is-found");
+            if (clue.noteTextEl) clue.noteTextEl.textContent = clue.foundText;
+            updateSuspectsUI();
+
+            if (foundSet.size === CLUES.length && uvToReceiptBtnEl) {
+              uvToReceiptBtnEl.classList.remove("is-hidden");
+            }
+          }
+        });
+
+        if (uvBeamRingEl) {
+          uvBeamRingEl.classList.toggle("is-warm", nearUnfound);
+        }
+      }
+
+      function stepBeamSmooth() {
+        beamCurX += (beamTargetX - beamCurX) * 0.28;
+        beamCurY += (beamTargetY - beamCurY) * 0.28;
+        applyBeamCoords(beamCurX, beamCurY);
+        if (Math.hypot(beamTargetX - beamCurX, beamTargetY - beamCurY) > 0.4) {
+          beamRafId = requestAnimationFrame(stepBeamSmooth);
+        } else {
+          beamRafId = null;
+        }
+      }
+
+      function handleUvMove(clientX, clientY) {
+        if (!uvDeskEl) return;
+        const rect = uvDeskEl.getBoundingClientRect();
+        if (uvHintEl) uvHintEl.classList.add("is-hidden");
+        beamTargetX = Math.max(0, Math.min(rect.width, clientX - rect.left));
+        beamTargetY = Math.max(0, Math.min(rect.height, clientY - rect.top));
+        if (!beamRafId) {
+          beamRafId = requestAnimationFrame(stepBeamSmooth);
+        }
+      }
+
+      if (uvDeskEl) {
+        uvDeskEl.addEventListener("pointerdown", (e) => {
+          isUvPointerDown = true;
+          try { uvDeskEl.setPointerCapture(e.pointerId); } catch (_) {}
+          handleUvMove(e.clientX, e.clientY);
+        });
+        uvDeskEl.addEventListener("pointermove", (e) => {
+          if (e.pointerType === "mouse" || isUvPointerDown) {
+            handleUvMove(e.clientX, e.clientY);
+          }
+        });
+        uvDeskEl.addEventListener("pointerup", (e) => {
+          isUvPointerDown = false;
+          try { uvDeskEl.releasePointerCapture(e.pointerId); } catch (_) {}
+        });
+        uvDeskEl.addEventListener("pointercancel", () => {
+          isUvPointerDown = false;
+        });
+      }
+
+      function removeGhost() {
+        if (dragGhostEl) {
+          dragGhostEl.remove();
+          dragGhostEl = null;
+        }
+        isDragging = false;
+        dragSlotId = null;
+        if (receiptBoardEl) {
+          receiptBoardEl.querySelectorAll(".receipt-slot").forEach((s) => s.classList.remove("is-drop-target"));
+        }
+      }
+
+      function tryPlacePiece(pieceSlotId, targetSlotId, scrapBtnEl) {
+        if (placedSlots.has(targetSlotId)) return false;
+        if (pieceSlotId !== targetSlotId) {
+          tactileFX.vibrate([12, 24, 12]);
+          playSoftClick(false);
+          if (scrapBtnEl) {
+            scrapBtnEl.classList.remove("is-wrong");
+            void scrapBtnEl.offsetWidth;
+            scrapBtnEl.classList.add("is-wrong");
+          }
+          if (receiptInstructionEl) {
+            receiptInstructionEl.textContent = "Края не совпадают — попробуй другую строку чека.";
+          }
+          return false;
+        }
+
+        const piece = RECEIPT_PIECES.find((p) => p.slot === pieceSlotId);
+        const slotEl = document.getElementById(`receipt-slot-${targetSlotId}`);
+        if (!piece || !slotEl) return false;
+
+        placedSlots.add(targetSlotId);
+        selectedScrapSlot = null;
+        slotEl.classList.add("is-filled", "is-just-snapped");
+        slotEl.innerHTML = piece.html;
+        setTimeout(() => slotEl.classList.remove("is-just-snapped"), 340);
+
+        if (receiptTrayEl) {
+          const btn = receiptTrayEl.querySelector(`.receipt-scrap[data-piece="${pieceSlotId}"]`);
+          if (btn) {
+            btn.classList.remove("is-selected");
+            btn.classList.add("is-placed");
+          }
+        }
+
+        tactileFX.vibrate(14);
+        tactileFX.playPaperSnap();
+        updateSuspectsUI();
+
+        if (placedSlots.size === RECEIPT_PIECES.length) {
+          completeReceiptStage();
+        } else if (receiptInstructionEl) {
+          const left = RECEIPT_PIECES.length - placedSlots.size;
+          receiptInstructionEl.textContent = `Отлично, встало ровно. Осталось фрагментов: ${left}.`;
+        }
+        return true;
+      }
+
+      function completeReceiptStage() {
+        saveDone();
+        if (stepPillEl) stepPillEl.textContent = "03 · Вывод";
+        if (receiptBoardEl) receiptBoardEl.classList.add("is-complete");
+        if (receiptTrayEl) receiptTrayEl.classList.add("is-hidden");
+        if (receiptInstructionEl) {
+          receiptInstructionEl.textContent = "Чек восстановлен полностью:";
+        }
+        if (conclusionCardEl) conclusionCardEl.classList.add("is-shown");
+        if (replayBtnEl) replayBtnEl.classList.remove("is-hidden");
+        tactileFX.vibrate([18, 30, 22, 30, 40]);
+        playChimeSound(true);
+        if (receiptBoardEl && typeof window.spawnTapBurst === "function") {
+          const r = receiptBoardEl.getBoundingClientRect();
+          window.spawnTapBurst(r.left + r.width / 2, r.top + r.height / 2, "gold");
+        }
+        updateSuspectsUI();
+      }
+
+      function buildReceiptTray() {
+        if (!receiptTrayEl) return;
+        receiptTrayEl.innerHTML = "";
+        const order = [2, 0, 3, 1];
+        order.forEach((slotId) => {
+          const piece = RECEIPT_PIECES.find((p) => p.slot === slotId);
+          if (!piece) return;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "receipt-scrap";
+          btn.dataset.piece = String(piece.slot);
+          btn.innerHTML = piece.html;
+
+          let startX = 0;
+          let startY = 0;
+          let moved = false;
+
+          btn.addEventListener("pointerdown", (e) => {
+            if (placedSlots.has(piece.slot)) return;
+            startX = e.clientX;
+            startY = e.clientY;
+            moved = false;
+            dragSlotId = piece.slot;
+            try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+          });
+
+          btn.addEventListener("pointermove", (e) => {
+            if (dragSlotId !== piece.slot) return;
+            const dist = Math.hypot(e.clientX - startX, e.clientY - startY);
+            if (!moved && dist > 8) {
+              moved = true;
+              isDragging = true;
+              dragGhostEl = document.createElement("div");
+              dragGhostEl.className = "receipt-drag-ghost";
+              dragGhostEl.innerHTML = piece.html;
+              document.body.appendChild(dragGhostEl);
+            }
+            if (isDragging && dragGhostEl) {
+              dragGhostEl.style.left = `${e.clientX}px`;
+              dragGhostEl.style.top = `${e.clientY}px`;
+              if (receiptBoardEl) {
+                receiptBoardEl.querySelectorAll(".receipt-slot").forEach((s) => {
+                  const r = s.getBoundingClientRect();
+                  const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+                  s.classList.toggle("is-drop-target", inside && !s.classList.contains("is-filled"));
+                });
+              }
+            }
+          });
+
+          btn.addEventListener("pointerup", (e) => {
+            try { btn.releasePointerCapture(e.pointerId); } catch (_) {}
+            if (isDragging && dragSlotId === piece.slot) {
+              let matchedSlot = null;
+              if (receiptBoardEl) {
+                receiptBoardEl.querySelectorAll(".receipt-slot").forEach((s) => {
+                  const r = s.getBoundingClientRect();
+                  if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+                    matchedSlot = Number(s.dataset.slot);
+                  }
+                });
+              }
+              removeGhost();
+              if (matchedSlot !== null) {
+                tryPlacePiece(piece.slot, matchedSlot, btn);
+              }
+              return;
+            }
+
+            dragSlotId = null;
+            // Tap-to-select behavior
+            if (selectedScrapSlot === piece.slot) {
+              selectedScrapSlot = null;
+              btn.classList.remove("is-selected");
+            } else {
+              selectedScrapSlot = piece.slot;
+              receiptTrayEl.querySelectorAll(".receipt-scrap").forEach((b) => b.classList.remove("is-selected"));
+              btn.classList.add("is-selected");
+              playSoftClick(false);
+              if (receiptInstructionEl) {
+                receiptInstructionEl.textContent = "Теперь нажми на нужную строку чека выше.";
+              }
+            }
+          });
+
+          btn.addEventListener("pointercancel", removeGhost);
+          receiptTrayEl.appendChild(btn);
+        });
+      }
+
+      // Click on receipt slots (for tap-to-place mode)
+      if (receiptBoardEl) {
+        receiptBoardEl.querySelectorAll(".receipt-slot").forEach((slotEl) => {
+          slotEl.addEventListener("click", () => {
+            const targetSlot = Number(slotEl.dataset.slot);
+            if (placedSlots.has(targetSlot)) return;
+            if (selectedScrapSlot === null) {
+              if (receiptInstructionEl) {
+                receiptInstructionEl.textContent = "Сначала выбери или перетащи один из обрывков ниже.";
+              }
+              return;
+            }
+            const scrapBtn = receiptTrayEl
+              ? receiptTrayEl.querySelector(`.receipt-scrap[data-piece="${selectedScrapSlot}"]`)
+              : null;
+            tryPlacePiece(selectedScrapSlot, targetSlot, scrapBtn);
+          });
+        });
+      }
+
+      function showPhase2() {
+        if (uvStageWrapEl) uvStageWrapEl.classList.add("is-hidden");
+        if (receiptWrapEl) receiptWrapEl.classList.add("is-active");
+        if (stepPillEl) stepPillEl.textContent = "02 · Сборка чека";
+      }
+
+      if (uvToReceiptBtnEl) {
+        uvToReceiptBtnEl.addEventListener("click", () => {
+          playSoftClick(true);
+          showPhase2();
+        });
+      }
+
+      function resetAll() {
+        removeGhost();
+        foundSet = new Set();
+        placedSlots = new Set();
+        selectedScrapSlot = null;
+
+        if (stepPillEl) stepPillEl.textContent = "01 · Осмотр стола";
+        if (uvStageWrapEl) uvStageWrapEl.classList.remove("is-hidden");
+        if (receiptWrapEl) receiptWrapEl.classList.remove("is-active");
+        if (uvHintEl) uvHintEl.classList.remove("is-hidden");
+        if (uvToReceiptBtnEl) uvToReceiptBtnEl.classList.add("is-hidden");
+        if (uvDeskEl) {
+          uvDeskEl.style.setProperty("--uv-x", "18%");
+          uvDeskEl.style.setProperty("--uv-y", "78%");
+        }
+
+        CLUES.forEach((clue) => {
+          if (clue.markerEl) clue.markerEl.classList.remove("is-found");
+          if (clue.noteRowEl) clue.noteRowEl.classList.remove("is-found");
+          if (clue.noteTextEl) clue.noteTextEl.textContent = clue.hintText;
+        });
+
+        if (receiptBoardEl) {
+          receiptBoardEl.classList.remove("is-complete");
+          RECEIPT_PIECES.forEach((piece) => {
+            const slotEl = document.getElementById(`receipt-slot-${piece.slot}`);
+            if (slotEl) {
+              slotEl.classList.remove("is-filled", "is-drop-target");
+              slotEl.innerHTML = `<span class="receipt-slot-hint">${piece.hint}</span>`;
+            }
+          });
+        }
+        if (receiptTrayEl) receiptTrayEl.classList.remove("is-hidden");
+        if (receiptInstructionEl) {
+          receiptInstructionEl.textContent = "Перетащи 4 обрывка чека на свои места (или нажми на обрывок, затем на строку).";
+        }
+        if (conclusionCardEl) conclusionCardEl.classList.remove("is-shown");
+        if (replayBtnEl) replayBtnEl.classList.add("is-hidden");
+
+        buildReceiptTray();
+        updateSuspectsUI();
+      }
+
+      function applyCompleted() {
+        resetAll();
+        CLUES.forEach((clue) => {
+          foundSet.add(clue.id);
+          if (clue.markerEl) clue.markerEl.classList.add("is-found");
+          if (clue.noteRowEl) clue.noteRowEl.classList.add("is-found");
+          if (clue.noteTextEl) clue.noteTextEl.textContent = clue.foundText;
+        });
+        showPhase2();
+        RECEIPT_PIECES.forEach((piece) => {
+          placedSlots.add(piece.slot);
+          const slotEl = document.getElementById(`receipt-slot-${piece.slot}`);
+          if (slotEl) {
+            slotEl.classList.add("is-filled");
+            slotEl.innerHTML = piece.html;
+          }
+        });
+        if (stepPillEl) stepPillEl.textContent = "03 · Вывод";
+        if (receiptBoardEl) receiptBoardEl.classList.add("is-complete");
+        if (receiptTrayEl) receiptTrayEl.classList.add("is-hidden");
+        if (receiptInstructionEl) receiptInstructionEl.textContent = "Чек восстановлен полностью:";
+        if (conclusionCardEl) conclusionCardEl.classList.add("is-shown");
+        if (replayBtnEl) replayBtnEl.classList.remove("is-hidden");
+        updateSuspectsUI();
+      }
+
+      if (replayBtnEl) {
+        replayBtnEl.addEventListener("click", () => {
+          playSoftClick(false);
+          resetAll();
+        });
+      }
+
+      function configure(isVisible) {
+        if (!widgetEl) return;
+        widgetEl.classList.toggle("is-active", Boolean(isVisible));
+        if (!isVisible) {
+          removeGhost();
+          return;
+        }
+        if (loadDone()) {
+          applyCompleted();
+        } else {
+          resetAll();
+        }
+      }
+
+      function cleanup() {
+        if (beamRafId) {
+          cancelAnimationFrame(beamRafId);
+          beamRafId = null;
+        }
+        removeGhost();
+      }
+
+      return { configure, cleanup };
+    })();
+
+    /* ==========================================================================
+       ГЛОБАЛЬНОЕ ОБНОВЛЕНИЕ · ПЕРЕКЛЮЧАТЕЛЬ АТМОСФЕРЫ (НОЧЬ / МЕТЕЛЬ / КАМИН)
+       ========================================================================== */
+    const atmosphereController = (() => {
+      const STORAGE_KEY = "gingerbread_advent_atmosphere_v2";
+      const MODES = [
+        { id: "night", icon: "🌙", label: "Ночь", toast: "Режим «Тихая ночь» — спокойный зимний снегопад." },
+        { id: "blizzard", icon: "❄️", label: "Метель", toast: "Режим «Северная метель» — усилили ветер и снег." },
+        { id: "cozy", icon: "🕯️", label: "Камин", toast: "Режим «Тёплый вечер» — золотые искры и мягкий свет." }
+      ];
+
+      let currentIndex = 0;
+
+      function applyMode(idx, announce = false) {
+        currentIndex = ((idx % MODES.length) + MODES.length) % MODES.length;
+        const mode = MODES[currentIndex];
+        document.body.classList.remove("atmo-blizzard", "atmo-cozy");
+        if (mode.id === "blizzard") document.body.classList.add("atmo-blizzard");
+        if (mode.id === "cozy") document.body.classList.add("atmo-cozy");
+
+        const iconEl = document.getElementById("atmo-toggle-icon");
+        const labelEl = document.getElementById("atmo-toggle-label");
+        if (iconEl) iconEl.textContent = mode.icon;
+        if (labelEl) labelEl.textContent = mode.label;
+
+        try {
+          localStorage.setItem(STORAGE_KEY, mode.id);
+        } catch (_) {}
+
+        if (announce && typeof showToast === "function") {
+          showToast(mode.toast);
+        }
+      }
+
+      function getModeId() {
+        return MODES[currentIndex].id;
+      }
+
+      function init() {
+        let saved = "night";
+        try {
+          saved = localStorage.getItem(STORAGE_KEY) || "night";
+        } catch (_) {}
+        const foundIdx = MODES.findIndex((m) => m.id === saved);
+        applyMode(foundIdx >= 0 ? foundIdx : 0, false);
+
+        const btn = document.getElementById("atmo-toggle-btn");
+        if (btn) {
+          btn.addEventListener("click", () => {
+            const nextIdx = (currentIndex + 1) % MODES.length;
+            const nextMode = MODES[nextIdx].id;
+            tactileFX.vibrate([12, 24, 16]);
+            tactileFX.playAtmoCue(nextMode);
+            applyMode(nextIdx, true);
+            const r = btn.getBoundingClientRect();
+            if (typeof window.spawnTapBurst === "function") {
+              window.spawnTapBurst(
+                r.left + r.width / 2,
+                r.top + r.height / 2,
+                nextMode === "blizzard" ? "frost" : nextMode === "cozy" ? "ember" : "gold"
+              );
+            }
+          });
+        }
+      }
+
+      return { init, getModeId };
     })();
 
     /* ==========================================================================
@@ -12757,6 +14989,9 @@
         decemberWelcomeContinue.addEventListener("click", () => {
           markWelcomeSeen();
           closeWelcomeOverlay();
+          if (typeof window.maybeShowOneTimeUpdateLetter === "function") {
+            setTimeout(() => window.maybeShowOneTimeUpdateLetter(), 450);
+          }
         });
       }
 
@@ -13082,7 +15317,7 @@
         if (hudCountEl) hudCountEl.textContent = String(solvedCount);
         if (hudBtnEl) hudBtnEl.classList.toggle("is-complete", isAllFound);
         if (hudIconEl) hudIconEl.textContent = isAllFound ? "🏆" : "🔍";
-        if (hudCtaEl) hudCtaEl.textContent = isAllFound ? "Забрать суперприз!" : `Загадка ${solvedCount + 1} ✨`;
+        if (hudCtaEl) hudCtaEl.textContent = isAllFound ? "Суперприз!" : `Загадка ${solvedCount + 1}`;
 
         if (modalCountEl) modalCountEl.textContent = String(solvedCount);
         if (modalFillEl) modalFillEl.style.width = `${Math.round((solvedCount / total) * 100)}%`;
@@ -13905,6 +16140,10 @@ ${
       let height = 0;
       let lastWidth = 0;
       let flakes = [];
+      let sparks = [];
+      let pointerX = -9999;
+      let pointerY = -9999;
+      let pointerActiveUntil = 0;
 
       function resizeCanvas(force = false) {
         const nextWidth = window.innerWidth;
@@ -13918,7 +16157,7 @@ ${
         canvas.height = Math.floor(height * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        const targetCount = Math.min(95, Math.max(40, Math.floor((width * height) / 14000)));
+        const targetCount = Math.min(95, Math.max(42, Math.floor((width * height) / 13500)));
         while (flakes.length < targetCount) {
           flakes.push(createFlake(true));
         }
@@ -13932,6 +16171,8 @@ ${
         return {
           x: Math.random() * width,
           y: randomY ? Math.random() * height : -10,
+          vx: 0,
+          vy: 0,
           r: radius,
           speedY: 0.35 + radius * 0.24 + Math.random() * 0.35,
           swayAmp: 0.4 + Math.random() * 0.9,
@@ -13941,33 +16182,337 @@ ${
         };
       }
 
+      function spawnTapBurst(x, y, style = "snow") {
+        const count = style === "finale" ? 24 : style === "gold" ? 16 : 12;
+        const palettes = {
+          gold: ["255, 224, 130", "255, 196, 86", "255, 248, 220"],
+          finale: ["255, 214, 102", "255, 160, 72", "255, 250, 230"],
+          frost: ["186, 230, 253", "125, 211, 252", "255, 255, 255"],
+          ember: ["255, 190, 92", "251, 146, 60", "254, 240, 138"],
+          snow: ["255, 255, 255", "224, 242, 254", "255, 236, 179"]
+        };
+        const colors = palettes[style] || palettes.snow;
+
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+          const speed = (style === "finale" ? 2.1 : 1.35) + Math.random() * 2.2;
+          sparks.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - (style === "ember" ? 0.9 : 0.45),
+            r: 1.4 + Math.random() * 2.1,
+            life: 1,
+            decay: 0.024 + Math.random() * 0.02,
+            rgb: colors[i % colors.length],
+            star: i % 3 === 0
+          });
+        }
+        if (sparks.length > 90) {
+          sparks.splice(0, sparks.length - 90);
+        }
+      }
+
+      window.spawnTapBurst = spawnTapBurst;
+
+      // Интерактивный вихрь снежинок от пальца/курсора и лёгкие искры при нажатии на сцену
+      window.addEventListener("pointermove", (e) => {
+        pointerX = e.clientX;
+        pointerY = e.clientY;
+        pointerActiveUntil = performance.now() + 260;
+      }, { passive: true });
+
+      window.addEventListener("pointerdown", (e) => {
+        pointerX = e.clientX;
+        pointerY = e.clientY;
+        pointerActiveUntil = performance.now() + 360;
+        const target = e.target;
+        const isInputOrInteractive = target && target.closest && target.closest("input, textarea, .uv-desk-stage, .receipt-scrap, .safe-key-btn, .advent-window, .hud-atmo-btn");
+        if (!isInputOrInteractive) {
+          const atmo = typeof atmosphereController !== "undefined" ? atmosphereController.getModeId() : "night";
+          spawnTapBurst(e.clientX, e.clientY, atmo === "cozy" ? "ember" : atmo === "blizzard" ? "frost" : "snow");
+          if (target && target.closest && target.closest("button, [role='button']")) {
+            tactileFX.vibrate(8);
+          }
+        }
+      }, { passive: true });
+
       function animateSnow() {
         ctx.clearRect(0, 0, width, height);
+        const now = performance.now();
+        const swirlActive = now < pointerActiveUntil;
+        const atmo = typeof atmosphereController !== "undefined" ? atmosphereController.getModeId() : "night";
+        const speedMult = atmo === "blizzard" ? 2.25 : atmo === "cozy" ? 0.66 : 1;
+        const windDrift = atmo === "blizzard" ? 2.1 : 0;
+
         for (let i = 0; i < flakes.length; i++) {
           const f = flakes[i];
-          f.phase += f.swayFreq;
-          f.y += f.speedY;
-          f.x += Math.sin(f.phase) * f.swayAmp;
+          const isWarmEmber = atmo === "cozy" && i % 3 === 0;
+          f.phase += f.swayFreq * (atmo === "blizzard" ? 1.55 : 1);
 
-          if (f.y > height + 10) {
-            flakes[i] = createFlake(false);
-            continue;
+          // Плавное отталкивание снежинок от пальца/курсора
+          if (swirlActive) {
+            const dx = f.x - pointerX;
+            const dy = f.y - pointerY;
+            const distSq = dx * dx + dy * dy;
+            if (distSq > 4 && distSq < 7200) {
+              const dist = Math.sqrt(distSq);
+              const force = (1 - dist / 85) * 0.42;
+              f.vx += (dx / dist) * force;
+              f.vy += (dy / dist) * force;
+            }
           }
+          f.vx *= 0.92;
+          f.vy *= 0.92;
+
+          if (isWarmEmber) {
+            f.y -= f.speedY * 0.62 - f.vy;
+            f.x += Math.sin(f.phase * 1.3) * (f.swayAmp * 0.85) + f.vx;
+            if (f.y < -10) {
+              f.y = height + 8;
+              f.x = Math.random() * width;
+            }
+          } else {
+            f.y += f.speedY * speedMult + f.vy;
+            f.x += Math.sin(f.phase) * f.swayAmp + windDrift + f.vx;
+            if (f.y > height + 10) {
+              flakes[i] = createFlake(false);
+              continue;
+            }
+          }
+
           if (f.x > width + 10) f.x = -10;
           if (f.x < -10) f.x = width + 10;
 
           const bottomFade = f.y > height - 95 ? Math.max(0.25, (height - f.y) / 95) : 1;
           ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 255, 255, ${(f.alpha * bottomFade).toFixed(3)})`;
+          ctx.arc(f.x, f.y, isWarmEmber ? f.r * 0.88 : f.r, 0, Math.PI * 2);
+          if (isWarmEmber) {
+            ctx.fillStyle = `rgba(255, 208, 108, ${(f.alpha * 0.95 * bottomFade).toFixed(3)})`;
+          } else if (atmo === "blizzard") {
+            ctx.fillStyle = `rgba(224, 242, 254, ${(f.alpha * bottomFade).toFixed(3)})`;
+          } else {
+            ctx.fillStyle = `rgba(255, 255, 255, ${(f.alpha * bottomFade).toFixed(3)})`;
+          }
           ctx.fill();
         }
+
+        // Рисуем тактильные вспышки искр и снежинок
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const sp = sparks[i];
+          sp.x += sp.vx;
+          sp.y += sp.vy;
+          sp.vx *= 0.95;
+          sp.vy = sp.vy * 0.95 + 0.035;
+          sp.life -= sp.decay;
+          if (sp.life <= 0) {
+            sparks.splice(i, 1);
+            continue;
+          }
+          const alpha = Math.max(0, sp.life);
+          ctx.fillStyle = `rgba(${sp.rgb}, ${alpha.toFixed(3)})`;
+          if (sp.star) {
+            const s = sp.r * 1.45 * alpha + 0.6;
+            ctx.beginPath();
+            ctx.moveTo(sp.x, sp.y - s);
+            ctx.lineTo(sp.x + s * 0.35, sp.y - s * 0.35);
+            ctx.lineTo(sp.x + s, sp.y);
+            ctx.lineTo(sp.x + s * 0.35, sp.y + s * 0.35);
+            ctx.lineTo(sp.x, sp.y + s);
+            ctx.lineTo(sp.x - s * 0.35, sp.y + s * 0.35);
+            ctx.lineTo(sp.x - s, sp.y);
+            ctx.lineTo(sp.x - s * 0.35, sp.y - s * 0.35);
+            ctx.closePath();
+            ctx.fill();
+          } else {
+            ctx.beginPath();
+            ctx.arc(sp.x, sp.y, sp.r * alpha + 0.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
         requestAnimationFrame(animateSnow);
       }
 
       window.addEventListener("resize", () => resizeCanvas(false));
       resizeCanvas(true);
       animateSnow();
+    }
+
+
+    /* ==========================================================================
+       ОДНОРАЗОВОЕ ПИСЬМО ОБ ОБНОВЛЕНИИ + СЕРТИФИКАТ ПОДЛИННОСТИ ДЕДА МОРОЗА
+       ========================================================================== */
+    function initSantaProofAndUpdateLetter() {
+      const updateModalEl = document.getElementById("update-letter-modal");
+      const updateCloseBtn = document.getElementById("update-letter-close-btn");
+      const verifyBoxEl = document.getElementById("santa-verify-box");
+      const verifyBtnEl = document.getElementById("santa-verify-btn");
+      const verifyStatusEl = document.getElementById("santa-verify-status");
+      const verifiedStampEl = document.getElementById("santa-verified-stamp");
+      const updateGirlEl = document.getElementById("update-letter-girl");
+
+      const proofModalEl = document.getElementById("santa-proof-modal");
+      const openProofBtn = document.getElementById("open-santa-proof-btn");
+      const closeProofBtn = document.getElementById("santa-proof-close-btn");
+      const radioBtn = document.getElementById("santa-radio-btn");
+      const radioReplyEl = document.getElementById("santa-radio-reply");
+
+      if (updateGirlEl) updateGirlEl.textContent = GIRL_NAME_DAT;
+
+      const hasSeenUpdateLetter = () => {
+        try {
+          return localStorage.getItem(UPDATE_LETTER_SEEN_KEY) === "1";
+        } catch (_) {
+          return false;
+        }
+      };
+
+      const markUpdateLetterSeen = () => {
+        try {
+          localStorage.setItem(UPDATE_LETTER_SEEN_KEY, "1");
+        } catch (_) {}
+      };
+
+      const closeOneTimeUpdateLetter = () => {
+        markUpdateLetterSeen();
+        if (updateModalEl) updateModalEl.classList.remove("open");
+      };
+
+      window.closeOneTimeUpdateLetter = closeOneTimeUpdateLetter;
+
+      const maybeShowOneTimeUpdateLetter = () => {
+        if (!updateModalEl || hasSeenUpdateLetter()) return;
+        const welcomeModal = document.getElementById("welcome-modal");
+        if (welcomeModal && welcomeModal.classList.contains("open")) return;
+
+        // Помечаем как показанное сразу при открытии, чтобы даже при перезагрузке оно показалось ровно 1 раз
+        markUpdateLetterSeen();
+        requestAnimationFrame(() => {
+          updateModalEl.classList.add("open");
+        });
+      };
+
+      window.maybeShowOneTimeUpdateLetter = maybeShowOneTimeUpdateLetter;
+
+      if (updateCloseBtn) {
+        updateCloseBtn.addEventListener("click", () => {
+          tactileFX.vibrate([12, 22, 18]);
+          playChimeSound(false);
+          const r = updateCloseBtn.getBoundingClientRect();
+          if (typeof window.spawnTapBurst === "function") {
+            window.spawnTapBurst(r.left + r.width / 2, r.top + r.height / 2, "gold");
+          }
+          closeOneTimeUpdateLetter();
+        });
+      }
+
+      if (updateModalEl) {
+        updateModalEl.addEventListener("click", (e) => {
+          if (e.target === updateModalEl) closeOneTimeUpdateLetter();
+        });
+      }
+
+      // Интерактивная проверка отпечатка варежки Деда Мороза внутри письма
+      let isVerifying = false;
+      if (verifyBtnEl) {
+        verifyBtnEl.addEventListener("click", () => {
+          if (isVerifying) return;
+          isVerifying = true;
+          verifyBtnEl.disabled = true;
+          tactileFX.vibrate([14, 30, 14]);
+          tactileFX.playTick(540);
+
+          const steps = [
+            "🐾 Нашли пучок зелёной шерсти Гринча у дымохода…",
+            "🧤 Сверили отпечаток варежки Деда Мороза и следы валенок…",
+            "🎁 Пересчитали все подарки для Ники — ни один не украден!"
+          ];
+
+          if (verifyStatusEl) verifyStatusEl.textContent = steps[0];
+
+          setTimeout(() => {
+            tactileFX.vibrate(12);
+            tactileFX.playTick(640);
+            if (verifyStatusEl) verifyStatusEl.textContent = steps[1];
+          }, 480);
+
+          setTimeout(() => {
+            tactileFX.vibrate(14);
+            tactileFX.playTick(760);
+            if (verifyStatusEl) verifyStatusEl.textContent = steps[2];
+          }, 980);
+
+          setTimeout(() => {
+            playStampSound();
+            tactileFX.vibrate([20, 30, 35]);
+            if (verifyBoxEl) verifyBoxEl.classList.add("is-verified");
+            if (verifyStatusEl) verifyStatusEl.textContent = "Проверка завершена! Гринч прогнан, подлинность Деда Мороза доказана ❄️";
+            if (verifiedStampEl) verifiedStampEl.classList.add("is-shown");
+            if (verifyBtnEl) verifyBtnEl.innerHTML = "<span>✅</span><span>Улики и печать подтверждены!</span>";
+            if (updateCloseBtn) updateCloseBtn.textContent = "Ура, Гринч повержен! Бегу в домик ✨";
+
+            if (verifyBoxEl && typeof window.spawnTapBurst === "function") {
+              const r = verifyBoxEl.getBoundingClientRect();
+              window.spawnTapBurst(r.left + r.width / 2, r.top + r.height / 2, "gold");
+            }
+          }, 1520);
+        });
+      }
+
+      // Постоянный «Сертификат совместного чуда» в подвале домика
+      const openProofModal = () => {
+        if (!proofModalEl) return;
+        tactileFX.vibrate(12);
+        playChimeSound(false);
+        proofModalEl.classList.add("open");
+      };
+
+      const closeProofModal = () => {
+        if (proofModalEl) proofModalEl.classList.remove("open");
+      };
+
+      if (openProofBtn) openProofBtn.addEventListener("click", openProofModal);
+      if (closeProofBtn) closeProofBtn.addEventListener("click", closeProofModal);
+      if (proofModalEl) {
+        proofModalEl.addEventListener("click", (e) => {
+          if (e.target === proofModalEl) closeProofModal();
+        });
+      }
+
+      const SANTA_RADIO_LINES = [
+        "«Хо-хо-хо! Ника, я на связи! Только что прогнали Гринча за дальние сугробы, все твои подарки в безопасности! Лёша не врёт — мы делаем это вдвоём! 🎅🥊✨»",
+        "«Приём, это Великий Устюг! Олени передают Нике привет, а я лично проследил, чтобы в декабре у тебя были только тёплые и счастливые дни 🦌❄️»",
+        "«Даже не сомневайся, Ника! Я тут главный по метелям и сугробам, но вот по любви к тебе Лёша меня обогнал в миллион раз ❤️🎄»",
+        "«Слышишь колокольчики? Это я пролетаю мимо и машу тебе варежкой! И передай Лёше, что его чай с имбирём был отличный ☕🎅»",
+        "«Официально докладываю из канцелярии: имя Ника записано золотыми чернилами на самой первой странице Книги Чудес! 🌟📜»"
+      ];
+      let radioIdx = 0;
+
+      if (radioBtn && radioReplyEl) {
+        radioBtn.addEventListener("click", () => {
+          tactileFX.vibrate([12, 24, 18]);
+          playChimeSound(true);
+          radioReplyEl.textContent = SANTA_RADIO_LINES[radioIdx % SANTA_RADIO_LINES.length];
+          radioIdx += 1;
+          const r = radioBtn.getBoundingClientRect();
+          if (typeof window.spawnTapBurst === "function") {
+            window.spawnTapBurst(r.left + r.width / 2, r.top + r.height / 2, "frost");
+          }
+        });
+      }
+
+      // Если первое письмо уже просмотрено, показываем одноразовое письмо об обновлении при входе
+      let welcomeAlreadySeen = false;
+      try {
+        welcomeAlreadySeen = localStorage.getItem(WELCOME_SEEN_STORAGE_KEY) === "1";
+      } catch (_) {}
+
+      if (welcomeAlreadySeen && !hasSeenUpdateLetter()) {
+        setTimeout(() => {
+          maybeShowOneTimeUpdateLetter();
+        }, 420);
+      }
     }
 
     /* ==========================================================================
@@ -13978,12 +16523,14 @@ ${
       loadProgress();
       renderWindows();
       updateUIState();
+      atmosphereController.init();
       initSnowfall();
       initWelcomeModal();
       initWishMailbox();
       secretsQuest.init();
       initSecretEasterEggs();
       initMiniTreeStudio();
+      initSantaProofAndUpdateLetter();
     });
   </script>
 </body>
