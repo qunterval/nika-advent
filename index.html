@@ -4751,6 +4751,1441 @@
       display: none;
     }
 
+
+    /* ==========================================================================
+       ДЕНЬ 5 · ДВОЙНОЙ POLAROID «ФОТО ОЖИВАЕТ» (ПРОЯВКА + СРЫВ ЛЕНТЫ + ТВИСТ)
+       ========================================================================== */
+    .polaroid-case-widget {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      margin: 2px auto 18px;
+      display: none;
+      flex-direction: column;
+      gap: 13px;
+      text-align: left;
+    }
+
+    .polaroid-case-widget.is-active {
+      display: flex;
+    }
+
+    .p5-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 11px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      transition: border-color 0.45s ease, background 0.45s ease;
+    }
+
+    .polaroid-case-widget.is-twist-unlocked .p5-topbar {
+      background: linear-gradient(135deg, rgba(69, 26, 3, 0.72) 0%, rgba(30, 41, 59, 0.86) 100%);
+      border-color: rgba(251, 191, 36, 0.56);
+    }
+
+    .p5-temp-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #bae6fd;
+      background: rgba(14, 116, 144, 0.24);
+      border: 1px solid rgba(125, 211, 252, 0.36);
+      transition: all 0.35s ease;
+    }
+
+    .p5-temp-pill.is-warming {
+      color: #fde68a;
+      background: rgba(217, 119, 6, 0.24);
+      border-color: rgba(251, 191, 36, 0.52);
+    }
+
+    .p5-temp-pill.is-warm {
+      color: #fef3c7;
+      background: rgba(180, 83, 9, 0.36);
+      border-color: rgba(251, 191, 36, 0.82);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.24);
+    }
+
+    /* 3D сцена для карточки Polaroid + выезжающий второй снимок позади */
+    .p5-polaroid-scene {
+      position: relative;
+      width: min(86vw, 304px);
+      margin: 4px auto 0;
+      perspective: 1150px;
+    }
+
+    /* Тёплое праздничное сияние позади Polaroid, когда открывается настоящий кадр */
+    .p5-scene-glow {
+      position: absolute;
+      inset: -16px;
+      border-radius: 26px;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.36) 0%, rgba(249, 115, 22, 0.14) 52%, transparent 74%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.65s ease;
+      z-index: 0;
+    }
+
+    .polaroid-case-widget.is-twist-unlocked .p5-scene-glow {
+      opacity: 1;
+    }
+
+    /* Подложенный «двойной» край второго снимка, который чуть выглядывает сбоку после срыва ленты */
+    .p5-double-edge {
+      position: absolute;
+      inset: 4px -6px -4px 8px;
+      border-radius: 7px;
+      background: linear-gradient(155deg, #fffdf8 0%, #eadbc2 100%);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      box-shadow: 0 12px 26px rgba(2, 6, 18, 0.55);
+      transform: rotate(3.2deg) scale(0.96);
+      opacity: 0;
+      transition: opacity 0.55s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .polaroid-case-widget.is-twist-unlocked .p5-double-edge {
+      opacity: 1;
+      transform: rotate(4.2deg) translate(5px, 3px) scale(0.99);
+    }
+
+    .p5-polaroid-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: rotate(-1.3deg);
+    }
+
+    .p5-polaroid-card.is-tilting {
+      transition: transform 0.08s ease-out;
+    }
+
+    .p5-polaroid-card.is-flipped {
+      transform: rotateY(180deg) rotate(0deg);
+    }
+
+    .p5-polaroid-face {
+      width: 100%;
+      border-radius: 8px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      box-shadow:
+        0 18px 38px rgba(2, 6, 18, 0.72),
+        0 0 0 1px rgba(255, 255, 255, 0.16);
+    }
+
+    /* Лицевая сторона Polaroid */
+    .p5-polaroid-face.front {
+      position: relative;
+      padding: 13px 13px 15px;
+      background:
+        radial-gradient(ellipse at 25% 15%, #ffffff 0%, #f6f1e6 68%, #e9dfd0 100%);
+      color: #291d14;
+    }
+
+    /* Оборотная сторона Polaroid (заметка + физическая отрывная лента) */
+    .p5-polaroid-face.back {
+      position: absolute;
+      inset: 0;
+      transform: rotateY(180deg);
+      padding: 15px 15px 14px;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(120, 96, 72, 0.05) 0px,
+          rgba(120, 96, 72, 0.05) 1px,
+          transparent 1px,
+          transparent 22px
+        ),
+        linear-gradient(160deg, #f6efe2 0%, #e5dac6 100%);
+      color: #362519;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .p5-back-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .p5-back-stamp {
+      padding: 3px 8px;
+      border-radius: 5px;
+      border: 1.4px solid rgba(153, 27, 27, 0.58);
+      color: rgba(153, 27, 27, 0.84);
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      transform: rotate(2.5deg);
+    }
+
+    .p5-back-return-btn {
+      appearance: none;
+      cursor: pointer;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(120, 82, 48, 0.35);
+      background: rgba(255, 252, 244, 0.78);
+      color: #6b3818;
+      font-family: var(--font-sans);
+      font-size: 0.68rem;
+      font-weight: 800;
+      outline: none;
+      touch-action: manipulation;
+    }
+
+    .p5-back-title {
+      font-family: var(--font-script);
+      font-size: 1.48rem;
+      color: #6b240e;
+      line-height: 1.1;
+      margin: 0;
+    }
+
+    .p5-back-note {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 0.98rem;
+      font-weight: 600;
+      line-height: 1.42;
+      color: #3e2718;
+      margin: 0;
+    }
+
+    /* ИНТЕРАКТИВНАЯ ОТРЫВНАЯ ЛЕНТА-ПЛОМБА НА ОБОРОТЕ POLAROID */
+    .p5-peel-box {
+      position: relative;
+      padding: 9px 9px 10px;
+      border-radius: 12px;
+      background: rgba(255, 250, 238, 0.78);
+      border: 1.4px dashed rgba(153, 27, 27, 0.42);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .p5-peel-label {
+      font-family: var(--font-sans);
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #8c1f2c;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      text-align: center;
+    }
+
+    .p5-peel-track {
+      position: relative;
+      width: 100%;
+      height: 46px;
+      border-radius: 10px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 50%, #fffbeb 0%, #fde68a 58%, #f59e0b 100%);
+      border: 1.5px solid #d97706;
+      box-shadow: inset 0 2px 8px rgba(146, 64, 14, 0.25);
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+    }
+
+    .p5-peel-track:active {
+      cursor: grabbing;
+    }
+
+    .p5-peel-secret-under {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #78350f;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+    }
+
+    /* Крафтовая красная пломба-лента, которая срывается вправо */
+    .p5-peel-strip {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          #991b1b 0px,
+          #991b1b 10px,
+          #b91c1c 10px,
+          #b91c1c 20px
+        );
+      border-left: 3px dashed #fef3c7;
+      box-shadow: -6px 0 14px rgba(15, 23, 42, 0.42);
+      display: flex;
+      align-items: center;
+      padding-left: 44px;
+      color: #fef3c7;
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      will-change: transform;
+    }
+
+    .p5-peel-strip.is-animating {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+
+    .p5-peel-strip.is-torn {
+      transform: translateX(112%) rotate(4deg) !important;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .p5-peel-handle {
+      position: absolute;
+      left: 4px;
+      top: 4px;
+      bottom: 4px;
+      width: 34px;
+      border-radius: 7px;
+      background: linear-gradient(180deg, #fffbeb 0%, #fde68a 100%);
+      border: 1.5px solid #92400e;
+      color: #7c2d12;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.96rem;
+      font-weight: 900;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      pointer-events: none;
+    }
+
+    .p5-back-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-sans);
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #7c4d2e;
+    }
+
+    /* Окошко самой фотографии внутри рамки Polaroid */
+    .p5-photo-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 0.94;
+      border-radius: 3px;
+      overflow: hidden;
+      background: #0a1020;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: pointer;
+    }
+
+    .p5-photo-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Второй «живой» кадр-сюрприз — выезжает поверх первого после срыва ленты! */
+    .p5-photo-svg.photo-surprise {
+      z-index: 2;
+      opacity: 0;
+      transform: translateY(104%) scale(0.95);
+      transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    }
+
+    .p5-photo-frame.is-showing-surprise .p5-photo-svg.photo-surprise {
+      opacity: 1;
+      transform: translateY(0%) scale(1);
+    }
+
+    /* Нежные живые огоньки и сердечко на «ожившем» Кадре №2 */
+    @keyframes p5LiveTwinkle {
+      0%, 100% { opacity: 0.55; transform: scale(0.92); }
+      50% { opacity: 1; transform: scale(1.16); }
+    }
+    .p5-live-bulb {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: p5LiveTwinkle 1.8s ease-in-out infinite;
+    }
+    .p5-live-bulb.alt { animation-delay: 0.9s; }
+
+    @keyframes p5LiveHeartFloat {
+      0%, 100% { transform: translateY(0px) scale(0.96); }
+      50% { transform: translateY(-4px) scale(1.08); }
+    }
+    .p5-live-heart {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: p5LiveHeartFloat 2.1s ease-in-out infinite;
+    }
+
+    #p5-frost-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 3;
+      transition: opacity 0.65s ease;
+    }
+
+    #p5-frost-canvas.is-cleared {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Тепловое свечение прямо под пальцем при согревании снимка */
+    .p5-warm-cursor {
+      position: absolute;
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 198, 92, 0.44) 0%, rgba(251, 146, 60, 0.16) 52%, transparent 74%);
+      transform: translate(-50%, -50%) scale(0.7);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 4;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .p5-warm-cursor.is-active {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+
+    /* Движущийся глянцевый блик на фотобумаге */
+    .p5-gloss {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      background: linear-gradient(
+        125deg,
+        rgba(255, 255, 255, 0) 28%,
+        rgba(255, 255, 255, 0.16) 46%,
+        rgba(255, 255, 255, 0) 64%
+      );
+      opacity: 0.55;
+    }
+
+    /* Белая фото-вспышка в момент полной проявки и срыва ленты */
+    .p5-flash {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      background: #fffdf5;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .p5-flash.is-flashing {
+      animation: p5CameraFlash 0.68s ease-out forwards;
+    }
+
+    @keyframes p5CameraFlash {
+      0% { opacity: 0.94; }
+      100% { opacity: 0; }
+    }
+
+    .p5-photo-hint {
+      position: absolute;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      z-index: 7;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(251, 191, 36, 0.56);
+      color: #fef3c7;
+      font-family: var(--font-sans);
+      font-size: 0.7rem;
+      font-weight: 800;
+      white-space: nowrap;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .p5-photo-hint.is-hidden {
+      opacity: 0;
+    }
+
+    /* Рукописная подпись на белом поле Polaroid снизу */
+    .p5-caption-row {
+      margin-top: 11px;
+      min-height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .p5-handwritten-caption {
+      font-family: var(--font-script);
+      font-size: 1.24rem;
+      color: #4a2a16;
+      line-height: 1.1;
+      opacity: 0.42;
+      transition: opacity 0.55s ease, color 0.4s ease;
+    }
+
+    .p5-handwritten-caption.is-revealed {
+      opacity: 1;
+    }
+
+    .p5-flip-btn {
+      appearance: none;
+      cursor: pointer;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1.3px solid rgba(180, 83, 9, 0.5);
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      color: #7c2d12;
+      font-family: var(--font-sans);
+      font-size: 0.68rem;
+      font-weight: 800;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      box-shadow: 0 3px 10px rgba(180, 83, 9, 0.22);
+      transition: opacity 0.35s ease, transform 0.16s ease;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .p5-flip-btn.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .p5-flip-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Переключатель между 2 кадрами двойного Polaroid (появляется после срыва ленты) */
+    .p5-frame-switcher {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .p5-frame-switcher.is-visible {
+      display: flex;
+    }
+
+    .p5-frame-tab {
+      appearance: none;
+      cursor: pointer;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.72);
+      color: #cbd5e1;
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 800;
+      transition: all 0.2s ease;
+      outline: none;
+      touch-action: manipulation;
+    }
+
+    .p5-frame-tab.is-active {
+      background: linear-gradient(135deg, #fef3c7 0%, #f59e0b 100%);
+      border-color: #fffbeb;
+      color: #451a03;
+    }
+
+    /* Прогресс-полоска тепла под Polaroid */
+    .p5-heat-bar-wrap {
+      width: min(86vw, 304px);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .p5-heat-bar-wrap.is-hidden {
+      display: none;
+    }
+
+    .p5-heat-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      overflow: hidden;
+    }
+
+    .p5-heat-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8 0%, #fbbf24 55%, #f97316 100%);
+      transition: width 0.12s linear;
+    }
+
+    .p5-heat-caption {
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #94a3b8;
+      text-align: center;
+    }
+
+    /* Подсказка-приглашение перевернуть снимок после проявки */
+    .p5-flip-callout {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(180, 83, 9, 0.24) 0%, rgba(30, 41, 59, 0.85) 100%);
+      border: 1.3px dashed rgba(251, 191, 36, 0.58);
+      color: #fef3c7;
+      font-family: var(--font-sans);
+      font-size: 0.79rem;
+      font-weight: 700;
+      line-height: 1.35;
+      animation: prizeRevealPop 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .p5-flip-callout.is-visible {
+      display: flex;
+    }
+
+    .p5-flip-callout-btn {
+      flex-shrink: 0;
+      appearance: none;
+      cursor: pointer;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1.4px solid #fffbeb;
+      background: linear-gradient(135deg, #fef3c7 0%, #f59e0b 100%);
+      color: #451a03;
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 800;
+      touch-action: manipulation;
+    }
+
+    /* Финальная тёплая карточка плот-твиста + Билет на настоящий домашний сюрприз */
+    .p5-finale-card {
+      display: none;
+      padding: 15px 15px 16px;
+      border-radius: 18px;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(251, 191, 36, 0.22) 0%, transparent 62%),
+        linear-gradient(160deg, rgba(30, 41, 59, 0.92) 0%, rgba(15, 23, 42, 0.96) 100%);
+      border: 1.6px solid rgba(251, 191, 36, 0.62);
+      box-shadow: 0 12px 28px rgba(2, 6, 18, 0.48);
+      text-align: left;
+      animation: prizeRevealPop 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .p5-finale-card.is-shown {
+      display: block;
+    }
+
+    .p5-finale-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.2);
+      border: 1px solid rgba(251, 191, 36, 0.56);
+      color: #fde68a;
+      font-family: var(--font-sans);
+      font-size: 0.69rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 9px;
+    }
+
+    .p5-twist-story {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.72);
+      border-left: 3px solid #f59e0b;
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #f1f5f9;
+      line-height: 1.48;
+      margin-bottom: 12px;
+    }
+
+    .p5-twist-story strong {
+      color: #fde68a;
+    }
+
+    /* БЛОК ИНТРИГИ («НАСТОРОЖИТЬ ЕЁ») ПЕРЕД ПОЯВЛЕНИЕМ ЗОЛОТОГО БИЛЕТА */
+    .p5-suspense-box {
+      position: relative;
+      padding: 15px 14px 14px;
+      border-radius: 16px;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(220, 38, 38, 0.24) 0%, transparent 66%),
+        linear-gradient(160deg, #170c14 0%, #241019 55%, #120912 100%);
+      border: 1.6px solid rgba(248, 113, 113, 0.52);
+      box-shadow:
+        0 10px 26px rgba(0, 0, 0, 0.55),
+        inset 0 0 22px rgba(220, 38, 38, 0.14);
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .p5-suspense-box.is-hidden {
+      display: none;
+    }
+
+    @keyframes p5WarnPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(248, 113, 113, 0.45); }
+      50% { box-shadow: 0 0 0 7px rgba(248, 113, 113, 0); }
+    }
+
+    .p5-suspense-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(185, 28, 28, 0.32);
+      border: 1px solid rgba(252, 165, 165, 0.65);
+      color: #fecaca;
+      font-family: var(--font-sans);
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 9px;
+      animation: p5WarnPulse 1.9s ease-in-out infinite;
+    }
+
+    .p5-suspense-text {
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #f8e9eb;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .p5-suspense-text strong {
+      color: #fde68a;
+    }
+
+    .p5-suspense-btn {
+      appearance: none;
+      cursor: pointer;
+      width: 100%;
+      padding: 11px 18px;
+      border-radius: 999px;
+      border: 1.8px solid #fca5a5;
+      background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+      color: #fff7ed;
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(185, 28, 28, 0.44);
+      transition: transform 0.16s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      outline: none;
+      touch-action: manipulation;
+    }
+
+    .p5-suspense-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 22px rgba(220, 38, 38, 0.56);
+    }
+
+    .p5-suspense-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .p5-suspense-btn:disabled {
+      opacity: 0.78;
+      cursor: default;
+    }
+
+    .p5-suspense-meter {
+      display: none;
+      margin-top: 10px;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .p5-suspense-meter.is-active {
+      display: flex;
+    }
+
+    .p5-suspense-bar {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      overflow: hidden;
+    }
+
+    .p5-suspense-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ef4444 0%, #f59e0b 60%, #fef08a 100%);
+      transition: width 0.22s ease;
+    }
+
+    .p5-suspense-status {
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #fde68a;
+      min-height: 1.3em;
+    }
+
+    /* ==========================================================================
+       КОНСТРУКТОР НОВОГОДНЕГО ДЕСЕРТА ДЛЯ НИКИ (ПЕРЕД 3D ЗОЛОТЫМ БИЛЕТОМ)
+       ========================================================================== */
+    .p5-builder-box {
+      display: none;
+      flex-direction: column;
+      gap: 11px;
+      padding: 14px 13px 14px;
+      border-radius: 16px;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(251, 191, 36, 0.2) 0%, transparent 62%),
+        linear-gradient(165deg, #101935 0%, #172348 56%, #0d142b 100%);
+      border: 1.5px solid rgba(251, 191, 36, 0.52);
+      box-shadow:
+        0 12px 26px rgba(2, 6, 18, 0.55),
+        inset 0 0 22px rgba(251, 191, 36, 0.08);
+      animation: p5VaultReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .p5-builder-box.is-open {
+      display: flex;
+    }
+
+    .p5-builder-header {
+      text-align: center;
+    }
+
+    .p5-builder-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.18);
+      border: 1px solid rgba(251, 191, 36, 0.48);
+      color: #fde68a;
+      font-family: var(--font-sans);
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+
+    .p5-builder-title {
+      font-family: var(--font-display);
+      font-size: 1.26rem;
+      font-weight: 700;
+      color: #fffbeb;
+      line-height: 1.18;
+    }
+
+    .p5-builder-sub {
+      margin-top: 3px;
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      line-height: 1.38;
+    }
+
+    /* Живая сцена тарелочки с десертом и чашкой жасминового чая */
+    .p5-dessert-preview-stage {
+      position: relative;
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #0c142c 0%, #1c284d 62%, #472512 63%, #2b1408 100%);
+      border: 1.3px solid rgba(251, 191, 36, 0.36);
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.55);
+    }
+
+    .p5-dessert-svg {
+      width: 100%;
+      height: auto;
+      max-height: 178px;
+      display: block;
+    }
+
+    @keyframes p5PlatePop {
+      0% { transform: scale(0.95); }
+      55% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    .p5-dessert-preview-stage.is-popping .p5-dessert-svg {
+      animation: p5PlatePop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .p5-builder-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .p5-builder-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .p5-builder-label {
+      font-family: var(--font-sans);
+      font-size: 0.71rem;
+      font-weight: 800;
+      color: #fde68a;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .p5-builder-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .p5-opt-btn {
+      flex: 1 1 calc(50% - 6px);
+      min-width: 120px;
+      appearance: none;
+      cursor: pointer;
+      padding: 8px 9px;
+      border-radius: 11px;
+      border: 1.3px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.78);
+      color: #e2e8f0;
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 700;
+      line-height: 1.25;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .p5-opt-btn:hover {
+      border-color: rgba(251, 191, 36, 0.6);
+      background: rgba(30, 41, 59, 0.9);
+    }
+
+    .p5-opt-btn:active {
+      transform: scale(0.97);
+    }
+
+    .p5-opt-btn.is-selected {
+      background: linear-gradient(135deg, rgba(254, 243, 199, 0.96) 0%, rgba(251, 191, 36, 0.92) 100%);
+      border-color: #fffbeb;
+      color: #451a03;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.34);
+    }
+
+    .p5-opt-emoji {
+      font-size: 1rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .p5-recipe-summary-pill {
+      padding: 8px 11px;
+      border-radius: 11px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px dashed rgba(251, 191, 36, 0.48);
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #fef3c7;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    .p5-recipe-summary-pill strong {
+      color: #fcd34d;
+    }
+
+    .p5-seal-recipe-btn {
+      appearance: none;
+      cursor: pointer;
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 2px solid #fffbeb;
+      background: linear-gradient(135deg, #fef08a 0%, #f59e0b 55%, #d97706 100%);
+      color: #451a03;
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 900;
+      box-shadow:
+        0 6px 20px rgba(245, 158, 11, 0.42),
+        inset 0 1.5px 0 #ffffff;
+      transition: transform 0.16s ease, box-shadow 0.2s ease;
+      outline: none;
+      touch-action: manipulation;
+    }
+
+    .p5-seal-recipe-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(251, 191, 36, 0.54);
+    }
+
+    .p5-seal-recipe-btn:active {
+      transform: scale(0.97);
+    }
+
+    .p5-ticket-btn-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .p5-copy-order-btn {
+      margin-top: 9px;
+      appearance: none;
+      cursor: pointer;
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1.5px solid #991b1b;
+      background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+      color: #fffbeb;
+      font-family: var(--font-sans);
+      font-size: 0.77rem;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(153, 27, 27, 0.28);
+      transition: transform 0.15s ease, filter 0.18s ease;
+      outline: none;
+      touch-action: manipulation;
+    }
+
+    .p5-copy-order-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .p5-copy-order-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* ==========================================================================
+       ПОЛНОСТЬЮ 3D-ВРАЩАЕМЫЙ ЗОЛОТОЙ БИЛЕТ ПО ВСЕМ ОСЯМ (360° ПО X И Y)
+       ========================================================================== */
+    .p5-ticket-vault {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 11px;
+      animation: p5VaultReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .p5-ticket-vault.is-open {
+      display: flex;
+    }
+
+    @keyframes p5VaultReveal {
+      0% { opacity: 0; transform: scale(0.84) translateY(16px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .p5-3d-ticket-stage {
+      position: relative;
+      width: 100%;
+      min-height: 226px;
+      padding: 16px 8px;
+      border-radius: 18px;
+      background:
+        radial-gradient(ellipse at 50% 50%, rgba(251, 191, 36, 0.24) 0%, rgba(217, 119, 6, 0.08) 46%, rgba(10, 15, 32, 0.88) 78%),
+        linear-gradient(160deg, #0b1124 0%, #151f3d 100%);
+      border: 1.4px solid rgba(251, 191, 36, 0.42);
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1050px;
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .p5-3d-ticket-stage:active {
+      cursor: grabbing;
+    }
+
+    .p5-3d-ticket-object {
+      position: relative;
+      width: min(82vw, 308px);
+      height: 184px;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .p5-3d-ticket-object.is-snapping {
+      transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Тонкие золотые рёбра-слои, создающие настоящую 3D-толщину слитка при повороте боком */
+    .p5-ticket-depth-layer {
+      position: absolute;
+      inset: 0;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #92400e 0%, #f59e0b 45%, #78350f 100%);
+      border: 1.5px solid #fcd34d;
+      pointer-events: none;
+    }
+
+    .p5-ticket-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 15px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 13px 16px 12px;
+      color: #421c07;
+      border: 2px solid #fef3c7;
+      box-shadow:
+        0 18px 36px rgba(0, 0, 0, 0.58),
+        inset 0 0 0 3px rgba(146, 64, 14, 0.5),
+        inset 0 0 22px rgba(255, 251, 235, 0.45);
+    }
+
+    .p5-ticket-face.front {
+      transform: translateZ(4px);
+      background:
+        radial-gradient(ellipse at 20% 10%, rgba(255, 252, 232, 0.9) 0%, transparent 48%),
+        linear-gradient(132deg, #d99b26 0%, #f9e28c 26%, #e7ae35 50%, #fff4bf 74%, #c48216 100%);
+    }
+
+    .p5-ticket-face.back {
+      transform: rotateY(180deg) translateZ(4px);
+      background:
+        radial-gradient(ellipse at 80% 15%, rgba(255, 250, 224, 0.78) 0%, transparent 50%),
+        linear-gradient(145deg, #b87b16 0%, #f3d274 34%, #d49422 64%, #fae49a 100%);
+      text-align: center;
+      align-items: center;
+    }
+
+    /* Живой голографический золотой блик, который бежит по слитку вслед за поворотом пальца */
+    .p5-ticket-foil-sheen {
+      position: absolute;
+      inset: -40%;
+      pointer-events: none;
+      background: linear-gradient(
+        118deg,
+        transparent 34%,
+        rgba(255, 255, 255, 0.56) 48%,
+        rgba(255, 248, 200, 0.25) 54%,
+        transparent 66%
+      );
+      transform: translate3d(var(--sheen-x, 0%), var(--sheen-y, 0%), 0);
+      mix-blend-mode: screen;
+      z-index: 4;
+    }
+
+    /* Внутренняя резная декоративная рамка золотого билета */
+    .p5-ticket-inner-border {
+      position: absolute;
+      inset: 6px;
+      border-radius: 10px;
+      border: 1.3px dashed rgba(120, 53, 15, 0.65);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Полукруглые выемки по бокам, как у настоящего винтажного билета */
+    .p5-ticket-notch {
+      position: absolute;
+      top: 50%;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #121a34;
+      border: 1.5px solid #fef3c7;
+      transform: translateY(-50%);
+      z-index: 5;
+      pointer-events: none;
+    }
+    .p5-ticket-notch.left { left: -9px; }
+    .p5-ticket-notch.right { right: -9px; }
+
+    .p5-gt-top-row {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.64rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #6b2b0a;
+      text-transform: uppercase;
+    }
+
+    .p5-gt-center {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      padding: 2px 6px;
+    }
+
+    .p5-gt-kicker {
+      font-family: var(--font-sans);
+      font-size: 0.62rem;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #8c1f2c;
+      margin-bottom: 3px;
+    }
+
+    .p5-gt-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.22rem, 4vw, 1.38rem);
+      font-weight: 700;
+      line-height: 1.14;
+      color: #3f1805;
+      text-shadow: 0 1px 0 rgba(255, 250, 224, 0.75);
+    }
+
+    .p5-gt-sub {
+      margin-top: 4px;
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #5c2a0d;
+    }
+
+    .p5-gt-bottom-row {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 5px;
+      border-top: 1px solid rgba(120, 53, 15, 0.28);
+      font-family: var(--font-sans);
+      font-size: 0.64rem;
+      font-weight: 800;
+      color: #6b2b0a;
+    }
+
+    .p5-gt-back-title {
+      position: relative;
+      z-index: 3;
+      font-family: var(--font-script);
+      font-size: 1.38rem;
+      color: #7c1824;
+      line-height: 1.08;
+    }
+
+    .p5-gt-back-note {
+      position: relative;
+      z-index: 3;
+      font-family: var(--font-sans);
+      font-size: 0.73rem;
+      font-weight: 700;
+      line-height: 1.36;
+      color: #421c07;
+      padding: 0 4px;
+    }
+
+    .p5-gt-back-code {
+      position: relative;
+      z-index: 3;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(255, 251, 235, 0.86);
+      border: 1.4px solid #991b1b;
+      color: #881322;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.71rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+    }
+
+    /* Панель подсказки вращения 3D билета */
+    .p5-ticket-controls-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 0 2px;
+    }
+
+    .p5-ticket-spin-hint {
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #fde68a;
+    }
+
+    .p5-ticket-flip-btn {
+      appearance: none;
+      cursor: pointer;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(251, 191, 36, 0.56);
+      background: rgba(15, 23, 42, 0.78);
+      color: #fef3c7;
+      font-family: var(--font-sans);
+      font-size: 0.7rem;
+      font-weight: 800;
+      transition: transform 0.14s ease, background 0.18s ease;
+      outline: none;
+      touch-action: manipulation;
+    }
+
+    .p5-ticket-flip-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Кнопка-печать удержанием под 3D билетом */
+    .p5-hold-prize-btn {
+      position: relative;
+      overflow: hidden;
+      appearance: none;
+      cursor: pointer;
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 999px;
+      border: 2px solid #fef3c7;
+      background: linear-gradient(135deg, #d97706 0%, #b45309 55%, #92400e 100%);
+      color: #fffbeb;
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(217, 119, 6, 0.36);
+      transition: transform 0.14s ease, box-shadow 0.2s ease;
+      outline: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: none;
+    }
+
+    .p5-hold-prize-btn.is-holding {
+      transform: scale(0.97);
+      border-color: #fde047;
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.55);
+    }
+
+    .p5-hold-prize-btn.is-activated {
+      border-color: #86efac;
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.34);
+      cursor: default;
+    }
+
+    .p5-hold-prize-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: linear-gradient(90deg, rgba(254, 240, 138, 0.36) 0%, rgba(255, 255, 255, 0.56) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .p5-hold-prize-text {
+      position: relative;
+      z-index: 2;
+    }
+
+    .p5-ticket-code {
+      display: none;
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 13px;
+      background: linear-gradient(155deg, #fffdf7 0%, #f8ebd0 100%);
+      border: 1.6px dashed #b91c1c;
+      color: #5c2208;
+      font-family: var(--font-sans);
+      font-size: 0.81rem;
+      font-weight: 700;
+      line-height: 1.44;
+      text-align: center;
+      animation: prizeRevealPop 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .p5-ticket-code.is-shown {
+      display: block;
+    }
+
+    .p5-ticket-code strong {
+      color: #991b1b;
+      letter-spacing: 0.03em;
+    }
+
     /* ==========================================================================
        11.07. СКВОЗНОЙ КВЕСТ «ТАЙНЫ ДОМИКА» (0/7) И ДНЕВНИК СЛЕДОПЫТА
        ========================================================================== */
@@ -10837,6 +12272,581 @@
         </div>
       </div>
 
+
+      <!-- День 5: Двойной Polaroid «Фото оживает» (Проявка теплом + Срыв пломбы + Сюжетный поворот!) -->
+      <div class="polaroid-case-widget" id="polaroid-case-widget" aria-label="Двойной снимок Polaroid 00:15">
+        <div class="p5-topbar">
+          <span class="p5-temp-pill" id="p5-temp-pill">❄️ −12.0°C · Замёрзший кадр</span>
+          <span class="noir-step-pill" id="p5-step-pill">01 · Согрей снимок</span>
+        </div>
+
+        <div class="p5-polaroid-scene">
+          <div class="p5-scene-glow" aria-hidden="true"></div>
+          <div class="p5-double-edge" aria-hidden="true"></div>
+
+          <div class="p5-polaroid-card" id="p5-polaroid-card">
+            <!-- ЛИЦЕВАЯ СТОРОНА POLAROID -->
+            <div class="p5-polaroid-face front">
+              <div class="p5-photo-frame" id="p5-photo-frame" aria-label="Снимок Polaroid — води пальцем или удерживай его, чтобы согреть кадр">
+                <!-- КАДР №1: Ночная «улика» 00:15 — смущённый Снегирь у форточки -->
+                <svg class="p5-photo-svg photo-clue" viewBox="0 0 280 264" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="p5NightSky" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stop-color="#0a1430" />
+                      <stop offset="60%" stop-color="#142754" />
+                      <stop offset="100%" stop-color="#1e3566" />
+                    </linearGradient>
+                    <radialGradient id="p5LanternBeam" cx="82%" cy="28%" r="72%">
+                      <stop offset="0%" stop-color="#ffd97d" stop-opacity="0.58" />
+                      <stop offset="48%" stop-color="#f59e0b" stop-opacity="0.22" />
+                      <stop offset="100%" stop-color="#0f172a" stop-opacity="0" />
+                    </radialGradient>
+                    <radialGradient id="p5SteamGlow" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="#fff8dc" stop-opacity="0.72" />
+                      <stop offset="100%" stop-color="#fff8dc" stop-opacity="0" />
+                    </radialGradient>
+                    <radialGradient id="p5RedBreast" cx="35%" cy="32%" r="68%">
+                      <stop offset="0%" stop-color="#ff6b7a" />
+                      <stop offset="55%" stop-color="#dc2626" />
+                      <stop offset="100%" stop-color="#881322" />
+                    </radialGradient>
+                    <radialGradient id="p5OrangeGrad" cx="35%" cy="30%" r="68%">
+                      <stop offset="0%" stop-color="#fed7aa" />
+                      <stop offset="35%" stop-color="#fb923c" />
+                      <stop offset="100%" stop-color="#c2410c" />
+                    </radialGradient>
+                  </defs>
+
+                  <rect width="280" height="264" fill="url(#p5NightSky)" />
+                  <rect width="280" height="264" fill="url(#p5LanternBeam)" />
+
+                  <g fill="#e2f2ff" opacity="0.82">
+                    <circle cx="38" cy="36" r="2.2" /><circle cx="78" cy="24" r="1.7" />
+                    <circle cx="122" cy="48" r="2.4" /><circle cx="196" cy="34" r="1.9" />
+                    <circle cx="240" cy="58" r="2.2" /><circle cx="52" cy="96" r="1.8" />
+                    <circle cx="222" cy="112" r="2.1" /><circle cx="96" cy="82" r="1.5" />
+                  </g>
+
+                  <rect x="16" y="14" width="248" height="194" rx="4" fill="none" stroke="#5c2d16" stroke-width="10" />
+                  <line x1="16" y1="112" x2="264" y2="112" stroke="#5c2d16" stroke-width="6" />
+                  <polygon points="16,14 66,30 66,196 16,208" fill="rgba(148, 197, 255, 0.12)" stroke="#7c3e1e" stroke-width="4" />
+
+                  <rect x="0" y="202" width="280" height="62" fill="#472110" />
+                  <rect x="0" y="202" width="280" height="12" fill="#6b341b" />
+                  <path d="M0,204 Q38,194 74,203 Q116,195 162,204 Q218,192 280,204 L280,213 L0,213 Z" fill="#f1f7ff" opacity="0.92" />
+
+                  <g transform="translate(52, 212)">
+                    <ellipse cx="14" cy="18" rx="16" ry="5" fill="#1e0c05" opacity="0.5" />
+                    <circle cx="14" cy="8" r="13" fill="url(#p5OrangeGrad)" stroke="#9a3412" stroke-width="1" />
+                    <path d="M14,-5 Q18,-10 23,-6 Q18,-2 14,-5 Z" fill="#15803d" />
+                    <circle cx="32" cy="15" r="10.5" fill="url(#p5OrangeGrad)" stroke="#9a3412" stroke-width="1" />
+                  </g>
+
+                  <g transform="translate(174, 152)">
+                    <ellipse cx="22" cy="61" rx="21" ry="6" fill="#1e0c05" opacity="0.48" />
+                    <circle cx="22" cy="-14" r="24" fill="url(#p5SteamGlow)" />
+                    <path d="M14,2 Q8,-12 16,-24 M24,0 Q30,-14 22,-28 M32,2 Q38,-10 30,-20" fill="none" stroke="#fff9db" stroke-width="2.4" stroke-linecap="round" opacity="0.82" />
+                    <path d="M32,6 A11,11 0 1,1 44,16 Z" fill="#facc15" stroke="#fef08a" stroke-width="2" />
+                    <path d="M40,22 C52,22 52,44 40,44" fill="none" stroke="#cbd5e1" stroke-width="4.5" stroke-linecap="round" />
+                    <rect x="6" y="10" width="34" height="49" rx="6" fill="#b91c1c" stroke="#f8fafc" stroke-width="1.6" />
+                    <rect x="6" y="10" width="34" height="10" rx="3" fill="#e2e8f0" />
+                    <rect x="11" y="28" width="24" height="14" rx="4" fill="#fef3c7" opacity="0.92" />
+                    <text x="23" y="38" text-anchor="middle" font-family="Nunito, sans-serif" font-size="8.5" font-weight="800" fill="#7c2d12">+74°C</text>
+                  </g>
+
+                  <g transform="translate(128, 154)">
+                    <ellipse cx="0" cy="56" rx="32" ry="8" fill="#1e0c05" opacity="0.45" />
+                    <path d="M-10,42 L-14,55 M-14,55 L-21,57 M-14,55 L-9,58 M10,42 L14,55 M14,55 L9,58 M14,55 L21,57" stroke="#29150b" stroke-width="2.8" stroke-linecap="round" />
+                    <path d="M-34,18 L-64,34 L-56,42 L-28,28 Z" fill="#0f172a" />
+                    <ellipse cx="0" cy="14" rx="34" ry="31" fill="url(#p5RedBreast)" stroke="#7f1d1d" stroke-width="1.4" />
+                    <path d="M-33,8 C-34,-18 -4,-28 16,-16 C4,-8 -10,4 -33,8 Z" fill="#475569" />
+                    <path d="M-30,6 C-26,20 -8,28 8,20 C-2,12 -14,6 -30,6 Z" fill="#0f172a" />
+                    <path d="M-24,12 Q-10,18 2,16" fill="none" stroke="#f8fafc" stroke-width="2.4" stroke-linecap="round" />
+                    <path d="M24,4 C40,-2 52,8 50,18 C40,22 30,18 24,14 Z" fill="#1e293b" stroke="#64748b" stroke-width="1" />
+                    <circle cx="8" cy="-22" r="20" fill="#0f172a" />
+                    <circle cx="3" cy="-24" r="5.2" fill="#ffffff" />
+                    <circle cx="4.5" cy="-24" r="2.7" fill="#0f172a" />
+                    <circle cx="5.6" cy="-25.4" r="1" fill="#ffffff" />
+                    <circle cx="17" cy="-24" r="5.2" fill="#ffffff" />
+                    <circle cx="18.5" cy="-24" r="2.7" fill="#0f172a" />
+                    <circle cx="19.6" cy="-25.4" r="1" fill="#ffffff" />
+                    <polygon points="10,-20 22,-15 10,-11" fill="#f59e0b" stroke="#b45309" stroke-width="0.9" />
+                    <circle cx="22" cy="-14" r="2.2" fill="#fde68a" />
+                    <ellipse cx="-4" cy="-16" rx="4.5" ry="2.6" fill="#fda4af" opacity="0.65" />
+                    <path d="M-12,-4 Q8,6 26,-4 L28,3 Q8,13 -14,3 Z" fill="#16a34a" stroke="#fef08a" stroke-width="0.9" />
+                  </g>
+
+                  <text x="266" y="252" text-anchor="end" font-family="ui-monospace, monospace" font-size="11.5" font-weight="800" fill="#fb923c" opacity="0.92" letter-spacing="0.06em">05.12  00:15</text>
+                </svg>
+
+                <!-- КАДР №2 (ВАУ-ПОВОРОТ!): Живое праздничное фото — все трое вместе с плакатом «СЮРПРИЗ ДЛЯ НИКИ!» и домашним десертом! -->
+                <svg class="p5-photo-svg photo-surprise" viewBox="0 0 280 264" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <defs>
+                    <radialGradient id="p5WarmRoom" cx="50%" cy="46%" r="70%">
+                      <stop offset="0%" stop-color="#7c2d12" />
+                      <stop offset="52%" stop-color="#451a03" />
+                      <stop offset="100%" stop-color="#1e1b4b" />
+                    </radialGradient>
+                    <radialGradient id="p5GoldSpot" cx="50%" cy="55%" r="54%">
+                      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.46" />
+                      <stop offset="60%" stop-color="#f59e0b" stop-opacity="0.14" />
+                      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+                    </radialGradient>
+                  </defs>
+
+                  <!-- Тёплый уютный фон комнаты с золотым светом -->
+                  <rect width="280" height="264" fill="url(#p5WarmRoom)" />
+                  <rect width="280" height="264" fill="url(#p5GoldSpot)" />
+
+                  <!-- Живая праздничная гирлянда вдоль верха кадра -->
+                  <path d="M-6,14 Q70,40 140,20 Q210,40 286,14" fill="none" stroke="#14532d" stroke-width="7" stroke-linecap="round" />
+                  <path d="M-6,14 Q70,40 140,20 Q210,40 286,14" fill="none" stroke="#22c55e" stroke-width="3.2" stroke-dasharray="3 5" stroke-linecap="round" />
+                  <circle class="p5-live-bulb" cx="30" cy="24" r="4.8" fill="#fef08a" />
+                  <circle class="p5-live-bulb alt" cx="76" cy="30" r="5" fill="#fb7185" />
+                  <circle class="p5-live-bulb" cx="140" cy="22" r="5.4" fill="#fde047" />
+                  <circle class="p5-live-bulb alt" cx="204" cy="30" r="5" fill="#38bdf8" />
+                  <circle class="p5-live-bulb" cx="250" cy="24" r="4.8" fill="#fef08a" />
+
+                  <!-- Праздничный плакат-растяжка «СЮРПРИЗ ДЛЯ НИКИ!» -->
+                  <g transform="translate(140, 62)">
+                    <line x1="-108" y1="-22" x2="-92" y2="-10" stroke="#fde68a" stroke-width="1.8" />
+                    <line x1="108" y1="-22" x2="92" y2="-10" stroke="#fde68a" stroke-width="1.8" />
+                    <rect x="-102" y="-16" width="204" height="32" rx="9" fill="#fffbeb" stroke="#f59e0b" stroke-width="2.4" />
+                    <rect x="-98" y="-12" width="196" height="24" rx="6" fill="none" stroke="#dc2626" stroke-width="1" stroke-dasharray="4 3" />
+                    <text x="0" y="5" text-anchor="middle" font-family="Nunito, sans-serif" font-size="13.5" font-weight="800" fill="#991b1b" letter-spacing="0.03em">✨ СЮРПРИЗ ДЛЯ НИКИ! ✨</text>
+                  </g>
+
+                  <!-- Парящее сердечко над компанией -->
+                  <path class="p5-live-heart" d="M140,95 C136,88 126,91 126,98 C126,105 140,113 140,113 C140,113 154,105 154,98 C154,91 144,88 140,95 Z" fill="#fb7185" stroke="#fffbeb" stroke-width="1.6" />
+
+                  <!-- СЛЕВА: Улыбчивый Снеговичок в праздничном колпачке -->
+                  <g transform="translate(56, 146)">
+                    <circle cx="0" cy="28" r="24" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" />
+                    <circle cx="0" cy="-2" r="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6" />
+                    <!-- Шарфик -->
+                    <path d="M-15,10 Q0,18 15,10 L17,17 Q0,25 -17,17 Z" fill="#dc2626" />
+                    <!-- Весёлая мордашка -->
+                    <path d="M-9,-6 Q-6,-10 -3,-6 M3,-6 Q6,-10 9,-6" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round" />
+                    <polygon points="0,-2 11,1 0,4" fill="#f97316" />
+                    <path d="M-7,5 Q0,11 7,5" fill="none" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round" />
+                    <circle cx="-11" cy="2" r="3" fill="#fda4af" opacity="0.7" />
+                    <circle cx="11" cy="2" r="3" fill="#fda4af" opacity="0.7" />
+                    <!-- Новогодний колпачок -->
+                    <polygon points="-13,-16 0,-39 14,-16" fill="#16a34a" stroke="#fef08a" stroke-width="1.3" />
+                    <rect x="-15" y="-19" width="30" height="6" rx="3" fill="#ffffff" />
+                    <circle cx="0" cy="-40" r="4.5" fill="#fef08a" />
+                  </g>
+
+                  <!-- СПРАВА: Довольная Пряничная парочка в обнимку -->
+                  <g transform="translate(222, 148)">
+                    <!-- Пряник-мальчик -->
+                    <g transform="translate(-14, 4)">
+                      <ellipse cx="0" cy="24" rx="15" ry="20" fill="#b45309" stroke="#78350f" stroke-width="1.5" />
+                      <circle cx="0" cy="-4" r="14" fill="#b45309" stroke="#78350f" stroke-width="1.5" />
+                      <path d="M-7,-7 Q-5,-10 -3,-7 M3,-7 Q5,-10 7,-7" fill="none" stroke="#fffbeb" stroke-width="1.8" stroke-linecap="round" />
+                      <path d="M-5,0 Q0,5 5,0" fill="none" stroke="#fffbeb" stroke-width="1.8" stroke-linecap="round" />
+                      <circle cx="0" cy="18" r="2.6" fill="#22c55e" />
+                      <circle cx="0" cy="27" r="2.6" fill="#ef4444" />
+                    </g>
+                    <!-- Пряник-девочка с бантиком -->
+                    <g transform="translate(13, 8)">
+                      <ellipse cx="0" cy="22" rx="14" ry="18" fill="#c2631a" stroke="#78350f" stroke-width="1.5" />
+                      <circle cx="0" cy="-4" r="13" fill="#c2631a" stroke="#78350f" stroke-width="1.5" />
+                      <path d="M-7,-7 Q-5,-10 -3,-7 M3,-7 Q5,-10 7,-7" fill="none" stroke="#fffbeb" stroke-width="1.8" stroke-linecap="round" />
+                      <path d="M-5,0 Q0,5 5,0" fill="none" stroke="#fffbeb" stroke-width="1.8" stroke-linecap="round" />
+                      <path d="M0,-16 C-8,-22 -10,-12 -2,-13 C-10,-10 -6,-4 0,-11 C6,-4 10,-10 2,-13 C10,-12 8,-22 0,-16 Z" fill="#fb7185" />
+                    </g>
+                  </g>
+
+                  <!-- ПО ЦЕНТРУ: Счастливый Снегирь в колпаке Санты! -->
+                  <g transform="translate(140, 152)">
+                    <ellipse cx="0" cy="14" rx="28" ry="25" fill="url(#p5RedBreast)" stroke="#7f1d1d" stroke-width="1.4" />
+                    <path d="M-28,6 C-38,-4 -40,12 -24,18 Z" fill="#1e293b" />
+                    <path d="M28,6 C38,-4 40,12 24,18 Z" fill="#1e293b" />
+                    <circle cx="0" cy="-16" r="16.5" fill="#0f172a" />
+                    <!-- Счастливые прищуренные глазки-дуги -->
+                    <path d="M-9,-18 Q-6,-22 -3,-18 M3,-18 Q6,-22 9,-18" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+                    <polygon points="-4,-13 0,-7 4,-13" fill="#f59e0b" />
+                    <ellipse cx="-10" cy="-12" rx="3.4" ry="2" fill="#fda4af" opacity="0.72" />
+                    <ellipse cx="10" cy="-12" rx="3.4" ry="2" fill="#fda4af" opacity="0.72" />
+                    <!-- Красный колпачок Санты -->
+                    <path d="M-14,-28 Q0,-52 16,-36 L14,-26 Z" fill="#dc2626" stroke="#fffbeb" stroke-width="1.2" />
+                    <rect x="-15" y="-30" width="30" height="6" rx="3" fill="#ffffff" />
+                    <circle cx="17" cy="-37" r="4.5" fill="#ffffff" />
+                  </g>
+
+                  <!-- УЮТНЫЙ ПРАЗДНИЧНЫЙ СТОЛ ВНИЗУ: ДОМАШНИЕ ПЕЧЕНЬКИ/СНЕЖКИ + ЧАЙ С ЖАСМИНОМ + МАНДАРИНЫ -->
+                  <rect x="0" y="196" width="280" height="68" fill="#5c2810" />
+                  <rect x="0" y="196" width="280" height="8" fill="#92400e" />
+                  <line x1="0" y1="204" x2="280" y2="204" stroke="#fde68a" stroke-width="1.5" opacity="0.5" />
+
+                  <!-- Тарелка с домашним новогодним десертом в центре стола! -->
+                  <g transform="translate(140, 212)">
+                    <ellipse cx="0" cy="14" rx="48" ry="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.6" />
+                    <ellipse cx="0" cy="13" rx="36" ry="8" fill="none" stroke="#e2e8f0" stroke-width="1.2" />
+                    <!-- Шоколадные печеньки с сахарной пудрой / трюфели-снежки -->
+                    <circle cx="-22" cy="8" r="10.5" fill="#7c2d12" stroke="#fffbeb" stroke-width="2" stroke-dasharray="3 2" />
+                    <circle cx="22" cy="8" r="10.5" fill="#7c2d12" stroke="#fffbeb" stroke-width="2" stroke-dasharray="3 2" />
+                    <circle cx="-10" cy="12" r="10.5" fill="#fffbeb" stroke="#e2e8f0" stroke-width="1.4" />
+                    <circle cx="11" cy="12" r="10.5" fill="#fffbeb" stroke="#e2e8f0" stroke-width="1.4" />
+                    <circle cx="0" cy="2" r="11.5" fill="#5c240d" stroke="#fffbeb" stroke-width="2.2" stroke-dasharray="3 2" />
+                    <!-- Маленький золотой флажок «ДЛЯ НИКИ» -->
+                    <line x1="0" y1="-8" x2="0" y2="-28" stroke="#fde68a" stroke-width="2" />
+                    <polygon points="0,-28 24,-22 0,-16" fill="#dc2626" stroke="#fef08a" stroke-width="1" />
+                  </g>
+
+                  <!-- Фарфоровая чашечка горячего чая с жасмином и белыми цветочками слева -->
+                  <g transform="translate(36, 198)">
+                    <!-- Нежный тёплый пар -->
+                    <path d="M12,4 Q8,-4 13,-11 M20,3 Q24,-5 19,-12" fill="none" stroke="#fef3c7" stroke-width="1.8" stroke-linecap="round" opacity="0.82" />
+                    <!-- Блюдце -->
+                    <ellipse cx="18" cy="30" rx="19" ry="4.6" fill="#fffdf7" stroke="#eab308" stroke-width="1.2" />
+                    <!-- Ручка чашки -->
+                    <path d="M28,13 C36,13 36,24 27,24" fill="none" stroke="#fffdf7" stroke-width="3" stroke-linecap="round" />
+                    <!-- Фарфоровая чашка с золотистым чаем -->
+                    <path d="M4,10 L31,10 C30,23 25,29 17.5,29 C10,29 5,23 4,10 Z" fill="#fffdf7" stroke="#eab308" stroke-width="1.3" />
+                    <ellipse cx="17.5" cy="10.5" rx="12" ry="3.2" fill="#f59e0b" />
+                    <ellipse cx="17.5" cy="10.5" rx="9" ry="2" fill="#fde047" opacity="0.7" />
+                    <!-- Цветочек жасмина на блюдце и на чашке -->
+                    <g transform="translate(17.5, 19.5)">
+                      <circle cx="0" cy="-3.4" r="2.2" fill="#ffffff" stroke="#86efac" stroke-width="0.6" />
+                      <circle cx="3.2" cy="-1" r="2.2" fill="#ffffff" stroke="#86efac" stroke-width="0.6" />
+                      <circle cx="2" cy="2.8" r="2.2" fill="#ffffff" stroke="#86efac" stroke-width="0.6" />
+                      <circle cx="-2" cy="2.8" r="2.2" fill="#ffffff" stroke="#86efac" stroke-width="0.6" />
+                      <circle cx="-3.2" cy="-1" r="2.2" fill="#ffffff" stroke="#86efac" stroke-width="0.6" />
+                      <circle cx="0" cy="0" r="1.5" fill="#facc15" />
+                    </g>
+                    <!-- Маленький зелёный листик жасмина -->
+                    <path d="M29,28 Q35,24 38,29 Q33,32 29,28 Z" fill="#22c55e" />
+                  </g>
+
+                  <!-- Мандарины справа -->
+                  <g transform="translate(216, 206)">
+                    <circle cx="10" cy="14" r="11" fill="url(#p5OrangeGrad)" stroke="#9a3412" stroke-width="1" />
+                    <circle cx="26" cy="18" r="9.5" fill="url(#p5OrangeGrad)" stroke="#9a3412" stroke-width="1" />
+                    <path d="M10,3 Q14,-2 19,2 Q14,6 10,3 Z" fill="#16a34a" />
+                  </g>
+
+                  <text x="140" y="254" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="800" fill="#fde68a" opacity="0.95" letter-spacing="0.06em">05.12 · КОМАНДА ЧУДЕС ❤️</text>
+                </svg>
+
+                <!-- Канвас морозного инея (тает от тепла пальца!) -->
+                <canvas id="p5-frost-canvas" width="280" height="264"></canvas>
+                <div class="p5-warm-cursor" id="p5-warm-cursor" aria-hidden="true"></div>
+                <div class="p5-gloss" id="p5-gloss" aria-hidden="true"></div>
+                <div class="p5-flash" id="p5-flash" aria-hidden="true"></div>
+                <div class="p5-photo-hint" id="p5-photo-hint">🔥 Приложи палец и согрей снимок</div>
+              </div>
+
+              <div class="p5-caption-row">
+                <span class="p5-handwritten-caption" id="p5-handwritten-caption">Замёрзший кадр · 00:15…</span>
+                <button type="button" class="p5-flip-btn" id="p5-flip-front-btn">Перевернуть ↻</button>
+              </div>
+            </div>
+
+            <!-- ОБОРОТНАЯ СТОРОНА POLAROID С ОТРЫВНОЙ ЛЕНТОЙ-ПЛОМБОЙ -->
+            <div class="p5-polaroid-face back" id="p5-polaroid-back">
+              <div class="p5-back-head">
+                <span class="p5-back-stamp">СЕКРЕТНО · 00:15</span>
+                <button type="button" class="p5-back-return-btn" id="p5-back-return-btn">← На фото ↻</button>
+              </div>
+
+              <div>
+                <div class="p5-back-title">Постой, Ника… не спеши! 🏮</div>
+                <p class="p5-back-note">
+                  Правый Фонарь шепнул по секрету: «Я сам сначала подумал на Снегиря! Но этот Polaroid — двойной. Сорви красную пломбу ниже и увидишь, что он прятал за спиной!»
+                </p>
+              </div>
+
+              <!-- Интерактивная полоска-пломба: потяни пальцем вправо, чтобы сорвать! -->
+              <div class="p5-peel-box">
+                <div class="p5-peel-label" id="p5-peel-label">✂️ Потяни ленту вправо, чтобы сорвать пломбу</div>
+                <div class="p5-peel-track" id="p5-peel-track" aria-label="Потяни пальцем вправо, чтобы сорвать секретную ленту">
+                  <div class="p5-peel-secret-under">✨ НАСТОЯЩИЙ КАДР ОТКРЫТ! ✨</div>
+                  <div class="p5-peel-strip" id="p5-peel-strip">
+                    <span class="p5-peel-handle" aria-hidden="true">»</span>
+                    <span>СЕКРЕТНАЯ ПЛОМБА · ТЯНИ ➔</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p5-back-footer">
+                <span>Снимок №05/12 · Двойной</span>
+                <span>Великий Устюг ❄️</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Переключатель между 2 кадрами двойного Polaroid (открывается после плот-твиста!) -->
+        <div class="p5-frame-switcher" id="p5-frame-switcher">
+          <button type="button" class="p5-frame-tab" id="p5-tab-clue">Кадр 1 · «Попался!»</button>
+          <button type="button" class="p5-frame-tab is-active" id="p5-tab-surprise">Кадр 2 · Настоящий сюрприз ✨</button>
+        </div>
+
+        <div class="p5-heat-bar-wrap" id="p5-heat-bar-wrap">
+          <div class="p5-heat-track"><div class="p5-heat-fill" id="p5-heat-fill"></div></div>
+          <div class="p5-heat-caption" id="p5-heat-caption">Води пальцем по снимку или придержи его, чтобы растопить мороз</div>
+        </div>
+
+        <!-- Приглашение перевернуть фото после проявки -->
+        <div class="p5-flip-callout" id="p5-flip-callout">
+          <span>👀 Погоди-ка… С обратной стороны снимка приклеена какая-то красная пломба!</span>
+          <button type="button" class="p5-flip-callout-btn" id="p5-callout-flip-btn">Перевернуть ↻</button>
+        </div>
+
+        <!-- ФИНАЛЬНАЯ КАРТОЧКА ПЛОТ-ТВИСТА -> ИНТРИГА -> 3D ЗОЛОТОЙ БИЛЕТ -->
+        <div class="p5-finale-card" id="p5-finale-card">
+          <div class="p5-finale-badge">🎉 Плот-твист! Никакой кражи не было!</div>
+          <div class="p5-twist-story">
+            Оказывается, <strong>все трое были в сговоре с Дедом Морозом и Лёшей!</strong> Сейф открывали за секретным рецептом, Пряничная парочка бегала в пекарню за ингредиентами (вот откуда чек!), Снеговик держал на шухере горячий чай с жасмином, а Снегирь в 00:15 помогал всё спрятать, чтобы устроить тебе сюрприз 🐦⛄🍪🍵
+          </div>
+
+          <!-- ШАГ ИНТРИГИ: слегка насторожить Нику перед мастерской и Золотым билетом! -->
+          <div class="p5-suspense-box" id="p5-suspense-box">
+            <div class="p5-suspense-badge">⚠️ Постой, Ника… Это ещё не всё</div>
+            <div class="p5-suspense-text">
+              Кое-кто просил предупредить: после этого расследования тебя ждёт <strong>кое-что настоящее</strong> — прямо в реальной жизни, и готовить это я буду своими руками специально для тебя 👀<br />
+              Точно готова узнать, что именно тебя ждёт?
+            </div>
+            <button type="button" class="p5-suspense-btn" id="p5-suspense-btn">👀 Да, я готова… открыть правду</button>
+            <div class="p5-suspense-meter" id="p5-suspense-meter">
+              <div class="p5-suspense-bar"><div class="p5-suspense-bar-fill" id="p5-suspense-bar-fill"></div></div>
+              <div class="p5-suspense-status" id="p5-suspense-status">Снимаем гриф секретности…</div>
+            </div>
+          </div>
+
+          <!-- ШАГ 4: ИНТЕРАКТИВНЫЙ КОНСТРУКТОР НОВОГОДНЕГО ДЕСЕРТА ОТ ЛЁШИ -->
+          <div class="p5-builder-box" id="p5-builder-box">
+            <div class="p5-builder-header">
+              <div class="p5-builder-kicker">🎄 Новогодняя кондитерская Лёши</div>
+              <div class="p5-builder-title">Собери свой десерт к чаю с жасмином!</div>
+              <div class="p5-builder-sub">Выбери, что именно я приготовлю для тебя в реальной жизни — твой рецепт сразу впечатается на Золотой билет ✨</div>
+            </div>
+
+            <!-- Живая SVG-тарелочка с десертом + фарфоровая чашка чая с жасмином -->
+            <div class="p5-dessert-preview-stage" id="p5-dessert-preview-stage">
+              <svg class="p5-dessert-svg" id="p5-dessert-svg" viewBox="0 0 360 176" aria-label="Предпросмотр твоего новогоднего десерта">
+                <defs>
+                  <radialGradient id="p5bWarmLamp" cx="50%" cy="22%" r="60%">
+                    <stop offset="0%" stop-color="#fde68a" stop-opacity="0.34" />
+                    <stop offset="100%" stop-color="#fde68a" stop-opacity="0" />
+                  </radialGradient>
+                  <linearGradient id="p5bTableWood" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#6b3416" />
+                    <stop offset="100%" stop-color="#361808" />
+                  </linearGradient>
+                  <radialGradient id="p5bPlateGrad" cx="46%" cy="40%" r="58%">
+                    <stop offset="0%" stop-color="#ffffff" />
+                    <stop offset="76%" stop-color="#f5efe6" />
+                    <stop offset="100%" stop-color="#dfd3c3" />
+                  </radialGradient>
+                  <linearGradient id="p5bCookieGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#c97d42" />
+                    <stop offset="100%" stop-color="#87481c" />
+                  </linearGradient>
+                </defs>
+
+                <!-- Уютный зимний фон с гирляндой огоньков -->
+                <rect x="0" y="0" width="360" height="108" fill="#121b38" />
+                <circle cx="180" cy="40" r="130" fill="url(#p5bWarmLamp)" />
+                <path d="M0,20 Q90,42 180,22 Q270,42 360,20" fill="none" stroke="#1b5e3c" stroke-width="4.5" />
+                <circle class="p5-live-bulb" cx="38" cy="28" r="3.4" fill="#fde047" />
+                <circle class="p5-live-bulb alt" cx="95" cy="31" r="3.4" fill="#fb7185" />
+                <circle class="p5-live-bulb" cx="152" cy="24" r="3.4" fill="#fef08a" />
+                <circle class="p5-live-bulb alt" cx="212" cy="26" r="3.4" fill="#38bdf8" />
+                <circle class="p5-live-bulb" cx="272" cy="31" r="3.4" fill="#fde047" />
+                <circle class="p5-live-bulb alt" cx="326" cy="26" r="3.4" fill="#fb7185" />
+
+                <!-- Снежинки на фоне -->
+                <g fill="#e0f2fe" opacity="0.5">
+                  <circle cx="26" cy="58" r="1.6" />
+                  <circle cx="72" cy="48" r="1.2" />
+                  <circle cx="194" cy="50" r="1.5" />
+                  <circle cx="250" cy="64" r="1.3" />
+                  <circle cx="340" cy="54" r="1.6" />
+                </g>
+
+                <!-- Тёплый деревянный стол -->
+                <rect x="0" y="106" width="360" height="70" fill="url(#p5bTableWood)" />
+                <line x1="0" y1="106" x2="360" y2="106" stroke="#a1592b" stroke-width="2" />
+
+                <!-- Новогодняя хвойная веточка с ягодками на столе -->
+                <g transform="translate(14, 140)">
+                  <path d="M0,12 Q24,4 48,14" fill="none" stroke="#15803d" stroke-width="5" stroke-linecap="round" />
+                  <path d="M6,10 Q24,14 42,8" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-dasharray="3 4" stroke-linecap="round" />
+                  <circle cx="18" cy="10" r="2.6" fill="#ef4444" />
+                  <circle cx="24" cy="13" r="2.4" fill="#ef4444" />
+                  <circle cx="21" cy="7" r="2.2" fill="#dc2626" />
+                </g>
+
+                <!-- Нарядная фарфоровая тарелка с золотым ободком слева-по центру -->
+                <ellipse cx="144" cy="144" rx="100" ry="23" fill="#210d04" opacity="0.45" />
+                <ellipse cx="144" cy="138" rx="96" ry="21" fill="url(#p5bPlateGrad)" stroke="#e6b85c" stroke-width="2.2" />
+                <ellipse cx="144" cy="137" rx="76" ry="14" fill="none" stroke="#d4a359" stroke-width="1" stroke-dasharray="3 3" opacity="0.6" />
+
+                <!-- Динамический слой собранного десерта (обновляется через JS!) -->
+                <g id="p5-svg-dessert-layer"></g>
+
+                <!-- Фарфоровая чашка горячего чая с жасмином справа -->
+                <g transform="translate(264, 94)">
+                  <!-- Тёплый пар -->
+                  <path d="M22,6 Q16,-6 23,-17 M34,5 Q40,-7 33,-18" fill="none" stroke="#fef3c7" stroke-width="2" stroke-linecap="round" opacity="0.78" />
+                  <!-- Блюдце -->
+                  <ellipse cx="30" cy="48" rx="32" ry="7.5" fill="#210d04" opacity="0.38" />
+                  <ellipse cx="30" cy="44" rx="30" ry="7" fill="#fffdf7" stroke="#e6b85c" stroke-width="1.5" />
+                  <!-- Ручка -->
+                  <path d="M48,18 C61,18 61,35 46,35" fill="none" stroke="#fffdf7" stroke-width="4.2" stroke-linecap="round" />
+                  <!-- Чашка -->
+                  <path d="M8,14 L51,14 C50,34 42,43 29.5,43 C17,43 9,34 8,14 Z" fill="#fffdf7" stroke="#e6b85c" stroke-width="1.6" />
+                  <!-- Золотистый чай с жасмином внутри -->
+                  <ellipse cx="29.5" cy="15" rx="19" ry="5" fill="#d97706" />
+                  <ellipse cx="29.5" cy="15" rx="14" ry="3.2" fill="#facc15" opacity="0.78" />
+                  <!-- Белый цветочек жасмина на чашке -->
+                  <g transform="translate(29.5, 29)">
+                    <circle cx="0" cy="-4.5" r="2.8" fill="#ffffff" stroke="#86efac" stroke-width="0.7" />
+                    <circle cx="4.3" cy="-1.4" r="2.8" fill="#ffffff" stroke="#86efac" stroke-width="0.7" />
+                    <circle cx="2.7" cy="3.6" r="2.8" fill="#ffffff" stroke="#86efac" stroke-width="0.7" />
+                    <circle cx="-2.7" cy="3.6" r="2.8" fill="#ffffff" stroke="#86efac" stroke-width="0.7" />
+                    <circle cx="-4.3" cy="-1.4" r="2.8" fill="#ffffff" stroke="#86efac" stroke-width="0.7" />
+                    <circle cx="0" cy="0" r="2" fill="#facc15" />
+                  </g>
+                  <!-- Динамический слой добавки к чаю (мёд / лимон / сердечко) -->
+                  <g id="p5-svg-tea-addon-layer"></g>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Кнопки выбора ингредиентов -->
+            <div class="p5-builder-groups">
+              <div class="p5-builder-group">
+                <div class="p5-builder-label">1. Выбери новогодний десерт</div>
+                <div class="p5-builder-options" data-group="base">
+                  <button type="button" class="p5-opt-btn is-selected" data-group="base" data-val="snowman"><span class="p5-opt-emoji">⛄</span><span>Трюфельные снеговички</span></button>
+                  <button type="button" class="p5-opt-btn" data-group="base" data-val="melting"><span class="p5-opt-emoji">🍪</span><span>Тающие снеговики на печенье</span></button>
+                  <button type="button" class="p5-opt-btn" data-group="base" data-val="snowballs"><span class="p5-opt-emoji">❄️</span><span>Нежные «Снежки»</span></button>
+                </div>
+              </div>
+
+              <div class="p5-builder-group">
+                <div class="p5-builder-label">2. Зимняя «шубка» / глазурь</div>
+                <div class="p5-builder-options" data-group="coating">
+                  <button type="button" class="p5-opt-btn is-selected" data-group="coating" data-val="coconut"><span class="p5-opt-emoji">🥥</span><span>Кокосовый «снег»</span></button>
+                  <button type="button" class="p5-opt-btn" data-group="coating" data-val="glaze"><span class="p5-opt-emoji">🤍</span><span>Белая сливочная глазурь</span></button>
+                  <button type="button" class="p5-opt-btn" data-group="coating" data-val="choco"><span class="p5-opt-emoji">🍫</span><span>Тёмный шоколад / какао</span></button>
+                </div>
+              </div>
+
+              <div class="p5-builder-group">
+                <div class="p5-builder-label">3. Новогодняя изюминка</div>
+                <div class="p5-builder-options" data-group="twist">
+                  <button type="button" class="p5-opt-btn is-selected" data-group="twist" data-val="tangerine"><span class="p5-opt-emoji">🍊</span><span>Нотка мандарина</span></button>
+                  <button type="button" class="p5-opt-btn" data-group="twist" data-val="cinnamon"><span class="p5-opt-emoji">✨</span><span>Пряная корица</span></button>
+                  <button type="button" class="p5-opt-btn" data-group="twist" data-val="marshmallow"><span class="p5-opt-emoji">☁️</span><span>Мини-маршмеллоу</span></button>
+                  <button type="button" class="p5-opt-btn" data-group="twist" data-val="nuts"><span class="p5-opt-emoji">🥜</span><span>Хрустящие орешки</span></button>
+                </div>
+              </div>
+
+              <div class="p5-builder-group">
+                <div class="p5-builder-label">4. Подача к чаю с жасмином 🍵🌸</div>
+                <div class="p5-builder-options" data-group="tea">
+                  <button type="button" class="p5-opt-btn is-selected" data-group="tea" data-val="honey"><span class="p5-opt-emoji">🍯</span><span>Мёд и мандарины</span></button>
+                  <button type="button" class="p5-opt-btn" data-group="tea" data-val="lemon"><span class="p5-opt-emoji">🍋</span><span>Долька лимона</span></button>
+                  <button type="button" class="p5-opt-btn" data-group="tea" data-val="pure"><span class="p5-opt-emoji">🌸</span><span>Чистый чай + обнимашки</span></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="p5-recipe-summary-pill" id="p5-recipe-summary-pill">
+              Твой заказ: <strong>Трюфельные снеговички</strong> · кокосовый «снег» · нотка мандарина + чай с жасмином (мёд и мандарины)
+            </div>
+
+            <button type="button" class="p5-seal-recipe-btn" id="p5-seal-recipe-btn">
+              🎟️ Готово! Запечатать на Золотой билет ✨
+            </button>
+          </div>
+
+          <!-- ПОЛНОСТЬЮ 3D-ВРАЩАЕМЫЙ ЗОЛОТОЙ БИЛЕТ (КРУТИТСЯ ПАЛЬЦЕМ ПО ВСЕМ ОСЯМ!) -->
+          <div class="p5-ticket-vault" id="p5-ticket-vault">
+            <div class="p5-3d-ticket-stage" id="p5-3d-ticket-stage" aria-label="Золотой билет — крути пальцем в любую сторону">
+              <div class="p5-3d-ticket-object" id="p5-3d-ticket-object">
+                <!-- Слои 3D-толщины золотого слитка -->
+                <div class="p5-ticket-depth-layer" style="transform: translateZ(-2.5px);"></div>
+                <div class="p5-ticket-depth-layer" style="transform: translateZ(-1px);"></div>
+                <div class="p5-ticket-depth-layer" style="transform: translateZ(1px);"></div>
+                <div class="p5-ticket-depth-layer" style="transform: translateZ(2.5px);"></div>
+
+                <!-- ЛИЦЕВАЯ СТОРОНА ЗОЛОТОГО БИЛЕТА -->
+                <div class="p5-ticket-face front">
+                  <div class="p5-ticket-inner-border"></div>
+                  <div class="p5-ticket-notch left"></div>
+                  <div class="p5-ticket-notch right"></div>
+                  <div class="p5-ticket-foil-sheen" id="p5-foil-front"></div>
+
+                  <div class="p5-gt-top-row">
+                    <span>✦ ЗОЛОТОЙ БИЛЕТ</span>
+                    <span>№ 05·12·2026</span>
+                  </div>
+
+                  <div class="p5-gt-center">
+                    <div class="p5-gt-kicker">🎟️ Личный заказ любимой Ники</div>
+                    <div class="p5-gt-title" id="p5-gt-title">Трюфельные снеговички ⛄</div>
+                    <div class="p5-gt-sub" id="p5-gt-sub">Кокосовый «снег» · нотка мандарина 🍊 &amp; чай с жасмином 🍵</div>
+                  </div>
+
+                  <div class="p5-gt-bottom-row">
+                    <span>ПРИГОТОВИТ ЛЁША ❤️</span>
+                    <span>↻ Покрути меня!</span>
+                  </div>
+                </div>
+
+                <!-- ОБОРОТНАЯ СТОРОНА ЗОЛОТОГО БИЛЕТА (С ЛИЧНЫМ РЕЦЕПТОМ И КОДОМ!) -->
+                <div class="p5-ticket-face back">
+                  <div class="p5-ticket-inner-border"></div>
+                  <div class="p5-ticket-notch left"></div>
+                  <div class="p5-ticket-notch right"></div>
+                  <div class="p5-ticket-foil-sheen" id="p5-foil-back"></div>
+
+                  <div class="p5-gt-top-row" style="width:100%;">
+                    <span>🌸 РЕЦЕПТ НА ОБОРОТЕ</span>
+                    <span>ОТ ЛЁШИ ❤️</span>
+                  </div>
+
+                  <div class="p5-gt-back-title">Поймала золотой билет! ✨</div>
+                  <div class="p5-gt-back-note" id="p5-gt-back-note">
+                    Заказ принят: Трюфельные снеговички, кокосовый «снег», нотка мандарина + горячий чай с жасмином (мёд и мандарины) и бесконечные обнимашки!
+                  </div>
+                  <div class="p5-gt-back-code">КОД: «ЖАСМИН И ЧУДО»</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="p5-ticket-controls-row">
+              <span class="p5-ticket-spin-hint">👆 Поверти пальцем по всем осям (360°)</span>
+              <div class="p5-ticket-btn-group">
+                <button type="button" class="p5-ticket-flip-btn" id="p5-edit-recipe-btn">✏️ Рецепт</button>
+                <button type="button" class="p5-ticket-flip-btn" id="p5-ticket-flip-btn">Перевернуть ↻</button>
+              </div>
+            </div>
+
+            <button type="button" class="p5-hold-prize-btn" id="p5-hold-prize-btn">
+              <span class="p5-hold-prize-fill" id="p5-hold-prize-fill"></span>
+              <span class="p5-hold-prize-text" id="p5-hold-prize-text">🔥 Удержи 1 секунду, чтобы активировать билет!</span>
+            </button>
+
+            <div class="p5-ticket-code" id="p5-ticket-code">
+              <div>✅ <strong>ЗОЛОТОЙ БИЛЕТ АКТИВИРОВАН!</strong></div>
+              <div id="p5-ticket-code-recipe" style="margin-top:4px;"></div>
+              <button type="button" class="p5-copy-order-btn" id="p5-copy-order-btn">📋 Скопировать заказ для Лёши</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="noir-actions-bar">
+          <button type="button" class="noir-ghost-btn is-hidden" id="p5-replay-btn">Пройти магию снимка ещё раз 🔁</button>
+        </div>
+      </div>
+
       <button type="button" class="modal-close-btn" id="modal-close-btn">Спрятать в сердечко ✨</button>
     </div>
   </div>
@@ -11769,6 +13779,7 @@
     const SECRETS_CLAIMED_STORAGE_KEY = "gingerbread_advent_secrets_claimed_v2";
     const MINI_TREE_STORAGE_KEY = "gingerbread_advent_custom_tree_v1";
     const UPDATE_LETTER_SEEN_KEY = "gingerbread_advent_update_grinch_battle_v2";
+    const DAY5_POLAROID_STORAGE_KEY = "gingerbread_advent_day5_builder_3d_v4";
 
     // КОДОВОЕ СЛОВО ДЛЯ ФИНАЛЬНОЙ 7-Й ТАЙНЫ В ПОЧТОВОМ ЯЩИКЕ (можешь поменять на любое своё!)
     const SECRETS_CODEWORD = "СНЕЖИНКА";
@@ -11853,8 +13864,8 @@
       },
       {
         day: 5,
-        title: "Финальная улика · 00:15",
-        text: "Правый фонарь во дворе всё-таки видел, кто вылетал из форточки архива:\n\n«В 00:15 оттуда выскользнула тень с крыльями — в лапах была горячая термокружка с чаем, а рядом рассыпались мандарины.»\n\nИстория сложилась целиком. Напиши мне в Telegram, кто это был — приз за расследование уже ждёт тебя."
+        title: "Снимок 00:15 · Развязка",
+        text: "Правый фонарь успел щёлкнуть Polaroid у форточки, но кадр замёрз на морозе. Согрей его теплом пальца — и будь внимательна, у снимка есть секрет!"
       },
       {
         day: 6,
@@ -12784,11 +14795,11 @@
         </svg>`;
     }
 
-    function openCustomCard({ pill, title, text, theme = "theme-ginger", signoff, btnLabel, showWheel = false, showShells = false, showSafe = false, showLab = false }) {
+    function openCustomCard({ pill, title, text, theme = "theme-ginger", signoff, btnLabel, showWheel = false, showShells = false, showSafe = false, showLab = false, showPolaroid = false }) {
       if (surpriseCardEl) {
         surpriseCardEl.classList.remove("theme-ginger", "theme-pine", "theme-berry", "theme-frost", "theme-finale", "theme-noir", "is-interactive-wide");
         surpriseCardEl.classList.add(theme);
-        if (showWheel || showShells || showSafe || showLab) {
+        if (showWheel || showShells || showSafe || showLab || showPolaroid) {
           surpriseCardEl.classList.add("is-interactive-wide");
         }
       }
@@ -12816,6 +14827,9 @@
       }
       if (typeof day4LabGame !== "undefined" && day4LabGame) {
         day4LabGame.configure(showLab);
+      }
+      if (typeof day5PolaroidGame !== "undefined" && day5PolaroidGame) {
+        day5PolaroidGame.configure(showPolaroid);
       }
       modalOverlayEl.classList.add("open");
       modalCloseBtnEl.focus();
@@ -12848,7 +14862,7 @@
 
       const dayTheme = isGrandFinale
         ? "theme-finale"
-        : dayNumber === 4
+        : (dayNumber === 4 || dayNumber === 5)
           ? "theme-noir"
           : SURPRISE_THEMES[(dayNumber - 1) % SURPRISE_THEMES.length];
 
@@ -12867,11 +14881,12 @@
         signoff: isGrandFinale
           ? `С Новым годом, самая любимая ${GIRL_NAME_NOM}! 🥂❤️`
           : signoffs[(dayNumber - 1) % signoffs.length],
-        btnLabel: isGrandFinale ? "С Новым годом! 🥂✨" : dayNumber === 4 ? "Закрыть архив" : "Спрятать в сердечко ✨",
+        btnLabel: isGrandFinale ? "С Новым годом! 🥂✨" : (dayNumber === 4 || dayNumber === 5) ? "Закрыть дело" : "Спрятать в сердечко ✨",
         showWheel: dayNumber === 1,
         showShells: dayNumber === 2,
         showSafe: dayNumber === 3,
-        showLab: dayNumber === 4
+        showLab: dayNumber === 4,
+        showPolaroid: dayNumber === 5
       });
     }
 
@@ -12882,6 +14897,9 @@
       }
       if (typeof day4LabGame !== "undefined" && day4LabGame) {
         day4LabGame.cleanup();
+      }
+      if (typeof day5PolaroidGame !== "undefined" && day5PolaroidGame) {
+        day5PolaroidGame.cleanup();
       }
     }
     /* ==========================================================================
@@ -14547,6 +16565,1279 @@
           beamRafId = null;
         }
         removeGhost();
+      }
+
+      return { configure, cleanup };
+    })();
+
+
+    /* ==========================================================================
+       ДЕНЬ 5 · ДВОЙНОЙ POLAROID + ИНТРИГА + КОНСТРУКТОР ДЕСЕРТА + 3D БИЛЕТ (360°)
+       ========================================================================== */
+    const day5PolaroidGame = (() => {
+      const widgetEl = document.getElementById("polaroid-case-widget");
+      const tempPillEl = document.getElementById("p5-temp-pill");
+      const stepPillEl = document.getElementById("p5-step-pill");
+      const cardEl = document.getElementById("p5-polaroid-card");
+      const photoFrameEl = document.getElementById("p5-photo-frame");
+      const frostCanvas = document.getElementById("p5-frost-canvas");
+      const warmCursorEl = document.getElementById("p5-warm-cursor");
+      const flashEl = document.getElementById("p5-flash");
+      const photoHintEl = document.getElementById("p5-photo-hint");
+      const captionEl = document.getElementById("p5-handwritten-caption");
+      const flipFrontBtn = document.getElementById("p5-flip-front-btn");
+      const backReturnBtn = document.getElementById("p5-back-return-btn");
+      const peelLabelEl = document.getElementById("p5-peel-label");
+      const peelTrackEl = document.getElementById("p5-peel-track");
+      const peelStripEl = document.getElementById("p5-peel-strip");
+      const frameSwitcherEl = document.getElementById("p5-frame-switcher");
+      const tabClueBtn = document.getElementById("p5-tab-clue");
+      const tabSurpriseBtn = document.getElementById("p5-tab-surprise");
+      const heatBarWrapEl = document.getElementById("p5-heat-bar-wrap");
+      const heatFillEl = document.getElementById("p5-heat-fill");
+      const flipCalloutEl = document.getElementById("p5-flip-callout");
+      const calloutFlipBtn = document.getElementById("p5-callout-flip-btn");
+      const finaleCardEl = document.getElementById("p5-finale-card");
+      const suspenseBoxEl = document.getElementById("p5-suspense-box");
+      const suspenseBtnEl = document.getElementById("p5-suspense-btn");
+      const suspenseMeterEl = document.getElementById("p5-suspense-meter");
+      const suspenseBarFillEl = document.getElementById("p5-suspense-bar-fill");
+      const suspenseStatusEl = document.getElementById("p5-suspense-status");
+
+      // Конструктор десерта
+      const builderBoxEl = document.getElementById("p5-builder-box");
+      const previewStageEl = document.getElementById("p5-dessert-preview-stage");
+      const svgDessertLayer = document.getElementById("p5-svg-dessert-layer");
+      const svgTeaAddonLayer = document.getElementById("p5-svg-tea-addon-layer");
+      const recipeSummaryEl = document.getElementById("p5-recipe-summary-pill");
+      const sealRecipeBtn = document.getElementById("p5-seal-recipe-btn");
+
+      // 3D Золотой билет
+      const ticketVaultEl = document.getElementById("p5-ticket-vault");
+      const ticketStageEl = document.getElementById("p5-3d-ticket-stage");
+      const ticketObjEl = document.getElementById("p5-3d-ticket-object");
+      const foilFrontEl = document.getElementById("p5-foil-front");
+      const foilBackEl = document.getElementById("p5-foil-back");
+      const gtTitleEl = document.getElementById("p5-gt-title");
+      const gtSubEl = document.getElementById("p5-gt-sub");
+      const gtBackNoteEl = document.getElementById("p5-gt-back-note");
+      const editRecipeBtn = document.getElementById("p5-edit-recipe-btn");
+      const ticketFlipBtn = document.getElementById("p5-ticket-flip-btn");
+      const holdPrizeBtn = document.getElementById("p5-hold-prize-btn");
+      const holdPrizeFillEl = document.getElementById("p5-hold-prize-fill");
+      const holdPrizeTextEl = document.getElementById("p5-hold-prize-text");
+      const ticketCodeEl = document.getElementById("p5-ticket-code");
+      const ticketCodeRecipeEl = document.getElementById("p5-ticket-code-recipe");
+      const copyOrderBtn = document.getElementById("p5-copy-order-btn");
+      const replayBtnEl = document.getElementById("p5-replay-btn");
+
+      if (!widgetEl || !frostCanvas || !photoFrameEl) {
+        return { configure: () => {}, cleanup: () => {} };
+      }
+
+      const fctx = frostCanvas.getContext("2d");
+      const GRID_W = 28;
+      const GRID_H = 26;
+      const heatGrid = new Float32Array(GRID_W * GRID_H);
+
+      const RECIPE_DICT = {
+        base: {
+          snowman: { label: "Трюфельные снеговички", emoji: "⛄" },
+          melting: { label: "Тающие снеговики на печенье", emoji: "🍪" },
+          snowballs: { label: "Нежные «Снежки»", emoji: "❄️" }
+        },
+        coating: {
+          coconut: { label: "кокосовый «снег»", emoji: "🥥", fill: "#fffdf9", shade: "#e6eef8", stroke: "#cbd5e1" },
+          glaze: { label: "белая сливочная глазурь", emoji: "🤍", fill: "#fff8eb", shade: "#f3e3c6", stroke: "#e2c89f" },
+          choco: { label: "тёмный шоколад / какао", emoji: "🍫", fill: "#5c2e16", shade: "#3b1a0a", stroke: "#291106" }
+        },
+        twist: {
+          tangerine: { label: "нотка мандарина", emoji: "🍊" },
+          cinnamon: { label: "пряная корица", emoji: "✨" },
+          marshmallow: { label: "мини-маршмеллоу", emoji: "☁️" },
+          nuts: { label: "хрустящие орешки", emoji: "🥜" }
+        },
+        tea: {
+          honey: { label: "мёд и мандарины", emoji: "🍯" },
+          lemon: { label: "долька лимона", emoji: "🍋" },
+          pure: { label: "чистый чай + обнимашки", emoji: "🌸" }
+        }
+      };
+
+      let recipe = {
+        base: "snowman",
+        coating: "coconut",
+        twist: "tangerine",
+        tea: "honey"
+      };
+
+      let isDeveloped = false;
+      let isTwistUnlocked = false;
+      let isBuilderOpened = false;
+      let isVaultOpened = false;
+      let isTicketActivated = false;
+      let isSuspenseRunning = false;
+      let suspenseTimers = [];
+
+      let isPointerWarming = false;
+      let pointerX = 140;
+      let pointerY = 132;
+      let holdWarmRaf = null;
+      let lastWarmSoundAt = 0;
+
+      // Срыв пломбы
+      let isPeeling = false;
+      let peelStartX = 0;
+      let peelProgress = 0;
+      let lastPeelStep = -1;
+
+      // 3D-физика вращения Золотого билета по всем осям (X и Y без ограничений + инерция!)
+      let ticketRotX = 8;
+      let ticketRotY = -14;
+      let ticketVelX = 0;
+      let ticketVelY = 0;
+      let isDraggingTicket = false;
+      let ticketLastX = 0;
+      let ticketLastY = 0;
+      let ticketAnimRaf = null;
+      let ticketIdlePhase = 0;
+      let lastTicketSwooshAt = 0;
+
+      // Удержание кнопки активации билета
+      let prizeHoldRaf = null;
+      let prizeHoldStartTs = 0;
+      let lastPrizeTickStep = -1;
+      const PRIZE_HOLD_MS = 1000;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(DAY5_POLAROID_STORAGE_KEY);
+          if (!raw) return { twist: false, builder: false, vault: false, ticket: false, recipe: null };
+          return JSON.parse(raw);
+        } catch (_) {
+          return { twist: false, builder: false, vault: false, ticket: false, recipe: null };
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(DAY5_POLAROID_STORAGE_KEY, JSON.stringify({
+            twist: isTwistUnlocked,
+            builder: isBuilderOpened,
+            vault: isVaultOpened,
+            ticket: isTicketActivated,
+            recipe
+          }));
+        } catch (_) {}
+      }
+
+      function clearSuspenseTimers() {
+        suspenseTimers.forEach((id) => clearTimeout(id));
+        suspenseTimers = [];
+        isSuspenseRunning = false;
+      }
+
+      // ---- КОНСТРУКТОР ДЕСЕРТА: ЖИВОЙ РЕНДЕР ТАРЕЛКИ, РЕЦЕПТА И ТЕКСТА НА БИЛЕТЕ ----
+      function renderDessertPreview() {
+        if (!svgDessertLayer || !svgTeaAddonLayer) return;
+        const c = RECIPE_DICT.coating[recipe.coating] || RECIPE_DICT.coating.coconut;
+        const isDark = recipe.coating === "choco";
+        const eyeCol = isDark ? "#fef3c7" : "#1e293b";
+        let dSvg = "";
+
+        // 1. Основа + покрытие
+        if (recipe.base === "snowman") {
+          // Два очаровательных трюфельных снеговичка с морковкой, шарфиком и ручками-соломками
+          const drawMiniSnowman = (cx, cy, sc, scarfCol) => {
+            let s = `<g transform="translate(${cx}, ${cy}) scale(${sc})">`;
+            s += `<ellipse cx="0" cy="22" rx="22" ry="6" fill="#7c5a44" opacity="0.24" />`;
+            // Ручки-соломки
+            s += `<line x1="-18" y1="4" x2="-31" y2="-5" stroke="#92400e" stroke-width="2.5" stroke-linecap="round" />`;
+            s += `<line x1="18" y1="4" x2="31" y2="-5" stroke="#92400e" stroke-width="2.5" stroke-linecap="round" />`;
+            // Нижний трюфельный шарик
+            s += `<circle cx="0" cy="7" r="19" fill="${c.fill}" stroke="${c.stroke}" stroke-width="1.4" />`;
+            // Верхний трюфельный шарик (голова)
+            s += `<circle cx="0" cy="-16" r="13.5" fill="${c.fill}" stroke="${c.stroke}" stroke-width="1.4" />`;
+            // Кокосовый «снежок» или какао-пыльца текстурой
+            if (recipe.coating === "coconut") {
+              s += `<g fill="#ffffff" opacity="0.92"><circle cx="-9" cy="11" r="1.7"/><circle cx="10" cy="6" r="1.5"/><circle cx="-6" cy="-19" r="1.4"/><circle cx="8" cy="-12" r="1.6"/><circle cx="2" cy="15" r="1.5"/></g>`;
+            } else if (recipe.coating === "glaze") {
+              s += `<ellipse cx="-5" cy="-21" rx="4" ry="2" fill="#ffffff" opacity="0.85" transform="rotate(-22 -5 -21)" />`;
+              s += `<ellipse cx="-7" cy="2" rx="5" ry="2.5" fill="#ffffff" opacity="0.7" transform="rotate(-20 -7 2)" />`;
+            }
+            // Праздничный шарфик
+            s += `<path d="M-12,-4 Q0,2 12,-4" fill="none" stroke="${scarfCol}" stroke-width="5" stroke-linecap="round" />`;
+            s += `<path d="M6,-2 L10,9" stroke="${scarfCol}" stroke-width="4.2" stroke-linecap="round" />`;
+            // Глазки, носик-морковка, пуговки
+            s += `<circle cx="-4.5" cy="-18.5" r="1.8" fill="${eyeCol}" />`;
+            s += `<circle cx="4.5" cy="-18.5" r="1.8" fill="${eyeCol}" />`;
+            s += `<polygon points="0,-16 9,-14 0,-12.5" fill="#f97316" />`;
+            s += `<circle cx="0" cy="6" r="1.8" fill="${eyeCol}" />`;
+            s += `<circle cx="0" cy="13" r="1.8" fill="${eyeCol}" />`;
+            s += `</g>`;
+            return s;
+          };
+          dSvg += drawMiniSnowman(114, 114, 1.02, "#dc2626");
+          dSvg += drawMiniSnowman(174, 116, 0.96, "#16a34a");
+        } else if (recipe.base === "melting") {
+          // Два «тающих снеговика» на круглом печенье с лужицей глазури и маршмеллоу-головой
+          const drawMelting = (cx, cy, tilt, scarfCol) => {
+            let s = `<g transform="translate(${cx}, ${cy})">`;
+            // Круглое румяное печенье
+            s += `<ellipse cx="0" cy="14" rx="34" ry="12" fill="url(#p5bCookieGrad)" stroke="#5c2a0d" stroke-width="1.5" />`;
+            // Волнистая «тающая лужица» выбранного покрытия
+            s += `<path d="M-26,11 C-22,2 -10,0 2,2 C14,0 25,4 27,12 C23,19 10,20 0,18 C-12,21 -25,18 -26,11 Z" fill="${c.fill}" stroke="${c.stroke}" stroke-width="1.3" />`;
+            // Пуговки и ручки в лужице
+            s += `<circle cx="-8" cy="13" r="1.8" fill="${eyeCol}" />`;
+            s += `<circle cx="7" cy="14" r="1.8" fill="${eyeCol}" />`;
+            s += `<line x1="-22" y1="9" x2="-31" y2="3" stroke="#78350f" stroke-width="2" stroke-linecap="round" />`;
+            s += `<line x1="22" y1="10" x2="31" y2="4" stroke="#78350f" stroke-width="2" stroke-linecap="round" />`;
+            // Большая белая маршмеллоу-голова с рожицей и шарфиком
+            s += `<g transform="translate(0, -6) rotate(${tilt})">`;
+            s += `<rect x="-12" y="-14" width="24" height="22" rx="8" fill="#fffdf9" stroke="#cbd5e1" stroke-width="1.3" />`;
+            s += `<ellipse cx="0" cy="-12" rx="9" ry="3" fill="#ffffff" />`;
+            s += `<circle cx="-4.2" cy="-4" r="1.7" fill="#1e293b" />`;
+            s += `<circle cx="4.2" cy="-4" r="1.7" fill="#1e293b" />`;
+            s += `<polygon points="0,-1.5 8,0.5 0,2" fill="#f97316" />`;
+            s += `<path d="M-9,7 Q0,11 9,7" fill="none" stroke="${scarfCol}" stroke-width="3.6" stroke-linecap="round" />`;
+            s += `</g>`;
+            s += `</g>`;
+            return s;
+          };
+          dSvg += drawMelting(110, 122, -7, "#dc2626");
+          dSvg += drawMelting(178, 123, 8, "#16a34a");
+        } else {
+          // Уютная горка из 5 новогодних «Снежков»-трюфелей
+          const balls = [
+            { x: 108, y: 126, r: 17 },
+            { x: 144, y: 128, r: 17.5 },
+            { x: 180, y: 126, r: 17 },
+            { x: 126, y: 103, r: 16.5 },
+            { x: 162, y: 103, r: 16.5 },
+            { x: 144, y: 82, r: 15.5 }
+          ];
+          balls.forEach((b) => {
+            dSvg += `<circle cx="${b.x}" cy="${b.y}" r="${b.r}" fill="${c.fill}" stroke="${c.stroke}" stroke-width="1.4" />`;
+            if (recipe.coating === "coconut") {
+              dSvg += `<circle cx="${b.x - 5}" cy="${b.y - 4}" r="1.5" fill="#ffffff" /><circle cx="${b.x + 6}" cy="${b.y + 3}" r="1.4" fill="#ffffff" />`;
+            } else if (recipe.coating === "glaze") {
+              dSvg += `<ellipse cx="${b.x - 5}" cy="${b.y - 6}" rx="4.2" ry="2.2" fill="#ffffff" opacity="0.8" transform="rotate(-24 ${b.x - 5} ${b.y - 6})" />`;
+            } else {
+              dSvg += `<path d="M${b.x - 7},${b.y - 3} Q${b.x},${b.y - 9} ${b.x + 7},${b.y - 3}" fill="none" stroke="#92400e" stroke-width="1.6" opacity="0.6" />`;
+            }
+          });
+          // Маленькая красная звёздочка-бантик на макушке горки
+          dSvg += `<circle cx="144" cy="67" r="3" fill="#dc2626" /><circle cx="139" cy="69" r="2.4" fill="#16a34a" /><circle cx="149" cy="69" r="2.4" fill="#16a34a" />`;
+        }
+
+        // 2. Новогодняя изюминка / декор на тарелке
+        if (recipe.twist === "tangerine") {
+          // Сочные дольки мандарина и золотая цедра на тарелке
+          dSvg += `<g transform="translate(74, 134) rotate(-18)">
+            <path d="M-12,0 A12,12 0 0,0 12,0 Z" fill="#f97316" stroke="#fed7aa" stroke-width="1.3" />
+            <path d="M-9,0 A9,9 0 0,0 9,0 Z" fill="#fb923c" />
+          </g>
+          <g transform="translate(212, 134) rotate(16)">
+            <path d="M-12,0 A12,12 0 0,0 12,0 Z" fill="#f97316" stroke="#fed7aa" stroke-width="1.3" />
+            <path d="M-9,0 A9,9 0 0,0 9,0 Z" fill="#fb923c" />
+          </g>
+          <g fill="#f97316" opacity="0.9">
+            <rect x="116" y="106" width="4" height="1.8" rx="0.8" transform="rotate(24 116 106)" />
+            <rect x="166" y="110" width="4" height="1.8" rx="0.8" transform="rotate(-18 166 110)" />
+            <rect x="142" y="96" width="4" height="1.8" rx="0.8" transform="rotate(12 142 96)" />
+          </g>`;
+        } else if (recipe.twist === "cinnamon") {
+          // Палочки корицы и тёплые пряные золотые искорки
+          dSvg += `<g transform="translate(204, 133) rotate(-20)">
+            <rect x="-14" y="-3" width="28" height="6" rx="3" fill="#92400e" stroke="#451a03" stroke-width="1" />
+            <rect x="-12" y="2" width="26" height="5.5" rx="2.8" fill="#b45309" stroke="#451a03" stroke-width="1" />
+          </g>
+          <g fill="#fbbf24" opacity="0.92">
+            <path d="M98,84 L100,88 L104,90 L100,92 L98,96 L96,92 L92,90 L96,88 Z" />
+            <path d="M192,82 L194,86 L198,88 L194,90 L192,94 L190,90 L186,88 L190,86 Z" />
+            <circle cx="144" cy="70" r="2.2" />
+          </g>`;
+        } else if (recipe.twist === "marshmallow") {
+          // Пушистые мини-маршмеллоу вокруг десерта
+          dSvg += `<g>
+            <rect x="70" y="128" width="12" height="10" rx="4" fill="#fffdf9" stroke="#f9a8d4" stroke-width="1.2" transform="rotate(-12 76 133)" />
+            <rect x="84" y="135" width="11" height="9" rx="3.5" fill="#fef3c7" stroke="#fcd34d" stroke-width="1.1" transform="rotate(14 89 139)" />
+            <rect x="202" y="129" width="12" height="10" rx="4" fill="#fffdf9" stroke="#bae6fd" stroke-width="1.2" transform="rotate(15 208 134)" />
+            <rect x="192" y="137" width="11" height="9" rx="3.5" fill="#fce7f3" stroke="#f9a8d4" stroke-width="1.1" transform="rotate(-10 197 141)" />
+          </g>`;
+        } else if (recipe.twist === "nuts") {
+          // Хрустящие поджаренные орешки и крошка
+          dSvg += `<g fill="#d97706" stroke="#78350f" stroke-width="0.9">
+            <ellipse cx="78" cy="134" rx="6" ry="4" transform="rotate(-18 78 134)" />
+            <ellipse cx="90" cy="139" rx="5.5" ry="3.6" transform="rotate(12 90 139)" />
+            <ellipse cx="206" cy="135" rx="6" ry="4" transform="rotate(16 206 135)" />
+            <ellipse cx="195" cy="140" rx="5" ry="3.5" transform="rotate(-14 195 140)" />
+            <circle cx="122" cy="112" r="2" />
+            <circle cx="164" cy="114" r="2" />
+            <circle cx="144" cy="100" r="2" />
+          </g>`;
+        }
+
+        svgDessertLayer.innerHTML = dSvg;
+
+        // 3. Добавка к чаю с жасмином
+        let tSvg = "";
+        if (recipe.tea === "honey") {
+          tSvg = `<g transform="translate(-14, 34)">
+            <circle cx="0" cy="6" r="8.5" fill="#f97316" stroke="#fed7aa" stroke-width="1" />
+            <path d="M0,-2 L2,-5" stroke="#16a34a" stroke-width="2" stroke-linecap="round" />
+          </g>
+          <g transform="translate(52, 26)">
+            <rect x="0" y="6" width="15" height="16" rx="5" fill="#f59e0b" stroke="#fef3c7" stroke-width="1.2" />
+            <rect x="2" y="3" width="11" height="4" rx="1.5" fill="#92400e" />
+          </g>`;
+        } else if (recipe.tea === "lemon") {
+          tSvg = `<g transform="translate(4, 42) rotate(-14)">
+            <path d="M-11,0 A11,11 0 0,0 11,0 Z" fill="#facc15" stroke="#fef9c3" stroke-width="1.5" />
+            <path d="M-8,0 A8,8 0 0,0 8,0 Z" fill="#fef08a" />
+          </g>`;
+        } else {
+          tSvg = `<g class="p5-live-heart" transform="translate(30, -14)">
+            <path d="M0,-1 C-3.5,-6 -10,-3 -10,2 C-10,7 0,13 0,13 C0,13 10,7 10,2 C10,-3 3.5,-6 0,-1 Z" fill="#fb7185" stroke="#fff1f2" stroke-width="1.1" />
+          </g>`;
+        }
+        svgTeaAddonLayer.innerHTML = tSvg;
+      }
+
+      function getRecipeOrderText() {
+        const b = RECIPE_DICT.base[recipe.base];
+        const c = RECIPE_DICT.coating[recipe.coating];
+        const t = RECIPE_DICT.twist[recipe.twist];
+        const tea = RECIPE_DICT.tea[recipe.tea];
+        return `Лёша, мой Золотой билет активирован! 🎟️✨
+Кодовое слово: «ЖАСМИН И ЧУДО»
+
+Мой новогодний заказ:
+• Десерт: ${b.label} ${b.emoji}
+• Шубка: ${c.label} ${c.emoji}
+• Изюминка: ${t.label} ${t.emoji}
+• К чаю с жасмином: ${tea.label} ${tea.emoji}`;
+      }
+
+      function syncRecipeUI() {
+        const b = RECIPE_DICT.base[recipe.base];
+        const c = RECIPE_DICT.coating[recipe.coating];
+        const t = RECIPE_DICT.twist[recipe.twist];
+        const tea = RECIPE_DICT.tea[recipe.tea];
+
+        // Подсветить выбранные кнопки
+        if (builderBoxEl) {
+          builderBoxEl.querySelectorAll(".p5-opt-btn").forEach((btn) => {
+            const g = btn.dataset.group;
+            const v = btn.dataset.val;
+            btn.classList.toggle("is-selected", recipe[g] === v);
+          });
+        }
+
+        if (recipeSummaryEl) {
+          recipeSummaryEl.innerHTML = `Твой заказ: <strong>${b.label} ${b.emoji}</strong> · ${c.label} · ${t.label} + чай с жасмином (${tea.label})`;
+        }
+
+        // Обновить текст на лице и обороте 3D Золотого билета!
+        if (gtTitleEl) {
+          gtTitleEl.textContent = `${b.label} ${b.emoji}`;
+        }
+        if (gtSubEl) {
+          gtSubEl.textContent = `${c.label} · ${t.label} ${t.emoji} & чай с жасмином 🍵`;
+        }
+        if (gtBackNoteEl) {
+          gtBackNoteEl.textContent = `Заказ Ники: ${b.label}, ${c.label}, ${t.label} + горячий чай с жасмином (${tea.label}) и бесконечные обнимашки!`;
+        }
+        if (ticketCodeRecipeEl) {
+          ticketCodeRecipeEl.innerHTML = `Твой заказ: <strong>${b.label}</strong> (${c.label}, ${t.label}) + чай с жасмином (${tea.label}).<br />Напиши Лёше кодовое слово <strong>«ЖАСМИН И ЧУДО»</strong> или просто скопируй заказ кнопкой ниже 🍵🌸❤️`;
+        }
+
+        renderDessertPreview();
+      }
+
+      if (builderBoxEl) {
+        builderBoxEl.addEventListener("click", (e) => {
+          const btn = e.target.closest(".p5-opt-btn");
+          if (!btn) return;
+          const group = btn.dataset.group;
+          const val = btn.dataset.val;
+          if (!group || !val || !RECIPE_DICT[group] || !RECIPE_DICT[group][val]) return;
+
+          recipe[group] = val;
+          saveState();
+          syncRecipeUI();
+
+          tactileFX.vibrate(9);
+          tactileFX.playTick(540 + Math.random() * 160, 0.045, 0.032);
+          if (previewStageEl) {
+            previewStageEl.classList.remove("is-popping");
+            void previewStageEl.offsetWidth;
+            previewStageEl.classList.add("is-popping");
+          }
+        });
+      }
+
+      if (sealRecipeBtn) {
+        sealRecipeBtn.addEventListener("click", () => {
+          openGoldenTicketVault(true);
+        });
+      }
+
+      if (editRecipeBtn) {
+        editRecipeBtn.addEventListener("click", () => {
+          tactileFX.vibrate(8);
+          tactileFX.playPaperSnap();
+          isVaultOpened = false;
+          isBuilderOpened = true;
+          stopTicketLoop();
+          saveState();
+          if (ticketVaultEl) ticketVaultEl.classList.remove("is-open");
+          if (builderBoxEl) builderBoxEl.classList.add("is-open");
+          if (stepPillEl) stepPillEl.textContent = "04 · Собери свой десерт";
+        });
+      }
+
+      if (copyOrderBtn) {
+        copyOrderBtn.addEventListener("click", () => {
+          const text = getRecipeOrderText();
+          const onCopied = () => {
+            tactileFX.vibrate([12, 24, 18]);
+            playChimeSound(false);
+            copyOrderBtn.textContent = "✅ Заказ скопирован! Отправь Лёше в Telegram 💌";
+            setTimeout(() => {
+              if (copyOrderBtn) copyOrderBtn.textContent = "📋 Скопировать заказ для Лёши";
+            }, 3200);
+          };
+
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            navigator.clipboard.writeText(text).then(onCopied).catch(() => {
+              try {
+                const ta = document.createElement("textarea");
+                ta.value = text;
+                ta.style.position = "fixed";
+                ta.style.opacity = "0";
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand("copy");
+                document.body.removeChild(ta);
+                onCopied();
+              } catch (_) {}
+            });
+          } else {
+            try {
+              const ta = document.createElement("textarea");
+              ta.value = text;
+              ta.style.position = "fixed";
+              ta.style.opacity = "0";
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand("copy");
+              document.body.removeChild(ta);
+              onCopied();
+            } catch (_) {}
+          }
+        });
+      }
+
+      // ---- 3D ЗОЛОТОЙ БИЛЕТ: РЕНДЕР, ГОЛОГРАФИЧЕСКИЙ БЛИК И ИНЕРЦИЯ ----
+      function applyTicketTransform() {
+        if (!ticketObjEl) return;
+        const idleX = (!isDraggingTicket && Math.abs(ticketVelX) < 0.08 && Math.abs(ticketVelY) < 0.08)
+          ? Math.sin(ticketIdlePhase) * 3.5 : 0;
+        const idleY = (!isDraggingTicket && Math.abs(ticketVelX) < 0.08 && Math.abs(ticketVelY) < 0.08)
+          ? Math.cos(ticketIdlePhase * 0.72) * 5.2 : 0;
+
+        const rx = ticketRotX + idleX;
+        const ry = ticketRotY + idleY;
+        ticketObjEl.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+
+        const sx = Math.sin((ry * Math.PI) / 180) * 44;
+        const sy = Math.sin((rx * Math.PI) / 180) * 30;
+        if (foilFrontEl) {
+          foilFrontEl.style.setProperty("--sheen-x", `${sx.toFixed(1)}%`);
+          foilFrontEl.style.setProperty("--sheen-y", `${sy.toFixed(1)}%`);
+        }
+        if (foilBackEl) {
+          foilBackEl.style.setProperty("--sheen-x", `${(-sx).toFixed(1)}%`);
+          foilBackEl.style.setProperty("--sheen-y", `${sy.toFixed(1)}%`);
+        }
+      }
+
+      function ticketLoop() {
+        if (!isVaultOpened || !widgetEl.classList.contains("is-active")) {
+          ticketAnimRaf = null;
+          return;
+        }
+        if (!isDraggingTicket) {
+          if (Math.abs(ticketVelX) > 0.04 || Math.abs(ticketVelY) > 0.04) {
+            ticketRotX += ticketVelX;
+            ticketRotY += ticketVelY;
+            ticketVelX *= 0.94;
+            ticketVelY *= 0.94;
+          } else {
+            ticketVelX = 0;
+            ticketVelY = 0;
+            ticketIdlePhase += 0.024;
+          }
+        }
+        applyTicketTransform();
+        ticketAnimRaf = requestAnimationFrame(ticketLoop);
+      }
+
+      function startTicketLoop() {
+        if (!ticketAnimRaf) {
+          ticketAnimRaf = requestAnimationFrame(ticketLoop);
+        }
+      }
+
+      function stopTicketLoop() {
+        if (ticketAnimRaf) {
+          cancelAnimationFrame(ticketAnimRaf);
+          ticketAnimRaf = null;
+        }
+      }
+
+      if (ticketStageEl && ticketObjEl) {
+        ticketStageEl.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          try { ticketStageEl.setPointerCapture(e.pointerId); } catch (_) {}
+          isDraggingTicket = true;
+          ticketObjEl.classList.remove("is-snapping");
+          ticketLastX = e.clientX;
+          ticketLastY = e.clientY;
+          ticketVelX = 0;
+          ticketVelY = 0;
+          tactileFX.vibrate(7);
+        });
+
+        ticketStageEl.addEventListener("pointermove", (e) => {
+          if (!isDraggingTicket) return;
+          const dx = e.clientX - ticketLastX;
+          const dy = e.clientY - ticketLastY;
+          ticketLastX = e.clientX;
+          ticketLastY = e.clientY;
+
+          const dRotY = dx * 0.72;
+          const dRotX = -dy * 0.72;
+          ticketRotY += dRotY;
+          ticketRotX += dRotX;
+          ticketVelY = dRotY * 0.65;
+          ticketVelX = dRotX * 0.65;
+          applyTicketTransform();
+
+          const now = performance.now();
+          if (Math.hypot(dx, dy) > 10 && now - lastTicketSwooshAt > 180) {
+            lastTicketSwooshAt = now;
+            tactileFX.playTick(520 + (Math.abs(ticketRotY) % 360), 0.028, 0.02);
+          }
+        });
+
+        const endTicketDrag = () => {
+          isDraggingTicket = false;
+        };
+
+        ticketStageEl.addEventListener("pointerup", endTicketDrag);
+        ticketStageEl.addEventListener("pointercancel", endTicketDrag);
+      }
+
+      if (ticketFlipBtn && ticketObjEl) {
+        ticketFlipBtn.addEventListener("click", () => {
+          tactileFX.vibrate(10);
+          tactileFX.playPaperSnap();
+          ticketVelX = 0;
+          ticketVelY = 0;
+          ticketObjEl.classList.add("is-snapping");
+          const nearest180 = Math.round(ticketRotY / 180) * 180;
+          ticketRotY = nearest180 + 180;
+          ticketRotX = Math.round(ticketRotX / 360) * 360;
+          applyTicketTransform();
+          setTimeout(() => {
+            if (ticketObjEl) ticketObjEl.classList.remove("is-snapping");
+          }, 640);
+        });
+      }
+
+      // ---- МОРОЗНЫЙ СЛОЙ POLAROID ----
+      function drawInitialFrostLayer() {
+        heatGrid.fill(0);
+        fctx.globalCompositeOperation = "source-over";
+        fctx.clearRect(0, 0, frostCanvas.width, frostCanvas.height);
+
+        const grad = fctx.createLinearGradient(0, 0, frostCanvas.width, frostCanvas.height);
+        grad.addColorStop(0, "#101b33");
+        grad.addColorStop(0.5, "#192948");
+        grad.addColorStop(1, "#0d1629");
+        fctx.fillStyle = grad;
+        fctx.fillRect(0, 0, frostCanvas.width, frostCanvas.height);
+
+        fctx.strokeStyle = "rgba(186, 230, 253, 0.25)";
+        fctx.lineWidth = 1.2;
+        for (let i = 0; i < 24; i++) {
+          const cx = (i * 53 + 29) % 260 + 10;
+          const cy = (i * 37 + 19) % 240 + 12;
+          const r = 7 + (i % 4) * 4;
+          fctx.beginPath();
+          for (let k = 0; k < 6; k++) {
+            const a = (Math.PI / 3) * k;
+            fctx.moveTo(cx, cy);
+            fctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+          }
+          fctx.stroke();
+        }
+
+        fctx.fillStyle = "rgba(224, 242, 254, 0.16)";
+        for (let i = 0; i < 110; i++) {
+          const x = (i * 71 + 13) % frostCanvas.width;
+          const y = (i * 43 + 7) % frostCanvas.height;
+          fctx.fillRect(x, y, 2, 2);
+        }
+      }
+
+      function getWarmProgress() {
+        let sum = 0;
+        for (let i = 0; i < heatGrid.length; i++) sum += heatGrid[i];
+        return Math.min(1, sum / (heatGrid.length * 0.72));
+      }
+
+      function updateTempUI(progress) {
+        const tempC = -12 + progress * 48.6;
+        const pct = Math.min(100, Math.round(progress * 100));
+        if (heatFillEl) heatFillEl.style.width = `${pct}%`;
+
+        if (tempPillEl) {
+          tempPillEl.classList.toggle("is-warming", progress > 0.15 && progress < 1);
+          tempPillEl.classList.toggle("is-warm", progress >= 1);
+          if (isTwistUnlocked) {
+            tempPillEl.textContent = "✨ Двойной Polaroid · Ожил!";
+          } else if (progress >= 1) {
+            tempPillEl.textContent = "🔥 +36.6°C · Кадр проявлен!";
+          } else {
+            const sign = tempC >= 0 ? "+" : "−";
+            tempPillEl.textContent = `${tempC >= 12 ? "🌡️" : "❄️"} ${sign}${Math.abs(tempC).toFixed(1)}°C · Проявка ${pct}%`;
+          }
+        }
+      }
+
+      function triggerFlash() {
+        if (!flashEl) return;
+        flashEl.classList.remove("is-flashing");
+        void flashEl.offsetWidth;
+        flashEl.classList.add("is-flashing");
+      }
+
+      function meltAt(cx, cy, radiusPx, strength) {
+        if (isDeveloped) return;
+
+        fctx.save();
+        fctx.globalCompositeOperation = "destination-out";
+        const g = fctx.createRadialGradient(cx, cy, radiusPx * 0.12, cx, cy, radiusPx);
+        g.addColorStop(0, `rgba(0, 0, 0, ${strength})`);
+        g.addColorStop(0.6, `rgba(0, 0, 0, ${(strength * 0.58).toFixed(2)})`);
+        g.addColorStop(1, "rgba(0, 0, 0, 0)");
+        fctx.fillStyle = g;
+        fctx.beginPath();
+        fctx.arc(cx, cy, radiusPx, 0, Math.PI * 2);
+        fctx.fill();
+        fctx.restore();
+
+        const gxCenter = (cx / frostCanvas.width) * GRID_W;
+        const gyCenter = (cy / frostCanvas.height) * GRID_H;
+        const gRad = (radiusPx / frostCanvas.width) * GRID_W * 0.92;
+        const minX = Math.max(0, Math.floor(gxCenter - gRad));
+        const maxX = Math.min(GRID_W - 1, Math.ceil(gxCenter + gRad));
+        const minY = Math.max(0, Math.floor(gyCenter - gRad));
+        const maxY = Math.min(GRID_H - 1, Math.ceil(gyCenter + gRad));
+
+        for (let gy = minY; gy <= maxY; gy++) {
+          for (let gx = minX; gx <= maxX; gx++) {
+            const d = Math.hypot(gx - gxCenter, gy - gyCenter);
+            if (d < gRad) {
+              const boost = (1 - d / gRad) * strength * 1.15;
+              const idx = gy * GRID_W + gx;
+              heatGrid[idx] = Math.min(1, heatGrid[idx] + boost);
+            }
+          }
+        }
+
+        const progress = getWarmProgress();
+        updateTempUI(progress);
+
+        const now = performance.now();
+        if (now - lastWarmSoundAt > 170) {
+          lastWarmSoundAt = now;
+          tactileFX.vibrate(7);
+          tactileFX.playTick(320 + progress * 260, 0.035, 0.025);
+        }
+
+        if (progress >= 1) {
+          finishDevelopment(true);
+        }
+      }
+
+      function finishDevelopment(withEffects) {
+        if (isDeveloped) return;
+        isDeveloped = true;
+        stopWarmLoop();
+        updateTempUI(1);
+
+        frostCanvas.classList.add("is-cleared");
+        if (warmCursorEl) warmCursorEl.classList.remove("is-active");
+        if (photoHintEl) photoHintEl.classList.add("is-hidden");
+        if (heatBarWrapEl) heatBarWrapEl.classList.add("is-hidden");
+        if (cardEl) {
+          cardEl.classList.remove("is-tilting");
+          cardEl.style.transform = "";
+        }
+
+        if (captionEl) {
+          captionEl.textContent = "00:15 · «Попался, пушистый!» 🍊";
+          captionEl.classList.add("is-revealed");
+        }
+        if (flipFrontBtn) {
+          flipFrontBtn.textContent = isTwistUnlocked ? "На оборот ↻" : "Секрет сзади ↻";
+          flipFrontBtn.classList.add("is-visible");
+        }
+        if (stepPillEl && !isTwistUnlocked) {
+          stepPillEl.textContent = "02 · Переверни снимок";
+        }
+        if (flipCalloutEl && !isTwistUnlocked) {
+          flipCalloutEl.classList.add("is-visible");
+        }
+
+        if (withEffects) {
+          tactileFX.vibrate([16, 26, 24]);
+          playChimeSound(false);
+          triggerFlash();
+          const r = photoFrameEl.getBoundingClientRect();
+          if (typeof window.spawnTapBurst === "function") {
+            window.spawnTapBurst(r.left + r.width / 2, r.top + r.height / 2, "ember");
+          }
+        }
+      }
+
+      function warmHoldTick() {
+        if (!isPointerWarming || isDeveloped) {
+          holdWarmRaf = null;
+          return;
+        }
+        meltAt(pointerX, pointerY, 46, 0.085);
+        holdWarmRaf = requestAnimationFrame(warmHoldTick);
+      }
+
+      function stopWarmLoop() {
+        isPointerWarming = false;
+        if (holdWarmRaf) {
+          cancelAnimationFrame(holdWarmRaf);
+          holdWarmRaf = null;
+        }
+        if (warmCursorEl) warmCursorEl.classList.remove("is-active");
+        if (cardEl && !cardEl.classList.contains("is-flipped")) {
+          cardEl.classList.remove("is-tilting");
+          cardEl.style.transform = "";
+        }
+      }
+
+      function updatePhotoPointer(clientX, clientY, isMove) {
+        const rect = photoFrameEl.getBoundingClientRect();
+        const relX = Math.max(0, Math.min(rect.width, clientX - rect.left));
+        const relY = Math.max(0, Math.min(rect.height, clientY - rect.top));
+        pointerX = (relX / Math.max(1, rect.width)) * frostCanvas.width;
+        pointerY = (relY / Math.max(1, rect.height)) * frostCanvas.height;
+
+        if (warmCursorEl && !isDeveloped) {
+          warmCursorEl.style.left = `${relX}px`;
+          warmCursorEl.style.top = `${relY}px`;
+          warmCursorEl.classList.add("is-active");
+        }
+
+        if (cardEl && !cardEl.classList.contains("is-flipped")) {
+          const nx = (relX / Math.max(1, rect.width) - 0.5) * 2;
+          const ny = (relY / Math.max(1, rect.height) - 0.5) * 2;
+          cardEl.classList.add("is-tilting");
+          cardEl.style.transform = `rotateX(${(-ny * 6).toFixed(2)}deg) rotateY(${(nx * 6).toFixed(2)}deg) rotate(-1deg)`;
+        }
+
+        if (!isDeveloped) {
+          if (photoHintEl) photoHintEl.classList.add("is-hidden");
+          meltAt(pointerX, pointerY, isMove ? 36 : 42, isMove ? 0.24 : 0.18);
+        }
+      }
+
+      photoFrameEl.addEventListener("pointerdown", (e) => {
+        if (isDeveloped) {
+          toggleFlip();
+          return;
+        }
+        e.preventDefault();
+        try { photoFrameEl.setPointerCapture(e.pointerId); } catch (_) {}
+        isPointerWarming = true;
+        updatePhotoPointer(e.clientX, e.clientY, false);
+        if (!holdWarmRaf) holdWarmRaf = requestAnimationFrame(warmHoldTick);
+      });
+
+      photoFrameEl.addEventListener("pointermove", (e) => {
+        if (!isPointerWarming || isDeveloped) return;
+        updatePhotoPointer(e.clientX, e.clientY, true);
+      });
+
+      photoFrameEl.addEventListener("pointerup", stopWarmLoop);
+      photoFrameEl.addEventListener("pointercancel", stopWarmLoop);
+
+      // 3D-переворот Polaroid
+      function setFlipped(flipped) {
+        if (!isDeveloped || !cardEl) return;
+        tactileFX.vibrate(10);
+        tactileFX.playPaperSnap();
+        cardEl.classList.remove("is-tilting");
+        cardEl.style.transform = "";
+        cardEl.classList.toggle("is-flipped", flipped);
+        if (flipped && !isTwistUnlocked && stepPillEl) {
+          stepPillEl.textContent = "03 · Сорви пломбу";
+        }
+      }
+
+      function toggleFlip() {
+        if (!cardEl) return;
+        setFlipped(!cardEl.classList.contains("is-flipped"));
+      }
+
+      if (flipFrontBtn) {
+        flipFrontBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          setFlipped(true);
+        });
+      }
+      if (calloutFlipBtn) {
+        calloutFlipBtn.addEventListener("click", () => setFlipped(true));
+      }
+      if (backReturnBtn) {
+        backReturnBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          setFlipped(false);
+        });
+      }
+
+      function setActivePhoto(showSurprise) {
+        if (!photoFrameEl) return;
+        photoFrameEl.classList.toggle("is-showing-surprise", showSurprise);
+        if (tabClueBtn) tabClueBtn.classList.toggle("is-active", !showSurprise);
+        if (tabSurpriseBtn) tabSurpriseBtn.classList.toggle("is-active", showSurprise);
+        if (captionEl) {
+          captionEl.textContent = showSurprise
+            ? "05.12 · Мы готовили тебе сюрприз! ❤️"
+            : "00:15 · «Попался, пушистый!» 🍊";
+        }
+      }
+
+      if (tabClueBtn) {
+        tabClueBtn.addEventListener("click", () => {
+          tactileFX.vibrate(8);
+          tactileFX.playPaperSnap();
+          if (cardEl && cardEl.classList.contains("is-flipped")) setFlipped(false);
+          setActivePhoto(false);
+        });
+      }
+      if (tabSurpriseBtn) {
+        tabSurpriseBtn.addEventListener("click", () => {
+          tactileFX.vibrate(8);
+          tactileFX.playPaperSnap();
+          if (cardEl && cardEl.classList.contains("is-flipped")) setFlipped(false);
+          setActivePhoto(true);
+        });
+      }
+
+      // ФАЗА 2 -> 3: Физический срыв красной пломбы-ленты на обороте Polaroid
+      function unlockPlotTwist(withEffects) {
+        isTwistUnlocked = true;
+        saveState();
+
+        if (peelStripEl) {
+          peelStripEl.classList.add("is-animating", "is-torn");
+        }
+        if (peelLabelEl) {
+          peelLabelEl.textContent = "✅ Пломба сорвана! Второй кадр открыт";
+        }
+        if (flipCalloutEl) flipCalloutEl.classList.remove("is-visible");
+        if (flipFrontBtn) flipFrontBtn.textContent = "На оборот ↻";
+
+        widgetEl.classList.add("is-twist-unlocked");
+        updateTempUI(1);
+        if (stepPillEl) {
+          stepPillEl.textContent = isTicketActivated
+            ? "06 · Билет активирован"
+            : (isVaultOpened ? "05 · Покрути Золотой билет!" : (isBuilderOpened ? "04 · Собери свой десерт" : "04 · Тайное предупреждение"));
+        }
+
+        if (withEffects) {
+          tactileFX.vibrate([18, 28, 36]);
+          playChimeSound(true);
+          if (peelTrackEl && typeof window.spawnTapBurst === "function") {
+            const r = peelTrackEl.getBoundingClientRect();
+            window.spawnTapBurst(r.left + r.width * 0.7, r.top + r.height / 2, "finale");
+          }
+
+          setTimeout(() => {
+            if (cardEl) cardEl.classList.remove("is-flipped");
+            setTimeout(() => {
+              triggerFlash();
+              setActivePhoto(true);
+              if (frameSwitcherEl) frameSwitcherEl.classList.add("is-visible");
+              if (finaleCardEl) finaleCardEl.classList.add("is-shown");
+              if (replayBtnEl) replayBtnEl.classList.remove("is-hidden");
+              if (typeof launchGoldenFireworks === "function") {
+                launchGoldenFireworks();
+              }
+            }, 340);
+          }, 420);
+        } else {
+          if (cardEl) cardEl.classList.remove("is-flipped");
+          setActivePhoto(true);
+          if (frameSwitcherEl) frameSwitcherEl.classList.add("is-visible");
+          if (finaleCardEl) finaleCardEl.classList.add("is-shown");
+          if (replayBtnEl) replayBtnEl.classList.remove("is-hidden");
+        }
+      }
+
+      if (peelTrackEl && peelStripEl) {
+        peelTrackEl.addEventListener("pointerdown", (e) => {
+          if (isTwistUnlocked) return;
+          e.preventDefault();
+          e.stopPropagation();
+          try { peelTrackEl.setPointerCapture(e.pointerId); } catch (_) {}
+          isPeeling = true;
+          peelStartX = e.clientX;
+          peelProgress = 0;
+          lastPeelStep = 0;
+          peelStripEl.classList.remove("is-animating");
+          tactileFX.vibrate(8);
+          tactileFX.playPaperSnap();
+        });
+
+        peelTrackEl.addEventListener("pointermove", (e) => {
+          if (!isPeeling || isTwistUnlocked) return;
+          const rect = peelTrackEl.getBoundingClientRect();
+          const dx = Math.max(0, e.clientX - peelStartX);
+          const maxDrag = Math.max(120, rect.width * 0.78);
+          peelProgress = Math.min(1, dx / maxDrag);
+
+          const shiftPct = peelProgress * 100;
+          const tiltDeg = peelProgress * 3.5;
+          peelStripEl.style.transform = `translateX(${shiftPct.toFixed(1)}%) rotate(${tiltDeg.toFixed(1)}deg)`;
+
+          const step = Math.floor(peelProgress * 6);
+          if (step > lastPeelStep) {
+            lastPeelStep = step;
+            tactileFX.vibrate(9);
+            tactileFX.playPaperSnap();
+          }
+
+          if (peelProgress >= 0.84) {
+            isPeeling = false;
+            unlockPlotTwist(true);
+          }
+        });
+
+        const endPeel = () => {
+          if (!isPeeling || isTwistUnlocked) return;
+          isPeeling = false;
+          if (peelProgress >= 0.72) {
+            unlockPlotTwist(true);
+          } else {
+            peelStripEl.classList.add("is-animating");
+            peelStripEl.style.transform = "translateX(0%) rotate(0deg)";
+            if (peelLabelEl) {
+              peelLabelEl.textContent = "Потяни ленту до самого правого края ➔";
+            }
+          }
+        };
+
+        peelTrackEl.addEventListener("pointerup", endPeel);
+        peelTrackEl.addEventListener("pointercancel", endPeel);
+      }
+
+      // ФАЗА 3.5 -> 4: ИНТРИГУЮЩЕЕ «НАСТОРАЖИВАНИЕ» -> ОТКРЫТИЕ КОНСТРУКТОРА ДЕСЕРТА
+      function openDessertBuilder(withEffects) {
+        isBuilderOpened = true;
+        isSuspenseRunning = false;
+        saveState();
+
+        if (suspenseBoxEl) suspenseBoxEl.classList.add("is-hidden");
+        if (builderBoxEl) builderBoxEl.classList.add("is-open");
+        if (stepPillEl) stepPillEl.textContent = "04 · Собери свой десерт";
+        syncRecipeUI();
+
+        if (withEffects) {
+          playChimeSound(false);
+          tactileFX.vibrate([16, 26, 20]);
+        }
+      }
+
+      // ФАЗА 4 -> 5: ПОЯВЛЕНИЕ ПОЛНОСТЬЮ 3D-ВРАЩАЕМОГО ЗОЛОТОГО БИЛЕТА С РЕЦЕПТОМ НИКИ
+      function openGoldenTicketVault(withEffects) {
+        isBuilderOpened = true;
+        isVaultOpened = true;
+        isSuspenseRunning = false;
+        saveState();
+        syncRecipeUI();
+
+        if (suspenseBoxEl) suspenseBoxEl.classList.add("is-hidden");
+        if (builderBoxEl) builderBoxEl.classList.remove("is-open");
+        if (ticketVaultEl) ticketVaultEl.classList.add("is-open");
+        if (stepPillEl) {
+          stepPillEl.textContent = isTicketActivated ? "06 · Билет активирован" : "05 · Покрути Золотой билет!";
+        }
+
+        if (withEffects) {
+          ticketRotX = 12;
+          ticketRotY = -220;
+          ticketVelX = 0;
+          ticketVelY = 14.5;
+          playChimeSound(true);
+          tactileFX.vibrate([25, 35, 55]);
+          if (ticketStageEl && typeof window.spawnTapBurst === "function") {
+            const r = ticketStageEl.getBoundingClientRect();
+            window.spawnTapBurst(r.left + r.width / 2, r.top + r.height / 2, "finale");
+          }
+          if (typeof launchGoldenFireworks === "function") {
+            launchGoldenFireworks();
+          }
+        } else {
+          ticketRotX = 6;
+          ticketRotY = -12;
+          ticketVelX = 0;
+          ticketVelY = 0;
+        }
+        applyTicketTransform();
+        startTicketLoop();
+      }
+
+      if (suspenseBtnEl) {
+        suspenseBtnEl.addEventListener("click", () => {
+          if (isSuspenseRunning || isBuilderOpened || isVaultOpened) return;
+          isSuspenseRunning = true;
+          suspenseBtnEl.disabled = true;
+          suspenseBtnEl.textContent = "🤫 Тише… не моргай…";
+          if (suspenseMeterEl) suspenseMeterEl.classList.add("is-active");
+
+          const beats = [
+            { ms: 0, pct: 26, text: "Проверяю, точно ли перед экраном любимая Ника… 👀", freq: 240, vib: [28, 70, 18] },
+            { ms: 850, pct: 58, text: "Ставлю чайник на ароматный чай с жасмином… 🍵🌸", freq: 330, vib: [28, 60, 22] },
+            { ms: 1700, pct: 86, text: "Открываю домашнюю новогоднюю кондитерскую: 3… 2… 1… ✨", freq: 460, vib: [32, 45, 32] },
+            { ms: 2500, pct: 100, text: "ГОТОВО! Теперь выбирай, что я для тебя приготовлю! ⛄🍪", freq: 620, vib: [40] }
+          ];
+
+          beats.forEach((b) => {
+            const tid = setTimeout(() => {
+              if (suspenseBarFillEl) suspenseBarFillEl.style.width = `${b.pct}%`;
+              if (suspenseStatusEl) suspenseStatusEl.textContent = b.text;
+              tactileFX.vibrate(b.vib);
+              tactileFX.playTick(b.freq, 0.06, 0.045);
+            }, b.ms);
+            suspenseTimers.push(tid);
+          });
+
+          const finalTid = setTimeout(() => {
+            openDessertBuilder(true);
+          }, 2750);
+          suspenseTimers.push(finalTid);
+        });
+      }
+
+      // ФАЗА 5 -> 6: Удержание печати 1 секунду под 3D билетом
+      function cancelPrizeHold() {
+        if (prizeHoldRaf) {
+          cancelAnimationFrame(prizeHoldRaf);
+          prizeHoldRaf = null;
+        }
+        if (holdPrizeBtn && !isTicketActivated) {
+          holdPrizeBtn.classList.remove("is-holding");
+          if (holdPrizeFillEl) holdPrizeFillEl.style.width = "0%";
+          if (holdPrizeTextEl) holdPrizeTextEl.textContent = "🔥 Удержи 1 секунду, чтобы активировать билет!";
+        }
+        lastPrizeTickStep = -1;
+      }
+
+      function activatePrizeTicket(withEffects) {
+        isTicketActivated = true;
+        saveState();
+        syncRecipeUI();
+        if (prizeHoldRaf) {
+          cancelAnimationFrame(prizeHoldRaf);
+          prizeHoldRaf = null;
+        }
+        if (holdPrizeBtn) {
+          holdPrizeBtn.classList.remove("is-holding");
+          holdPrizeBtn.classList.add("is-activated");
+        }
+        if (holdPrizeFillEl) holdPrizeFillEl.style.width = "100%";
+        if (holdPrizeTextEl) holdPrizeTextEl.textContent = "✅ Золотой билет активирован!";
+        if (ticketCodeEl) ticketCodeEl.classList.add("is-shown");
+        if (stepPillEl) stepPillEl.textContent = "06 · Билет активирован";
+
+        if (withEffects) {
+          playStampSound();
+          tactileFX.vibrate([24, 30, 48]);
+          ticketVelY = 16;
+          ticketVelX = 2.5;
+          if (holdPrizeBtn && typeof window.spawnTapBurst === "function") {
+            const r = holdPrizeBtn.getBoundingClientRect();
+            window.spawnTapBurst(r.left + r.width / 2, r.top + r.height / 2, "finale");
+          }
+          if (typeof launchGoldenFireworks === "function") {
+            launchGoldenFireworks();
+          }
+        }
+      }
+
+      function stepPrizeHold(ts) {
+        if (isTicketActivated) return;
+        const ratio = Math.min(1, (ts - prizeHoldStartTs) / PRIZE_HOLD_MS);
+        if (holdPrizeFillEl) holdPrizeFillEl.style.width = `${Math.round(ratio * 100)}%`;
+
+        const tickStep = Math.floor(ratio * 5);
+        if (tickStep > lastPrizeTickStep && tickStep < 5) {
+          lastPrizeTickStep = tickStep;
+          tactileFX.vibrate(10);
+          tactileFX.playTick(320 + tickStep * 95, 0.04, 0.032);
+        }
+
+        if (ratio >= 1) {
+          activatePrizeTicket(true);
+          return;
+        }
+        prizeHoldRaf = requestAnimationFrame(stepPrizeHold);
+      }
+
+      if (holdPrizeBtn) {
+        holdPrizeBtn.addEventListener("pointerdown", (e) => {
+          if (isTicketActivated) return;
+          e.preventDefault();
+          try { holdPrizeBtn.setPointerCapture(e.pointerId); } catch (_) {}
+          prizeHoldStartTs = performance.now();
+          lastPrizeTickStep = -1;
+          holdPrizeBtn.classList.add("is-holding");
+          if (holdPrizeTextEl) holdPrizeTextEl.textContent = "Нагреваем золотую печать… ✨";
+          prizeHoldRaf = requestAnimationFrame(stepPrizeHold);
+        });
+
+        holdPrizeBtn.addEventListener("pointerup", cancelPrizeHold);
+        holdPrizeBtn.addEventListener("pointercancel", cancelPrizeHold);
+      }
+
+      function resetRound() {
+        stopWarmLoop();
+        cancelPrizeHold();
+        clearSuspenseTimers();
+        stopTicketLoop();
+
+        isDeveloped = false;
+        isTwistUnlocked = false;
+        isBuilderOpened = false;
+        isVaultOpened = false;
+        isTicketActivated = false;
+        isPeeling = false;
+        peelProgress = 0;
+
+        drawInitialFrostLayer();
+        frostCanvas.classList.remove("is-cleared");
+        widgetEl.classList.remove("is-twist-unlocked");
+        if (cardEl) {
+          cardEl.classList.remove("is-flipped", "is-tilting");
+          cardEl.style.transform = "";
+        }
+        setActivePhoto(false);
+        if (photoHintEl) photoHintEl.classList.remove("is-hidden");
+        if (heatBarWrapEl) heatBarWrapEl.classList.remove("is-hidden");
+        if (captionEl) {
+          captionEl.textContent = "Замёрзший кадр · 00:15…";
+          captionEl.classList.remove("is-revealed");
+        }
+        if (flipFrontBtn) {
+          flipFrontBtn.textContent = "Перевернуть ↻";
+          flipFrontBtn.classList.remove("is-visible");
+        }
+        if (flipCalloutEl) flipCalloutEl.classList.remove("is-visible");
+        if (frameSwitcherEl) frameSwitcherEl.classList.remove("is-visible");
+        if (peelStripEl) {
+          peelStripEl.classList.remove("is-animating", "is-torn");
+          peelStripEl.style.transform = "translateX(0%) rotate(0deg)";
+        }
+        if (peelLabelEl) peelLabelEl.textContent = "✂️ Потяни ленту вправо, чтобы сорвать пломбу";
+        if (stepPillEl) stepPillEl.textContent = "01 · Согрей снимок";
+        if (finaleCardEl) finaleCardEl.classList.remove("is-shown");
+
+        if (suspenseBoxEl) suspenseBoxEl.classList.remove("is-hidden");
+        if (suspenseBtnEl) {
+          suspenseBtnEl.disabled = false;
+          suspenseBtnEl.textContent = "👀 Да, я готова… открыть правду";
+        }
+        if (suspenseMeterEl) suspenseMeterEl.classList.remove("is-active");
+        if (suspenseBarFillEl) suspenseBarFillEl.style.width = "0%";
+        if (suspenseStatusEl) suspenseStatusEl.textContent = "Снимаем гриф секретности…";
+
+        if (builderBoxEl) builderBoxEl.classList.remove("is-open");
+        if (ticketVaultEl) ticketVaultEl.classList.remove("is-open");
+        if (holdPrizeBtn) {
+          holdPrizeBtn.classList.remove("is-holding", "is-activated");
+        }
+        if (holdPrizeFillEl) holdPrizeFillEl.style.width = "0%";
+        if (holdPrizeTextEl) holdPrizeTextEl.textContent = "🔥 Удержи 1 секунду, чтобы активировать билет!";
+        if (ticketCodeEl) ticketCodeEl.classList.remove("is-shown");
+        if (replayBtnEl) replayBtnEl.classList.add("is-hidden");
+
+        syncRecipeUI();
+        updateTempUI(0);
+      }
+
+      if (replayBtnEl) {
+        replayBtnEl.addEventListener("click", () => {
+          tactileFX.vibrate(10);
+          playChimeSound(false);
+          resetRound();
+        });
+      }
+
+      function configure(isVisible) {
+        widgetEl.classList.toggle("is-active", Boolean(isVisible));
+        if (!isVisible) {
+          cleanup();
+          return;
+        }
+
+        const saved = loadState();
+        if (saved.recipe && typeof saved.recipe === "object") {
+          Object.keys(recipe).forEach((k) => {
+            if (saved.recipe[k] && RECIPE_DICT[k] && RECIPE_DICT[k][saved.recipe[k]]) {
+              recipe[k] = saved.recipe[k];
+            }
+          });
+        }
+
+        if (saved.twist) {
+          resetRound();
+          finishDevelopment(false);
+          unlockPlotTwist(false);
+          if (saved.vault) {
+            openGoldenTicketVault(false);
+          } else if (saved.builder) {
+            openDessertBuilder(false);
+          }
+          if (saved.ticket) {
+            activatePrizeTicket(false);
+          }
+        } else {
+          resetRound();
+        }
+      }
+
+      function cleanup() {
+        stopWarmLoop();
+        cancelPrizeHold();
+        clearSuspenseTimers();
+        stopTicketLoop();
+        isPeeling = false;
+        isDraggingTicket = false;
       }
 
       return { configure, cleanup };
@@ -16227,7 +19518,7 @@ ${
         pointerY = e.clientY;
         pointerActiveUntil = performance.now() + 360;
         const target = e.target;
-        const isInputOrInteractive = target && target.closest && target.closest("input, textarea, .uv-desk-stage, .receipt-scrap, .safe-key-btn, .advent-window, .hud-atmo-btn");
+        const isInputOrInteractive = target && target.closest && target.closest("input, textarea, .uv-desk-stage, .receipt-scrap, .safe-key-btn, .advent-window, .hud-atmo-btn, .p5-photo-frame, .p5-peel-track, .p5-3d-ticket-stage, .p5-hold-prize-btn, .p5-opt-btn, .p5-seal-recipe-btn, .p5-copy-order-btn");
         if (!isInputOrInteractive) {
           const atmo = typeof atmosphereController !== "undefined" ? atmosphereController.getModeId() : "night";
           spawnTapBurst(e.clientX, e.clientY, atmo === "cozy" ? "ember" : atmo === "blizzard" ? "frost" : "snow");
