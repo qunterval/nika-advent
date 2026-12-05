@@ -19824,5 +19824,857 @@ ${
       initSantaProofAndUpdateLetter();
     });
   </script>
+<!-- ==================== ДЕНЬ 6: ЗВЁЗДОЧКА И МАРКО (УЛ. МАЯКОВСКОГО, 60) ==================== -->
+<style>
+  #day6-star-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    background:
+      radial-gradient(circle at 50% 15%, rgba(255, 77, 141, 0.25) 0%, transparent 55%),
+      radial-gradient(circle at 50% 85%, rgba(124, 58, 237, 0.25) 0%, transparent 55%),
+      rgba(9, 11, 30, 0.95);
+    font-family: var(--font-sans, 'Nunito', sans-serif);
+    color: #fff8f0;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+  #day6-star-modal.d6-open {
+    display: flex;
+    opacity: 1;
+  }
+
+  .d6-card {
+    position: relative;
+    width: min(95vw, 520px);
+    max-height: 92dvh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    border-radius: 24px;
+    padding: 20px 18px 22px;
+    background: linear-gradient(165deg, #16183d 0%, #1f1747 52%, #12122e 100%);
+    border: 2.5px solid #ffd166;
+    box-shadow:
+      0 0 0 4px rgba(255, 77, 141, 0.28),
+      0 24px 60px rgba(0, 0, 0, 0.8),
+      inset 0 0 32px rgba(255, 209, 102, 0.1);
+    text-align: center;
+  }
+
+  .d6-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .d6-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(255, 77, 141, 0.2);
+    border: 1.5px solid rgba(255, 133, 179, 0.65);
+    color: #ffd6e7;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .d6-top-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .d6-icon-btn {
+    appearance: none;
+    cursor: pointer;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 209, 102, 0.55);
+    background: rgba(15, 18, 48, 0.85);
+    color: #fff4d2;
+    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.16s ease, background 0.18s ease;
+  }
+  .d6-icon-btn:active { transform: scale(0.92); }
+
+  .d6-step { display: none; animation: d6FadeIn 0.4s ease forwards; }
+  .d6-step.d6-active { display: block; }
+  @keyframes d6FadeIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Экран 0: Наушники */
+  .d6-headphones-badge {
+    width: 84px;
+    height: 84px;
+    margin: 8px auto 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 77, 141, 0.38) 0%, rgba(124, 58, 237, 0.18) 70%);
+    border: 2.5px solid #ff70a6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.4rem;
+    box-shadow: 0 0 28px rgba(255, 77, 141, 0.45);
+    animation: d6Pulse 2s ease-in-out infinite;
+  }
+  @keyframes d6Pulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(255, 77, 141, 0.4); }
+    50% { transform: scale(1.06); box-shadow: 0 0 34px rgba(255, 209, 102, 0.65); }
+  }
+
+  .d6-title {
+    font-family: var(--font-display, Georgia, serif);
+    font-size: clamp(1.45rem, 5vw, 1.9rem);
+    font-weight: 700;
+    color: #fff6dc;
+    line-height: 1.18;
+    margin-bottom: 10px;
+    text-shadow: 0 2px 12px rgba(255, 77, 141, 0.35);
+  }
+  .d6-sub {
+    font-size: 0.93rem;
+    line-height: 1.5;
+    color: #d8d4f2;
+    margin-bottom: 18px;
+  }
+
+  /* Кадр мультика */
+  .d6-frame-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 3px solid #100c24;
+    box-shadow:
+      0 0 0 2.5px #ffd166,
+      0 12px 28px rgba(0, 0, 0, 0.55);
+    margin-bottom: 14px;
+    background: #0d0f2b;
+  }
+  .d6-frame-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    animation: d6KenBurns 14s ease-in-out infinite alternate;
+  }
+  @keyframes d6KenBurns {
+    from { transform: scale(1); }
+    to { transform: scale(1.06); }
+  }
+  .d6-year-tag {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(16, 12, 36, 0.85);
+    border: 1.5px solid #ffd166;
+    color: #ffd166;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+  .d6-track-tag {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(16, 12, 36, 0.78);
+    border: 1px solid rgba(255, 112, 166, 0.55);
+    color: #ffd6e7;
+    font-size: 0.68rem;
+    font-weight: 700;
+  }
+
+  .d6-dialogue {
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgba(11, 13, 36, 0.78);
+    border: 1.5px solid rgba(255, 209, 102, 0.35);
+    font-size: 0.92rem;
+    line-height: 1.48;
+    color: #f6f2ff;
+    margin-bottom: 12px;
+    text-align: left;
+  }
+  .d6-question {
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: #ffd166;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 9px;
+  }
+
+  .d6-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .d6-choice-btn {
+    appearance: none;
+    cursor: pointer;
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 13px;
+    border: 1.6px solid rgba(255, 112, 166, 0.5);
+    background: linear-gradient(135deg, rgba(44, 28, 86, 0.9) 0%, rgba(28, 22, 66, 0.95) 100%);
+    color: #fff6fa;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-align: left;
+    line-height: 1.32;
+    transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+    touch-action: manipulation;
+  }
+  .d6-choice-btn:hover {
+    border-color: #ffd166;
+    background: linear-gradient(135deg, rgba(72, 36, 118, 0.95) 0%, rgba(44, 28, 86, 0.98) 100%);
+    transform: translateY(-1px);
+  }
+  .d6-choice-btn.d6-picked {
+    border-color: #ffd166;
+    background: linear-gradient(135deg, #ff4d8d 0%, #b8245c 100%);
+    color: #ffffff;
+    box-shadow: 0 6px 18px rgba(255, 77, 141, 0.38);
+  }
+  .d6-choice-btn:disabled:not(.d6-picked) {
+    opacity: 0.42;
+    cursor: default;
+  }
+
+  .d6-reaction {
+    display: none;
+    padding: 11px 13px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, rgba(255, 209, 102, 0.16) 0%, rgba(255, 77, 141, 0.16) 100%);
+    border: 1.5px dashed #ffd166;
+    color: #fff3cc;
+    font-size: 0.88rem;
+    font-weight: 700;
+    line-height: 1.42;
+    margin-bottom: 14px;
+    animation: d6FadeIn 0.3s ease forwards;
+  }
+  .d6-reaction.d6-show { display: block; }
+
+  .d6-primary-btn {
+    appearance: none;
+    cursor: pointer;
+    width: 100%;
+    padding: 13px 22px;
+    border-radius: 999px;
+    border: 2px solid #fff3c4;
+    background: linear-gradient(135deg, #ff5d9e 0%, #e62e6b 55%, #b81d52 100%);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.96rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    box-shadow: 0 8px 24px rgba(230, 46, 107, 0.45), inset 0 1.5px 0 rgba(255, 255, 255, 0.35);
+    transition: transform 0.16s ease, box-shadow 0.2s ease;
+    touch-action: manipulation;
+  }
+  .d6-primary-btn:hover { transform: translateY(-2px); }
+  .d6-primary-btn:active { transform: scale(0.97); }
+  .d6-primary-btn.d6-gold {
+    background: linear-gradient(135deg, #fff2be 0%, #ffd166 52%, #f59e0b 100%);
+    color: #4a1c06;
+    box-shadow: 0 8px 24px rgba(255, 209, 102, 0.42);
+  }
+  .d6-hidden { display: none !important; }
+
+  /* Сцена 4: Двойной скан Кровавой Луны */
+  .d6-moon-orb {
+    width: 78px;
+    height: 78px;
+    margin: 4px auto 12px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ff99b8 0%, #e11d48 52%, #7f1d1d 100%);
+    box-shadow: 0 0 32px rgba(225, 29, 72, 0.72), 0 0 64px rgba(255, 77, 141, 0.35);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .d6-moon-orb.d6-charging {
+    transform: scale(1.14);
+    box-shadow: 0 0 46px rgba(255, 77, 141, 0.95), 0 0 84px rgba(255, 209, 102, 0.7);
+  }
+
+  .d6-scanners-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 14px 0 14px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .d6-scan-pad {
+    position: relative;
+    padding: 18px 10px;
+    border-radius: 20px;
+    background: rgba(12, 15, 42, 0.85);
+    border: 2px dashed rgba(255, 112, 166, 0.55);
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+  }
+  .d6-scan-pad.d6-marco { border-color: rgba(255, 209, 102, 0.55); }
+  .d6-scan-pad.d6-held {
+    transform: scale(0.96);
+    border-style: solid;
+    border-color: #ffd166;
+    background: radial-gradient(circle, rgba(255, 77, 141, 0.42) 0%, rgba(30, 20, 68, 0.92) 100%);
+    box-shadow: 0 0 26px rgba(255, 77, 141, 0.65);
+  }
+  .d6-scan-icon { font-size: 2.1rem; display: block; margin-bottom: 6px; }
+  .d6-scan-name { font-size: 0.86rem; font-weight: 800; color: #fff6dc; display: block; }
+  .d6-scan-role { font-size: 0.72rem; color: #f9a8d4; font-weight: 700; display: block; margin-top: 2px; }
+
+  .d6-scan-progress-wrap {
+    width: 100%;
+    height: 12px;
+    border-radius: 999px;
+    background: rgba(8, 10, 28, 0.9);
+    border: 1.5px solid rgba(255, 209, 102, 0.45);
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .d6-scan-progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ff4d8d 0%, #ffd166 55%, #fff9d6 100%);
+    box-shadow: 0 0 14px rgba(255, 209, 102, 0.85);
+    transition: width 0.08s linear;
+  }
+  .d6-scan-status {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #ffe8a3;
+    min-height: 1.4em;
+  }
+
+  /* Финал: Ачивка + Письмо + Осколок портала + Конверт */
+  .d6-flash-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: radial-gradient(circle, #fff9e6 0%, #ff70a6 60%, #7c3aed 100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s ease;
+  }
+  .d6-flash-overlay.d6-boom { opacity: 0.92; }
+
+  .d6-achieve-banner {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #fff3c4 0%, #ffd166 100%);
+    color: #4d1c06;
+    font-size: 0.76rem;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    box-shadow: 0 6px 20px rgba(255, 209, 102, 0.45);
+    margin-bottom: 12px;
+  }
+  .d6-final-letter {
+    padding: 15px 16px;
+    border-radius: 16px;
+    background: rgba(255, 250, 240, 0.96);
+    color: #3d1c0a;
+    border: 2px solid #ffd166;
+    font-family: var(--font-display, Georgia, serif);
+    font-size: 1.08rem;
+    font-weight: 600;
+    line-height: 1.52;
+    text-align: left;
+    margin-bottom: 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+  .d6-final-sign {
+    margin-top: 8px;
+    text-align: right;
+    font-family: var(--font-script, cursive);
+    font-size: 1.4rem;
+    color: #b81d52;
+  }
+
+  /* Осколок портала + Запечатанный конверт */
+  .d6-portal-box {
+    padding: 14px 15px;
+    border-radius: 16px;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(255, 77, 141, 0.28) 0%, transparent 65%),
+      linear-gradient(160deg, #1b1138 0%, #2a144d 100%);
+    border: 1.8px solid #ff70a6;
+    box-shadow: 0 0 24px rgba(255, 77, 141, 0.32);
+    margin-bottom: 14px;
+    text-align: center;
+  }
+  .d6-portal-kicker {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #ffd166;
+    margin-bottom: 6px;
+  }
+  .d6-shards-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 8px 0 10px;
+  }
+  .d6-shard {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    border: 1.5px dashed rgba(255, 255, 255, 0.28);
+    background: rgba(10, 10, 28, 0.65);
+    opacity: 0.45;
+  }
+  .d6-shard.d6-unlocked {
+    opacity: 1;
+    border: 2px solid #ffd166;
+    background: linear-gradient(135deg, #ff4d8d 0%, #9333ea 100%);
+    box-shadow: 0 0 18px rgba(255, 77, 141, 0.75);
+    animation: d6Pulse 2.2s ease-in-out infinite;
+  }
+  .d6-sealed-envelope {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(12, 10, 30, 0.72);
+    border: 1.4px dashed rgba(255, 209, 102, 0.6);
+    font-size: 0.82rem;
+    line-height: 1.42;
+    color: #fce7f3;
+  }
+  .d6-sealed-envelope strong { color: #ffd166; }
+</style>
+
+<div id="day6-flash" class="d6-flash-overlay" aria-hidden="true"></div>
+<audio id="day6-audio" src="day6-track.mp3" preload="auto" loop></audio>
+
+<div id="day6-star-modal" role="dialog" aria-modal="true" aria-label="День 6 — Наша история">
+  <div class="d6-card">
+    <div class="d6-topbar">
+      <span class="d6-pill" id="d6-stage-pill">✨ 6 декабря · Серия 1</span>
+      <div class="d6-top-controls">
+        <button type="button" class="d6-icon-btn" id="d6-mute-btn" title="Звук">🔊</button>
+        <button type="button" class="d6-icon-btn" id="d6-close-x" title="Закрыть">✕</button>
+      </div>
+    </div>
+
+    <!-- ШАГ 0: НАУШНИКИ -->
+    <div class="d6-step d6-active" id="d6-step-0">
+      <div class="d6-headphones-badge">🎧</div>
+      <h2 class="d6-title">Сначала надень наушники</h2>
+      <p class="d6-sub">
+        Внутри 6-го окошка спрятана маленькая серия мультика про нас с тобой —
+        и трек, который ты хотела послушать в хорошем звуке.<br><br>
+        Как будешь готова — жми кнопку ✨
+      </p>
+      <button type="button" class="d6-primary-btn d6-gold" id="d6-start-btn">
+        Я в наушниках — поехали 🎧
+      </button>
+    </div>
+
+    <!-- ШАГ 1: СЦЕНА 1 (2019, 12 ЛЕТ) -->
+    <div class="d6-step" id="d6-step-1">
+      <div class="d6-frame-wrap">
+        <img class="d6-frame-img" src="day6-1.jpg" alt="2019 — ул. Маяковского 60" />
+        <span class="d6-year-tag">☀️ Лето 2019 · Нам по 12</span>
+        <span class="d6-track-tag">🎵 днями и ночами</span>
+      </div>
+      <div class="d6-dialogue">
+        Улица <b>Маяковского, 60</b>. Ты гуляешь с подругой, обожаешь «Звёздочку» и ещё не знаешь, что сейчас из калитки выйдет твой «Марко» — пухленький пацан с чёлкой набок…
+      </div>
+      <div class="d6-question">Твоя самая первая мысль в ту секунду?</div>
+      <div class="d6-choices" data-step="1">
+        <button type="button" class="d6-choice-btn" data-reply="Сердечки на щёчках загорелись моментально. Марко с Маяковского, 60 официально прошёл кастинг ✨">
+          💖 «Ого, какой милый с этой чёлкой, забираю!»
+        </button>
+        <button type="button" class="d6-choice-btn" data-reply="Спойлер: он дико стеснялся, но изо всех сил делал вид, что всё под контролем 😎">
+          😎 «Выглядит как главный босс улицы, надо познакомиться»
+        </button>
+        <button type="button" class="d6-choice-btn" data-reply="100% пророчество! Но именно с этого всё и началось 😉">
+          ⚡ «Спорю, мы будем жёстко бесить друг друга пару лет»
+        </button>
+      </div>
+      <div class="d6-reaction" id="d6-react-1"></div>
+      <button type="button" class="d6-primary-btn d6-hidden" id="d6-next-1">Дальше →</button>
+    </div>
+
+    <!-- ШАГ 2: СЦЕНА 2 (ССОРЫ) -->
+    <div class="d6-step" id="d6-step-2">
+      <div class="d6-frame-wrap">
+        <img class="d6-frame-img" src="day6-2.jpg" alt="Эра ссор и бесилова" />
+        <span class="d6-year-tag" id="d6-year-ticker">⚡ 2020 → 2023</span>
+      </div>
+      <div class="d6-dialogue">
+        Потом пошла классика: вечные споры, обидки, надутые щёки и гром с молниями у того же забора. Мы делали вид, что бесим друг друга — но почему-то всё равно постоянно оказывались рядом.
+      </div>
+      <div class="d6-question">Честно: кто был виноват в тех ссорах?</div>
+      <div class="d6-choices" data-step="2">
+        <button type="button" class="d6-choice-btn" data-reply="Ладно, сдаюсь: я просто не знал, как ещё привлечь внимание своей Звёздочки 😅">
+          😤 «Конечно Лёша, он первый всегда начинал!»
+        </button>
+        <button type="button" class="d6-choice-btn" data-reply="Именно! Даже за тучами ссор между нами всё равно летало то самое сердечко 💗">
+          🙈 «Мы оба были упёртые, просто скрывали симпатию»
+        </button>
+        <button type="button" class="d6-choice-btn" data-reply="Лучший сюжетный поворот во всём сериале — 2024 год всё изменил ✨">
+          🌟 «Главное, что в 2024-м мозги наконец встали на место»
+        </button>
+      </div>
+      <div class="d6-reaction" id="d6-react-2"></div>
+      <button type="button" class="d6-primary-btn d6-hidden" id="d6-next-2">Перенестись в 2024 →</button>
+    </div>
+
+    <!-- ШАГ 3: СЦЕНА 3 (18 И 19) -->
+    <div class="d6-step" id="d6-step-3">
+      <div class="d6-frame-wrap">
+        <img class="d6-frame-img" src="day6-3.jpg" alt="2024 — Сейчас" />
+        <span class="d6-year-tag">❄️ 2024 → Сейчас · 18 и 19</span>
+      </div>
+      <div class="d6-dialogue">
+        Прошли годы. Та же улица <b>Маяковского, 60</b> — только теперь зима, гирлянды, и мы уже взрослые. 18 и 19. Тот 12-летний пацан с чёлкой набок всё-таки дождался свою Звёздочку.
+      </div>
+      <button type="button" class="d6-primary-btn d6-gold" id="d6-to-scan-btn">
+        Запустить Бал Кровавой Луны 🌙
+      </button>
+    </div>
+
+    <!-- ШАГ 4: ДВОЙНОЙ СКАН ВДВОЁМ -->
+    <div class="d6-step" id="d6-step-4">
+      <div class="d6-moon-orb" id="d6-moon"></div>
+      <h2 class="d6-title">Бал Кровавой Луны</h2>
+      <p class="d6-sub" style="margin-bottom: 8px;">
+        Делаем вместе прямо сейчас: приложите <b>оба пальца одновременно</b> и держите 3 секунды, чтобы связать 2019 и 2026!
+      </p>
+      <div class="d6-scanners-row">
+        <div class="d6-scan-pad d6-star" id="d6-pad-star">
+          <span class="d6-scan-icon">⭐</span>
+          <span class="d6-scan-name">Ника</span>
+          <span class="d6-scan-role">Звёздочка</span>
+        </div>
+        <div class="d6-scan-pad d6-marco" id="d6-pad-marco">
+          <span class="d6-scan-icon">❤️</span>
+          <span class="d6-scan-name">Лёша</span>
+          <span class="d6-scan-role">Марко</span>
+        </div>
+      </div>
+      <div class="d6-scan-progress-wrap">
+        <div class="d6-scan-progress-fill" id="d6-scan-fill"></div>
+      </div>
+      <div class="d6-scan-status" id="d6-scan-status">Жду оба пальца на экране…</div>
+    </div>
+
+    <!-- ШАГ 5: ФИНАЛ (АЧИВКА + ПИСЬМО + ОСКОЛОК ПОРТАЛА + КОНВЕРТ) -->
+    <div class="d6-step" id="d6-step-5">
+      <div class="d6-achieve-banner">🏆 АЧИВКА: Связаны с Маяковского, 60</div>
+      <div class="d6-final-letter">
+        Ника, я правда иногда в шоке от того, какой путь мы прошли — от 12-летних детей у того самого забора, которые то смеялись, то бесили друг друга, до того, что сейчас нам 18 и 19, и ты сидишь рядом со мной.
+        <br><br>
+        Спасибо, что тогда увидела во мне своего «Марко» и что сейчас ты рядом — днями и ночами. Я очень тебя люблю.
+        <div class="d6-final-sign">Твой Лёша ❤️</div>
+      </div>
+
+      <div class="d6-portal-box">
+        <div class="d6-portal-kicker">✂️ Ножницы измерений · Осколок портала 1 из 3</div>
+        <div class="d6-shards-row">
+          <div class="d6-shard d6-unlocked" title="Осколок 1 получен">💎</div>
+          <div class="d6-shard" title="Спрятан в следующих днях">🔒</div>
+          <div class="d6-shard" title="Спрятан в следующих днях">🔒</div>
+        </div>
+        <div class="d6-sealed-envelope">
+          ✉️ <strong>Запечатанное обещание Кровавой Луны</strong><br>
+          Портал в наш следующий большой сюрприз только начал открываться. Продолжение истории и твой будущий подарок спрятаны дальше в декабрьских окошках — просто запомни этот вечер ✨
+        </div>
+      </div>
+
+      <button type="button" class="d6-primary-btn d6-gold" id="d6-finish-btn">
+        Вернуться к домику 🎄
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const modal = document.getElementById('day6-star-modal');
+  const audio = document.getElementById('day6-audio');
+  const flash = document.getElementById('day6-flash');
+  const stagePill = document.getElementById('d6-stage-pill');
+  const muteBtn = document.getElementById('d6-mute-btn');
+  const closeX = document.getElementById('d6-close-x');
+  const finishBtn = document.getElementById('d6-finish-btn');
+
+  let fadeTimer = null;
+  let pausedBgAudios = [];
+  let isMuted = false;
+
+  // Плавное изменение громкости трека
+  function fadeAudio(targetVol, durationMs, onDone) {
+    if (fadeTimer) clearInterval(fadeTimer);
+    const steps = 30;
+    const stepTime = Math.max(15, durationMs / steps);
+    const startVol = audio.volume;
+    let currentStep = 0;
+    fadeTimer = setInterval(() => {
+      currentStep++;
+      const progress = Math.min(1, currentStep / steps);
+      audio.volume = Math.max(0, Math.min(1, startVol + (targetVol - startVol) * progress));
+      if (progress >= 1) {
+        clearInterval(fadeTimer);
+        fadeTimer = null;
+        if (onDone) onDone();
+      }
+    }, stepTime);
+  }
+
+  function showStep(n) {
+    document.querySelectorAll('#day6-star-modal .d6-step').forEach((el, idx) => {
+      el.classList.toggle('d6-active', idx === n);
+    });
+    const labels = [
+      '🎧 6 декабря · Надень наушники',
+      '☀️ Серия 1 · Сцена 1 из 3',
+      '⚡ Серия 1 · Сцена 2 из 3',
+      '❄️ Серия 1 · Сцена 3 из 3',
+      '🌙 Финал · Бал Кровавой Луны',
+      '💎 Осколок 1/3 · Продолжение следует'
+    ];
+    stagePill.textContent = labels[n] || labels[0];
+    modal.querySelector('.d6-card').scrollTop = 0;
+  }
+
+  function resetStory() {
+    document.querySelectorAll('#day6-star-modal .d6-choice-btn').forEach(btn => {
+      btn.disabled = false;
+      btn.classList.remove('d6-picked');
+    });
+    ['d6-react-1', 'd6-react-2'].forEach(id => {
+      const el = document.getElementById(id);
+      el.textContent = '';
+      el.classList.remove('d6-show');
+    });
+    document.getElementById('d6-next-1').classList.add('d6-hidden');
+    document.getElementById('d6-next-2').classList.add('d6-hidden');
+    resetScanner();
+    showStep(0);
+  }
+
+  function openDay6Modal() {
+    // Прячем стандартную модалку домика, если она открылась
+    document.querySelectorAll('.modal-overlay.open').forEach(ov => {
+      if (ov.id !== 'day6-star-modal') {
+        const closeBtn = ov.querySelector('.modal-close-btn');
+        if (closeBtn) closeBtn.click();
+        ov.classList.remove('open');
+      }
+    });
+
+    // Приглушаем/ставим на паузу фоновую музыку домика
+    pausedBgAudios = [];
+    document.querySelectorAll('audio').forEach(a => {
+      if (a.id !== 'day6-audio' && !a.paused) {
+        a.pause();
+        pausedBgAudios.push(a);
+      }
+    });
+
+    resetStory();
+    modal.classList.add('d6-open');
+  }
+
+  function closeDay6Modal() {
+    fadeAudio(0, 500, () => {
+      audio.pause();
+      audio.currentTime = 0;
+    });
+    pausedBgAudios.forEach(a => a.play().catch(() => {}));
+    pausedBgAudios = [];
+    modal.classList.remove('d6-open');
+  }
+
+  // Перехват открытия 6-го окошка (уважаем проверку даты и тест-режим!)
+  document.addEventListener('click', (e) => {
+    const win6 = e.target.closest('.advent-window[data-day="6"]');
+    if (!win6) return;
+    setTimeout(() => {
+      const stdModalOpen = document.querySelector('.modal-overlay.open');
+      if (win6.classList.contains('is-opened') || stdModalOpen) {
+        openDay6Modal();
+      }
+    }, 60);
+  });
+
+  // Кнопка старта + плавный fade-in трека
+  document.getElementById('d6-start-btn').addEventListener('click', () => {
+    audio.currentTime = 0;
+    audio.volume = 0;
+    audio.muted = isMuted;
+    audio.play().then(() => {
+      if (!isMuted) fadeAudio(0.78, 3000);
+    }).catch(() => {});
+    showStep(1);
+  });
+
+  muteBtn.addEventListener('click', () => {
+    isMuted = !isMuted;
+    audio.muted = isMuted;
+    muteBtn.textContent = isMuted ? '🔇' : '🔊';
+  });
+
+  closeX.addEventListener('click', closeDay6Modal);
+  finishBtn.addEventListener('click', closeDay6Modal);
+
+  // Логика выборов в Сцене 1 и Сцене 2
+  document.querySelectorAll('#day6-star-modal .d6-choices').forEach(group => {
+    const step = group.dataset.step;
+    group.addEventListener('click', (e) => {
+      const btn = e.target.closest('.d6-choice-btn');
+      if (!btn || btn.disabled) return;
+      group.querySelectorAll('.d6-choice-btn').forEach(b => {
+        b.disabled = true;
+        b.classList.toggle('d6-picked', b === btn);
+      });
+      const reactBox = document.getElementById('d6-react-' + step);
+      reactBox.textContent = btn.dataset.reply;
+      reactBox.classList.add('d6-show');
+      document.getElementById('d6-next-' + step).classList.remove('d6-hidden');
+    });
+  });
+
+  document.getElementById('d6-next-1').addEventListener('click', () => showStep(2));
+  document.getElementById('d6-next-2').addEventListener('click', () => showStep(3));
+  document.getElementById('d6-to-scan-btn').addEventListener('click', () => showStep(4));
+
+  // Логика двойного скана «Бал Кровавой Луны» (2 пальца на телефоне или по очереди на ПК)
+  const padStar = document.getElementById('d6-pad-star');
+  const padMarco = document.getElementById('d6-pad-marco');
+  const scanFill = document.getElementById('d6-scan-fill');
+  const scanStatus = document.getElementById('d6-scan-status');
+  const moonOrb = document.getElementById('d6-moon');
+
+  let starHeld = false;
+  let marcoHeld = false;
+  let mouseLockTimer = null;
+  let scanProgress = 0;
+  let scanInterval = null;
+  let scanDone = false;
+
+  function resetScanner() {
+    starHeld = false;
+    marcoHeld = false;
+    scanProgress = 0;
+    scanDone = false;
+    if (scanInterval) clearInterval(scanInterval);
+    scanInterval = null;
+    padStar.classList.remove('d6-held');
+    padMarco.classList.remove('d6-held');
+    moonOrb.classList.remove('d6-charging');
+    scanFill.style.width = '0%';
+    scanStatus.textContent = 'Жду оба пальца на экране…';
+  }
+
+  function updateScanState() {
+    if (scanDone) return;
+    padStar.classList.toggle('d6-held', starHeld);
+    padMarco.classList.toggle('d6-held', marcoHeld);
+
+    if (starHeld && marcoHeld) {
+      moonOrb.classList.add('d6-charging');
+      if (!scanInterval) {
+        scanInterval = setInterval(() => {
+          scanProgress = Math.min(100, scanProgress + 3.4);
+          scanFill.style.width = scanProgress + '%';
+          const year = Math.min(2026, 2019 + Math.floor((scanProgress / 100) * 7));
+          scanStatus.textContent = '✨ Связь Кровавой Луны: ' + year + ' (' + Math.round(scanProgress) + '%)';
+          if (scanProgress >= 100) {
+            clearInterval(scanInterval);
+            scanInterval = null;
+            scanDone = true;
+            if (navigator.vibrate) navigator.vibrate([80, 40, 120]);
+            flash.classList.add('d6-boom');
+            setTimeout(() => {
+              showStep(5);
+              flash.classList.remove('d6-boom');
+            }, 380);
+          }
+        }, 100);
+      }
+    } else {
+      moonOrb.classList.remove('d6-charging');
+      if (scanInterval) {
+        clearInterval(scanInterval);
+        scanInterval = null;
+      }
+      if (starHeld && !marcoHeld) {
+        scanStatus.textContent = '⭐ Звёздочка на месте — теперь палец Марко!';
+      } else if (!starHeld && marcoHeld) {
+        scanStatus.textContent = '❤️ Марко на месте — теперь палец Звёздочки!';
+      } else {
+        scanStatus.textContent = 'Жду оба пальца на экране…';
+      }
+    }
+  }
+
+  function bindPad(el, who) {
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (who === 'star') starHeld = true; else marcoHeld = true;
+      // Для удобного теста мышкой на ПК фиксируем первый круг на 5 секунд
+      if (e.pointerType === 'mouse') {
+        if (mouseLockTimer) clearTimeout(mouseLockTimer);
+        mouseLockTimer = setTimeout(() => {
+          if (!scanDone) { starHeld = false; marcoHeld = false; updateScanState(); }
+        }, 5000);
+      }
+      updateScanState();
+    });
+    const release = (e) => {
+      if (e.pointerType === 'mouse') return;
+      if (who === 'star') starHeld = false; else marcoHeld = false;
+      updateScanState();
+    };
+    el.addEventListener('pointerup', release);
+    el.addEventListener('pointercancel', release);
+    el.addEventListener('pointerleave', release);
+  }
+
+  bindPad(padStar, 'star');
+  bindPad(padMarco, 'marco');
+})();
+</script>
+<!-- ==================== КОНЕЦ БЛОКА ДНЯ 6 ==================== -->
 </body>
 </html>
