@@ -20679,5 +20679,18 @@ ${
 <script src="day7.js"></script>
 <script src="santa-quest.js"></script>
 <script>document.addEventListener('click',e=>{const w=e.target.closest('.advent-window[data-day="8"]');if(w)setTimeout(()=>{if(w.classList.contains('is-opened')||document.querySelector('.modal-overlay.open'))location.href='day8.html';},80);});</script>
+<script>
+document.addEventListener('click', function (e) {
+  const target = e.target.closest('button, a, [role="button"], [data-day], .day, .calendar-day, .advent-day');
+  if (!target) return;
+  const dayAttr = target.getAttribute('data-day');
+  const txt = (target.textContent || '').trim();
+  if (dayAttr === '9' || txt === '9' || txt.includes('9 декабря') || txt.includes('Завтрак в постель')) {
+    e.preventDefault();
+    e.stopPropagation();
+    window.location.href = 'day9.html';
+  }
+}, true);
+</script>
 </body>
 </html>
