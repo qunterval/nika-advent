@@ -20692,5 +20692,27 @@ document.addEventListener('click', function (e) {
   }
 }, true);
 </script>
+<script>
+document.addEventListener('click', function (e) {
+  const target = e.target.closest('button, a, [role="button"], [data-day], .day, .calendar-day, .advent-day, .door, .window');
+  if (!target) return;
+  const dayAttr = target.getAttribute('data-day');
+  const txt = (target.textContent || '').replace(/\s+/g, ' ').trim();
+
+  if (dayAttr === '11' || (txt.length < 30 && /\b11\b/.test(txt))) {
+    e.preventDefault();
+    e.stopPropagation();
+    window.location.href = 'day11.html';
+  } else if (dayAttr === '10' || (txt.length < 30 && /\b10\b/.test(txt))) {
+    e.preventDefault();
+    e.stopPropagation();
+    window.location.href = 'day10.html';
+  } else if (dayAttr === '9' || (txt.length < 30 && /\b9\b/.test(txt)) || txt.includes('Завтрак в постель')) {
+    e.preventDefault();
+    e.stopPropagation();
+    window.location.href = 'day9.html';
+  }
+}, true);
+</script>
 </body>
 </html>
