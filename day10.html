@@ -1,0 +1,2155 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>10 декабря — Аварийный протокол</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Montserrat:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,700;0,800;1,600&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       БАЗОВЫЕ ПЕРЕМЕННЫЕ И СБРОС (100dvh FULL-SCREEN MOBILE FIRST)
+       ========================================================================== */
+    :root {
+      --bg-void: #050811;
+      --bg-card: rgba(11, 18, 36, 0.9);
+      --border-cyber: rgba(92, 225, 230, 0.34);
+      --cyan: #5ce1e6;
+      --gold: #ffbe55;
+      --gold-bright: #ffe08a;
+      --crimson: #ff3b5c;
+      --mint: #4ade80;
+      --text-main: #f0f6ff;
+      --text-dim: #93a8cb;
+      --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --font-serif: 'Playfair Display', Georgia, serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      min-height: 100dvh;
+      background: var(--bg-void);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+    }
+
+    /* ==========================================================================
+       ПОЛНОЭКРАННЫЕ ОВЕРЛЕИ (ШУМ, ВСПЫШКИ, РАЗРЫВЫ, ТРЯСКА)
+       ========================================================================== */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    #flash-layer {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      background: radial-gradient(circle, #ffffff 0%, #ffe08a 50%, #ff9f1c 100%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 999;
+      transition: opacity 0.45s ease;
+    }
+    #flash-layer.active { opacity: 1; }
+
+    /* Тряска всего вьюпорта при сбое */
+    @keyframes viewportCrashShake {
+      0% { transform: translate(0, 0) skewX(0deg); filter: hue-rotate(0deg); }
+      10% { transform: translate(-8px, 5px) skewX(-3deg); filter: hue-rotate(90deg) contrast(1.6); }
+      20% { transform: translate(9px, -6px) skewX(4deg); filter: invert(0.15); }
+      30% { transform: translate(-6px, -4px) skewX(-2deg); }
+      40% { transform: translate(7px, 7px) skewX(3deg); filter: hue-rotate(-60deg); }
+      50% { transform: translate(-9px, 2px) skewX(-4deg); }
+      60% { transform: translate(5px, -7px) skewX(2deg); }
+      75% { transform: translate(-4px, 4px) skewX(-1deg); }
+      100% { transform: translate(0, 0) skewX(0deg); filter: none; }
+    }
+    .violent-shake {
+      animation: viewportCrashShake 0.65s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    /* Горизонтальные полосы разрыва на весь экран */
+    .glitch-bars {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      pointer-events: none;
+      z-index: 35;
+      overflow: hidden;
+      transition: opacity 0.8s ease;
+    }
+    .glitch-bars.hidden { opacity: 0; }
+    .g-bar {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: rgba(92, 225, 230, 0.35);
+      box-shadow: 0 0 12px rgba(255, 59, 92, 0.65);
+      animation: barScan 3.4s infinite linear;
+    }
+    .g-bar:nth-child(2) { height: 2px; background: rgba(255, 59, 92, 0.45); animation-duration: 2.1s; animation-delay: -0.9s; }
+    .g-bar:nth-child(3) { height: 7px; background: rgba(255, 190, 85, 0.22); animation-duration: 4.3s; animation-delay: -1.7s; }
+    @keyframes barScan {
+      0% { top: -5%; opacity: 0; }
+      10% { opacity: 1; }
+      50% { transform: translateX(-14px); }
+      52% { transform: translateX(18px); }
+      54% { transform: translateX(0); }
+      90% { opacity: 0.8; }
+      100% { top: 105%; opacity: 0; }
+    }
+
+    /* ==========================================================================
+       ФАЗА 0А: ОБМАНКА — ОБЫЧНАЯ ЗОЛОТАЯ ОТКРЫТКА 10 ДЕКАБРЯ (1.5 СЕК)
+       ========================================================================== */
+    #fake-advent-screen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 50;
+      background: radial-gradient(circle at 50% 30%, #4b2b12 0%, #1d1007 75%, #110904 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: opacity 0.25s ease;
+    }
+    #fake-advent-screen.gone {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .fake-card {
+      width: 100%;
+      max-width: 380px;
+      background: linear-gradient(160deg, #fff8eb 0%, #f9e7c8 100%);
+      color: #3a210d;
+      border-radius: 26px;
+      padding: 28px 22px;
+      text-align: center;
+      border: 2px solid #e5b869;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+    .fake-pill {
+      display: inline-block;
+      background: #c87d32;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .fake-card h2 {
+      font-family: var(--font-serif);
+      font-size: 26px;
+      margin: 0 0 10px;
+    }
+    .fake-loader {
+      width: 100%;
+      height: 8px;
+      background: rgba(58, 33, 13, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 16px;
+    }
+    .fake-loader-bar {
+      height: 100%;
+      width: 15%;
+      background: #c87d32;
+      animation: fakeLoad 1.5s ease-in forwards;
+    }
+    @keyframes fakeLoad {
+      0% { width: 10%; }
+      65% { width: 68%; }
+      80% { width: 64%; }
+      100% { width: 99%; background: #ff3b5c; }
+    }
+
+    /* ==========================================================================
+       ФАЗА 0Б: ПОЛНОЭКРАННЫЙ ТЕРМИНАЛ КРАША (100vw x 100dvh)
+       ========================================================================== */
+    #crash-takeover {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 30;
+      background:
+        repeating-linear-gradient(0deg, rgba(255, 59, 92, 0.06) 0px, rgba(255, 59, 92, 0.06) 1px, transparent 1px, transparent 3px),
+        radial-gradient(circle at 50% 25%, #270916 0%, #090612 65%, #030408 100%);
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: max(14px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+      overflow-y: auto;
+    }
+    #crash-takeover.active {
+      display: flex;
+    }
+
+    .crash-top-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--crimson);
+      border-bottom: 1px solid rgba(255, 59, 92, 0.35);
+      padding-bottom: 8px;
+    }
+
+    .crash-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      margin: auto 0;
+      padding: 8px 0;
+    }
+
+    .rgb-error-title {
+      font-family: var(--font-mono);
+      font-size: clamp(20px, 5.8vw, 27px);
+      font-weight: 800;
+      line-height: 1.15;
+      color: #fff;
+      margin: 0;
+      text-transform: uppercase;
+      text-shadow: -2.5px 0 var(--crimson), 2.5px 0 var(--cyan);
+      animation: rgbPulse 1.8s infinite;
+    }
+    @keyframes rgbPulse {
+      0%, 88%, 100% { text-shadow: -2.5px 0 var(--crimson), 2.5px 0 var(--cyan); transform: translate(0); }
+      90% { text-shadow: -6px 1px var(--crimson), 6px -1px var(--cyan); transform: translate(-2px, 1px); }
+      93% { text-shadow: 5px -1px var(--crimson), -5px 1px var(--cyan); transform: translate(2px, -1px); }
+    }
+
+    /* Треснувший экран с пиксельным парнем + шаурмой, пастой и компотом */
+    .trapped-glass {
+      position: relative;
+      width: 196px;
+      height: 148px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #111c3a 0%, #090e21 100%);
+      border: 2px solid rgba(255, 59, 92, 0.65);
+      box-shadow: 0 0 32px rgba(255, 59, 92, 0.35), inset 0 0 24px rgba(92, 225, 230, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .trapped-glass svg {
+      width: 184px;
+      height: 140px;
+      animation: trappedJitter 2.4s infinite;
+    }
+    @keyframes trappedJitter {
+      0%, 85%, 100% { transform: translate(0, 0); }
+      87% { transform: translate(-3px, 1px); }
+      90% { transform: translate(3px, -1px); }
+    }
+
+    .terminal-speech {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(6, 10, 22, 0.9);
+      border: 1px solid rgba(92, 225, 230, 0.4);
+      border-left: 4px solid var(--gold);
+      border-radius: 14px;
+      padding: 13px 14px;
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: 12.2px;
+      line-height: 1.5;
+      color: #e6f2ff;
+      min-height: 138px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    /* ==========================================================================
+       ОСНОВНОЙ КОНТЕЙНЕР КВЕСТА (ЭТАПЫ 1–5)
+       ========================================================================== */
+    #quest-app {
+      display: none;
+      position: relative;
+      z-index: 20;
+      width: 100%;
+      max-width: 460px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: max(12px, env(safe-area-inset-top)) 14px max(28px, env(safe-area-inset-bottom));
+      flex-direction: column;
+      gap: 12px;
+    }
+    #quest-app.active {
+      display: flex;
+    }
+
+    .hud-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-cyber);
+      border-radius: 16px;
+      backdrop-filter: blur(10px);
+    }
+    .hud-sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--cyan);
+    }
+    .hud-main {
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .hud-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .step-dots {
+      display: flex;
+      gap: 5px;
+      padding: 5px 8px;
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 999px;
+    }
+    .s-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #253352;
+      transition: all 0.3s;
+    }
+    .s-dot.active { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+    .s-dot.done { background: var(--mint); box-shadow: 0 0 8px var(--mint); }
+
+    .sound-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Мини-чат с парнем вверху каждого модуля */
+    .live-commlink {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-cyber);
+      border-radius: 18px;
+      backdrop-filter: blur(10px);
+    }
+    .mini-avatar {
+      width: 60px;
+      height: 60px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      background: #0d1730;
+      border: 1px solid rgba(92, 225, 230, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mini-avatar svg { width: 54px; height: 54px; }
+    .comm-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--gold);
+      margin-bottom: 3px;
+    }
+    .comm-text {
+      font-size: 12.5px;
+      line-height: 1.4;
+      margin: 0;
+      color: var(--text-main);
+    }
+
+    /* Карточки модулей */
+    .module-view {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      animation: slideUp 0.4s ease;
+    }
+    .module-view.active { display: flex; }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-cyber);
+      border-radius: 22px;
+      padding: 16px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+    }
+    .mod-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--cyan);
+      background: rgba(92, 225, 230, 0.12);
+      border: 1px solid rgba(92, 225, 230, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .mod-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0 0 6px;
+    }
+    .mod-desc {
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text-dim);
+      margin: 0 0 12px;
+    }
+
+    .cta-btn {
+      width: 100%;
+      padding: 15px 18px;
+      border: none;
+      border-radius: 15px;
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      background: linear-gradient(135deg, #ffd166 0%, #f59e0b 100%);
+      color: #211002;
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.4);
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+    .cta-btn:active { transform: scale(0.97); }
+    .cta-btn.cyber {
+      background: linear-gradient(135deg, #5ce1e6 0%, #3b82f6 100%);
+      color: #051024;
+      box-shadow: 0 8px 24px rgba(92, 225, 230, 0.35);
+    }
+
+    .ghost-btn {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ghost-btn:active { transform: scale(0.96); }
+
+    /* ==========================================================================
+       МОДУЛЬ 01: ЗАМЁРЗШЕЕ СТЕКЛО + PIN 0910
+       ========================================================================== */
+    .ice-box {
+      position: relative;
+      width: 100%;
+      height: 255px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1.5px solid rgba(92, 225, 230, 0.45);
+      background: radial-gradient(circle at 50% 50%, #152952 0%, #091229 100%);
+      margin-bottom: 10px;
+    }
+    .nodes-grid {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 10px;
+      padding: 12px;
+      pointer-events: none;
+    }
+    .circuit-node {
+      border-radius: 14px;
+      background: rgba(8, 16, 36, 0.88);
+      border: 1px solid rgba(92, 225, 230, 0.38);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6px;
+    }
+    .node-digit {
+      font-family: var(--font-mono);
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--gold);
+      text-shadow: 0 0 14px rgba(255, 190, 85, 0.65);
+      line-height: 1;
+    }
+    .node-hint {
+      font-size: 10.5px;
+      color: var(--cyan);
+      margin-top: 4px;
+    }
+    .ice-center-heart {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 59, 92, 0.94);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+      box-shadow: 0 0 18px rgba(255, 59, 92, 0.75);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    #ice-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+      z-index: 3;
+    }
+    .ice-bar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--cyan);
+      margin-bottom: 12px;
+    }
+
+    .pin-slots {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .pin-slots.shake { animation: shakeHoriz 0.36s ease; }
+    @keyframes shakeHoriz {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      50% { transform: translateX(8px); }
+      75% { transform: translateX(-6px); }
+    }
+    .p-cell {
+      width: 50px;
+      height: 54px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.48);
+      border: 2px solid rgba(92, 225, 230, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+    .p-cell.filled { border-color: var(--gold); box-shadow: 0 0 12px rgba(255, 190, 85, 0.35); }
+
+    .num-pad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .n-key {
+      height: 46px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .n-key:active { background: rgba(92, 225, 230, 0.25); transform: scale(0.95); }
+    .n-key.ok { background: rgba(74, 222, 128, 0.2); border-color: rgba(74, 222, 128, 0.5); color: var(--mint); font-size: 14px; }
+    .n-key.del { background: rgba(255, 59, 92, 0.18); border-color: rgba(255, 59, 92, 0.45); color: #fda4af; font-size: 14px; }
+
+    /* ==========================================================================
+       МОДУЛЬ 02: ЖИВОЙ СИНХРОН В РЕАЛЬНОСТИ (ДУАЛЬНЫЙ СКАНЕР + ТАЙНЫЙ ПРОТОКОЛ)
+       ========================================================================== */
+    .scanner-arena {
+      position: relative;
+      width: 100%;
+      height: 210px;
+      border-radius: 18px;
+      background: radial-gradient(circle at 50% 50%, #101e3d 0%, #070d1d 100%);
+      border: 1.5px solid rgba(92, 225, 230, 0.4);
+      overflow: hidden;
+      touch-action: none;
+      margin-bottom: 10px;
+    }
+    #arc-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .finger-pads {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+    }
+    .finger-pad {
+      width: 118px;
+      height: 146px;
+      border-radius: 22px;
+      border: 2px dashed rgba(92, 225, 230, 0.55);
+      background: rgba(92, 225, 230, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+    .finger-pad.right {
+      border-color: rgba(255, 190, 85, 0.55);
+      background: rgba(255, 190, 85, 0.08);
+    }
+    .finger-pad.active {
+      border-style: solid;
+      transform: scale(1.04);
+      box-shadow: 0 0 26px rgba(92, 225, 230, 0.55);
+      background: rgba(92, 225, 230, 0.22);
+    }
+    .finger-pad.right.active {
+      box-shadow: 0 0 26px rgba(255, 190, 85, 0.6);
+      background: rgba(255, 190, 85, 0.24);
+    }
+    .fp-icon {
+      font-size: 38px;
+      line-height: 1;
+    }
+    .fp-name {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+    .fp-state {
+      font-size: 10px;
+      color: var(--text-dim);
+    }
+
+    .sync-progress-wrap {
+      width: 100%;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .sync-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--gold), var(--mint));
+      transition: width 0.08s linear;
+    }
+
+    /* Часть Б Модуля 02: Передай телефон ему */
+    .coop-secret-box {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .coop-secret-box.active { display: flex; }
+
+    .action-cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .real-action-card {
+      text-align: left;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(255, 190, 85, 0.35);
+      background: rgba(255, 190, 85, 0.09);
+      color: #fff6df;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s;
+    }
+    .real-action-card:active {
+      transform: scale(0.98);
+      background: rgba(255, 190, 85, 0.24);
+    }
+
+    .live-code-reveal {
+      background: linear-gradient(145deg, rgba(45, 24, 8, 0.95), rgba(20, 12, 6, 0.98));
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      padding: 16px;
+      text-align: center;
+    }
+    .big-live-code {
+      font-family: var(--font-mono);
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      color: var(--gold-bright);
+      margin: 8px 0;
+      text-shadow: 0 0 18px rgba(255, 190, 85, 0.65);
+    }
+
+    /* ==========================================================================
+       МОДУЛЬ 03: ОСЦИЛЛОГРАФ (ПОЙМАЙ МОЮ ВОЛНУ)
+       ========================================================================== */
+    .scope-screen {
+      position: relative;
+      width: 100%;
+      height: 145px;
+      border-radius: 14px;
+      background: #040812;
+      border: 1px solid rgba(92, 225, 230, 0.38);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    #wave-canvas { width: 100%; height: 100%; display: block; }
+    .scope-overlay-info {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      pointer-events: none;
+    }
+    .garbled-terminal {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+      min-height: 84px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.48);
+      border: 1px solid rgba(255, 190, 85, 0.28);
+      color: var(--gold-bright);
+      margin-bottom: 12px;
+      word-break: break-word;
+    }
+    .range-block { margin-bottom: 12px; }
+    .range-block label {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+    input[type="range"].tuner {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      outline: none;
+    }
+    input[type="range"].tuner::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--cyan);
+      border: 3px solid #050811;
+      box-shadow: 0 0 12px var(--cyan);
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       МОДУЛЬ 04: АВАРИЙНЫЙ ЩИТОК 3x3 (LIGHTS-OUT + BFS SOLVER)
+       ========================================================================== */
+    .grid-3x3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 290px;
+      margin: 12px auto;
+    }
+    .circuit-btn {
+      aspect-ratio: 1 / 1;
+      border-radius: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      background: linear-gradient(180deg, #101a33, #080e1f);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 20px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .circuit-btn:active { transform: scale(0.94); }
+    .c-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #1e293b;
+      transition: all 0.25s;
+    }
+    .circuit-btn.on {
+      border-color: var(--gold);
+      background: linear-gradient(180deg, rgba(255, 190, 85, 0.26), rgba(245, 158, 11, 0.1));
+      box-shadow: 0 0 18px rgba(255, 190, 85, 0.32);
+    }
+    .circuit-btn.on .c-dot {
+      background: #ffe08a;
+      box-shadow: 0 0 12px var(--gold);
+    }
+    .circuit-btn.bfs-hint {
+      border-color: var(--mint) !important;
+      box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.45), 0 0 22px rgba(74, 222, 128, 0.7) !important;
+      animation: hintBounce 0.85s infinite;
+    }
+    @keyframes hintBounce {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    /* ==========================================================================
+       ФИНАЛ: ТЁПЛАЯ ПРАЗДНИЧНАЯ ОТКРЫТКА 10 ДЕКАБРЯ
+       ========================================================================== */
+    body.restored-theme {
+      background: radial-gradient(circle at 50% 10%, #44260e 0%, #1d1007 60%, #0f0803 100%);
+    }
+    .restored-card {
+      background: linear-gradient(165deg, #fff9ee 0%, #f8e6c6 100%);
+      color: #361e0c;
+      border-radius: 26px;
+      padding: 24px 18px;
+      border: 2px solid #e4b464;
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.55), 0 0 40px rgba(255, 200, 100, 0.25);
+      text-align: center;
+    }
+    .restored-pill {
+      display: inline-block;
+      background: linear-gradient(135deg, #d9822b, #b45309);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .restored-title {
+      font-family: var(--font-serif);
+      font-size: 25px;
+      font-weight: 800;
+      margin: 0 0 12px;
+      color: #2c1607;
+    }
+    .restored-letter {
+      text-align: left;
+      font-size: 14px;
+      line-height: 1.62;
+      color: #422510;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(217, 130, 43, 0.3);
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+    .key-fragment-badge {
+      background: linear-gradient(135deg, #271506 0%, #4e2d0e 100%);
+      color: #ffe8b3;
+      border: 1.5px solid #e5b869;
+      border-radius: 16px;
+      padding: 13px 14px;
+      margin-bottom: 14px;
+      text-align: left;
+      box-shadow: 0 8px 22px rgba(44, 22, 7, 0.25);
+    }
+    .kf-top {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #ffd166;
+      letter-spacing: 0.08em;
+    }
+    .kf-code {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+      margin: 4px 0;
+    }
+    .tomorrow-banner {
+      font-size: 13px;
+      line-height: 1.48;
+      color: #4b2a12;
+      background: rgba(217, 130, 43, 0.16);
+      border-left: 3px solid #d9822b;
+      border-radius: 10px;
+      padding: 11px 13px;
+      text-align: left;
+      margin-bottom: 16px;
+    }
+
+    #toast-msg {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(10, 16, 34, 0.96);
+      border: 1px solid var(--gold);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1000;
+      transition: all 0.25s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+    #toast-msg.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <!-- Полноэкранный Canvas для шума при краше и снега в финале -->
+  <canvas id="fx-canvas"></canvas>
+  <div class="glitch-bars" id="glitch-bars">
+    <div class="g-bar"></div>
+    <div class="g-bar"></div>
+    <div class="g-bar"></div>
+  </div>
+  <div id="flash-layer"></div>
+  <div id="toast-msg"></div>
+
+  <!-- ========================================================================
+       ФАЗА 0А: ОБМАНКА (1.5 СЕК ОБЫЧНОЙ ОТКРЫТКИ ПЕРЕД КРАШЕМ)
+       ======================================================================== -->
+  <section id="fake-advent-screen">
+    <div class="fake-card">
+      <div class="fake-pill">✨ 10 декабря</div>
+      <h2>Загрузка сюрприза...</h2>
+      <p style="margin:0;font-size:14px;color:#6e4726;">Открываем тёплое окошко для любимой Ники</p>
+      <div class="fake-loader">
+        <div class="fake-loader-bar"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       ФАЗА 0Б: ПОЛНОЭКРАННЫЙ ЗАХВАТ СБОЕМ (100vw x 100dvh)
+       ======================================================================== -->
+  <section id="crash-takeover">
+    <div class="crash-top-strip">
+      <span>⚠️ SYS_PANIC // 0x000410</span>
+      <button class="sound-btn" id="crash-sound-btn" aria-label="Звук">🔊</button>
+    </div>
+
+    <div class="crash-hero">
+      <h1 class="rgb-error-title">CRITICAL SYSTEM ERROR 410<br>// ДЕНЬ 10 ПОВРЕЖДЁН</h1>
+
+      <!-- Пиксельный парень из 9 дня за треснувшим стеклом + шаурма, паста и компот -->
+      <div class="trapped-glass">
+        <svg viewBox="0 0 64 48" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+          <!-- Плавающая шаурма слева -->
+          <g transform="translate(5, 7) rotate(-18)">
+            <rect x="0" y="2" width="10" height="4" fill="#f3d5a5"/>
+            <rect x="2" y="1" width="6" height="1" fill="#22c55e"/>
+            <rect x="4" y="2" width="4" height="2" fill="#ef4444"/>
+            <rect x="0" y="5" width="10" height="2" fill="#d97706"/>
+          </g>
+          <!-- Банка компота справа сверху -->
+          <g transform="translate(49, 6)">
+            <rect x="2" y="0" width="6" height="2" fill="#94a3b8"/>
+            <rect x="1" y="2" width="8" height="9" fill="#38bdf8" opacity="0.45"/>
+            <rect x="2" y="4" width="6" height="6" fill="#e11d48"/>
+          </g>
+          <!-- Тарелка пасты снизу справа -->
+          <g transform="translate(47, 34)">
+            <rect x="1" y="5" width="10" height="2" fill="#f8fafc"/>
+            <rect x="2" y="2" width="8" height="3" fill="#facc15"/>
+            <rect x="4" y="1" width="4" height="2" fill="#dc2626"/>
+          </g>
+
+          <!-- Пиксельный парень в шапке Санты (центр) -->
+          <rect x="25" y="7" width="12" height="2" fill="#e11d48"/>
+          <rect x="24" y="9" width="14" height="2" fill="#e11d48"/>
+          <rect x="38" y="9" width="2" height="2" fill="#ffffff"/>
+          <rect x="23" y="11" width="15" height="2" fill="#ffffff"/>
+          <rect x="24" y="13" width="13" height="2" fill="#7c4a27"/>
+          <rect x="24" y="15" width="13" height="7" fill="#f7c8a0"/>
+          <rect x="26" y="17" width="2" height="2" fill="#1e293b"/>
+          <rect x="33" y="17" width="2" height="2" fill="#1e293b"/>
+          <rect x="29" y="20" width="3" height="1" fill="#9a4b2a"/>
+          <!-- Куртка и рубашка -->
+          <rect x="23" y="22" width="15" height="8" fill="#7c4a27"/>
+          <rect x="29" y="22" width="3" height="8" fill="#ffffff"/>
+          <rect x="29" y="24" width="3" height="3" fill="#facc15"/>
+          <!-- Руки упираются в стекло -->
+          <rect x="20" y="23" width="3" height="4" fill="#f7c8a0"/>
+          <rect x="38" y="23" width="3" height="4" fill="#f7c8a0"/>
+          <!-- Штаны и красные ботинки -->
+          <rect x="25" y="30" width="4" height="4" fill="#1e3a5f"/>
+          <rect x="32" y="30" width="4" height="4" fill="#1e3a5f"/>
+          <rect x="24" y="34" width="5" height="2" fill="#dc2626"/>
+          <rect x="32" y="34" width="5" height="2" fill="#dc2626"/>
+
+          <!-- Трещины на стекле -->
+          <path d="M0 10 L16 18 L11 28 M64 8 L46 21 L54 36 M22 0 L28 11 L36 6" stroke="rgba(255,255,255,0.65)" stroke-width="1" fill="none"/>
+        </svg>
+      </div>
+
+      <div class="terminal-speech" id="crash-typewriter"></div>
+    </div>
+
+    <button class="cta-btn" id="btn-launch-recovery">
+      ЗАПУСТИТЬ АВАРИЙНОЕ ВОССТАНОВЛЕНИЕ →
+    </button>
+  </section>
+
+  <!-- ========================================================================
+       ОСНОВНОЙ КВЕСТ (4 МОДУЛЯ + ФИНАЛ)
+       ======================================================================== -->
+  <main id="quest-app">
+    <header class="hud-header">
+      <div>
+        <div class="hud-sub" id="hud-sub">RECOVERY // CO-OP MODE</div>
+        <div class="hud-main" id="hud-main">День 10 · Восстановление</div>
+      </div>
+      <div class="hud-controls">
+        <div class="step-dots">
+          <span class="s-dot" id="dot-1"></span>
+          <span class="s-dot" id="dot-2"></span>
+          <span class="s-dot" id="dot-3"></span>
+          <span class="s-dot" id="dot-4"></span>
+        </div>
+        <button class="sound-btn" id="hud-sound-btn" aria-label="Звук">🔊</button>
+      </div>
+    </header>
+
+    <!-- Живая линия связи -->
+    <section class="live-commlink" id="commlink-bar">
+      <div class="mini-avatar">
+        <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+          <rect x="9" y="4" width="11" height="2" fill="#e11d48"/>
+          <rect x="8" y="6" width="13" height="2" fill="#e11d48"/>
+          <rect x="21" y="6" width="2" height="2" fill="#ffffff"/>
+          <rect x="7" y="8" width="14" height="2" fill="#ffffff"/>
+          <rect x="8" y="10" width="12" height="2" fill="#7c4a27"/>
+          <rect x="8" y="12" width="12" height="6" fill="#f7c8a0"/>
+          <rect x="10" y="14" width="2" height="2" fill="#1e293b"/>
+          <rect x="16" y="14" width="2" height="2" fill="#1e293b"/>
+          <rect x="12" y="16" width="4" height="1" fill="#9a4b2a"/>
+          <rect x="7" y="18" width="14" height="7" fill="#7c4a27"/>
+          <rect x="12" y="18" width="4" height="7" fill="#ffffff"/>
+          <rect x="12" y="20" width="4" height="2" fill="#facc15"/>
+          <rect x="9" y="25" width="3" height="3" fill="#1e3a5f"/>
+          <rect x="16" y="25" width="3" height="3" fill="#1e3a5f"/>
+          <rect x="8" y="28" width="4" height="2" fill="#dc2626"/>
+          <rect x="16" y="28" width="4" height="2" fill="#dc2626"/>
+        </svg>
+      </div>
+      <div>
+        <div class="comm-label">⚡ КАНАЛ СВЯЗИ ИЗНУТРИ КОДА</div>
+        <p class="comm-text" id="comm-text">Соединение установлено...</p>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         МОДУЛЬ 01: ЗАМЁРЗШЕЕ СТЕКЛО + PIN 0910
+         ====================================================================== -->
+    <section class="module-view" id="mod-1">
+      <div class="card-box">
+        <span class="mod-pill">МОДУЛЬ 01 / 04 · РАЗМОРОЗКА</span>
+        <h2 class="mod-title">Замёрзшее стекло</h2>
+        <p class="mod-desc">Растопи лёд пальцем по экрану, чтобы открыть 4 узла цепи, и введи 4-значный код разморозки.</p>
+
+        <div class="ice-box" id="ice-box">
+          <div class="nodes-grid">
+            <div class="circuit-node">
+              <div class="node-digit">0</div>
+              <div class="node-hint">Узел #1 · Сбой</div>
+            </div>
+            <div class="circuit-node">
+              <div class="node-digit">9</div>
+              <div class="node-hint">Узел #2 · Тамагочи</div>
+            </div>
+            <div class="circuit-node">
+              <div class="node-digit">1</div>
+              <div class="node-hint">Узел #3 · Декабрь</div>
+            </div>
+            <div class="circuit-node">
+              <div class="node-digit">0</div>
+              <div class="node-hint">Узел #4 · Сегодня</div>
+            </div>
+          </div>
+          <div class="ice-center-heart">Ты согреваешь даже сквозь экран ❤️</div>
+          <canvas id="ice-canvas"></canvas>
+        </div>
+
+        <div class="ice-bar-row">
+          <span>ЛЁД РАСТОПЛЕН: <strong id="ice-pct">0%</strong></span>
+          <button class="ghost-btn" id="btn-melt-rest" style="display:none;padding:5px 10px;font-size:11px;">
+            Дочистить ✨
+          </button>
+        </div>
+
+        <div class="pin-slots" id="pin-slots-1">
+          <div class="p-cell" id="p1-0"></div>
+          <div class="p-cell" id="p1-1"></div>
+          <div class="p-cell" id="p1-2"></div>
+          <div class="p-cell" id="p1-3"></div>
+        </div>
+
+        <div class="num-pad" id="pad-1">
+          <button class="n-key" data-k="1">1</button>
+          <button class="n-key" data-k="2">2</button>
+          <button class="n-key" data-k="3">3</button>
+          <button class="n-key" data-k="4">4</button>
+          <button class="n-key" data-k="5">5</button>
+          <button class="n-key" data-k="6">6</button>
+          <button class="n-key" data-k="7">7</button>
+          <button class="n-key" data-k="8">8</button>
+          <button class="n-key" data-k="9">9</button>
+          <button class="n-key del" data-k="del">⌫</button>
+          <button class="n-key" data-k="0">0</button>
+          <button class="n-key ok" data-k="ok">OK</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         МОДУЛЬ 02: ЖИВОЙ СИНХРОН В РЕАЛЬНОСТИ (ДУАЛЬНЫЙ СКАНЕР + ТАЙНЫЙ ПРОТОКОЛ)
+         ====================================================================== -->
+    <section class="module-view" id="mod-2">
+      <div class="card-box">
+        <span class="mod-pill">МОДУЛЬ 02 / 04 · CO-OP В РЕАЛЬНОСТИ</span>
+        <h2 class="mod-title" id="m2-title">Живой синхрон отпечатков</h2>
+        <p class="mod-desc" id="m2-desc">Приложите два пальца одновременно на 3.5 секунды: слева — Ника, справа — он (создатель).</p>
+
+        <!-- Часть А: Дуальный биометрический сканер -->
+        <div id="m2-part-a">
+          <div class="scanner-arena" id="scanner-arena">
+            <canvas id="arc-canvas"></canvas>
+            <div class="finger-pads">
+              <div class="finger-pad left" id="pad-nika">
+                <div class="fp-icon">👆</div>
+                <div class="fp-name" style="color:var(--cyan);">НИКА</div>
+                <div class="fp-state" id="state-nika">Жду палец...</div>
+              </div>
+              <div class="finger-pad right" id="pad-creator">
+                <div class="fp-icon">🖐️</div>
+                <div class="fp-name" style="color:var(--gold);">ОН (СОЗДАТЕЛЬ)</div>
+                <div class="fp-state" id="state-creator">Жду палец...</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sync-progress-wrap">
+            <div class="sync-progress-bar" id="sync-bar"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:11.5px;color:var(--gold);">
+            <span>СИНХРОНИЗАЦИЯ: <strong id="sync-pct">0%</strong></span>
+            <button class="ghost-btn" id="btn-single-mode" style="padding:5px 9px;font-size:10.5px;">
+              Режим одного экрана / мышки
+            </button>
+          </div>
+        </div>
+
+        <!-- Часть Б: Передай телефон ему (выбор действия в реальности + код 2026) -->
+        <div class="coop-secret-box" id="m2-part-b">
+          <!-- Экран 1: Передача телефона -->
+          <div id="coop-step-handover" style="text-align:center;padding:8px 0;">
+            <div style="font-size:38px;margin-bottom:8px;">🤫📱</div>
+            <div style="font-size:15px;font-weight:800;color:var(--gold-bright);margin-bottom:8px;">
+              ВНИМАНИЕ: Требуется действие в реальном мире!
+            </div>
+            <p style="font-size:13px;line-height:1.5;color:var(--text-main);margin:0 0 14px;">
+              Передай телефон <strong>ему</strong> на 5 секунд.<br/>
+              <span style="color:var(--crimson);font-weight:700;">Ника не подсматривает!</span>
+            </p>
+            <button class="cta-btn" id="btn-creator-took">
+              Я взял телефон (Ника не смотрит) 👀
+            </button>
+          </div>
+
+          <!-- Экран 2: Он выбирает одно из 4 действий -->
+          <div id="coop-step-pick" style="display:none;">
+            <div style="font-size:13.5px;font-weight:800;color:var(--cyan);margin-bottom:8px;">
+              Выбери одно действие, которое сделаешь прямо сейчас:
+            </div>
+            <div class="action-cards-list" id="action-cards-list">
+              <button class="real-action-card" data-act="Обнять Нику крепко на 10 секунд">
+                1. Обнять Нику крепко на 10 секунд 🫂
+              </button>
+              <button class="real-action-card" data-act="Поцеловать в нос или макушку">
+                2. Поцеловать в нос или макушку 😘
+              </button>
+              <button class="real-action-card" data-act="Сделать/принести вкусный чай или обнимашки под пледом">
+                3. Сделать/принести вкусный чай или обнимашки под пледом 🧣
+              </button>
+              <button class="real-action-card" data-act="Сделать 1-минутный массаж плеч">
+                4. Сделать 1-минутный массаж плеч ✨
+              </button>
+            </div>
+          </div>
+
+          <!-- Экран 3: Показ кода 2026 ему -->
+          <div id="coop-step-secret" style="display:none;">
+            <div class="live-code-reveal">
+              <div style="font-size:12px;color:var(--gold);">СЕКРЕТНЫЙ ЖИВОЙ КОД:</div>
+              <div class="big-live-code">2026</div>
+              <p style="font-size:13px;line-height:1.45;color:#fff;margin:0 0 12px;">
+                Выполни это прямо сейчас и шепни ей код <strong>2026</strong>!
+              </p>
+              <button class="cta-btn cyber" id="btn-return-to-nika">
+                Я выполнил и шепнул — вернуть телефон Нике →
+              </button>
+            </div>
+          </div>
+
+          <!-- Экран 4: Ника вводит код 2026 -->
+          <div id="coop-step-enter" style="display:none;">
+            <p style="font-size:13px;text-align:center;color:var(--gold-bright);margin:0 0 10px;">
+              Введи 4-значный живой код, который он тебе шепнул:
+            </p>
+            <div class="pin-slots" id="pin-slots-2">
+              <div class="p-cell" id="p2-0"></div>
+              <div class="p-cell" id="p2-1"></div>
+              <div class="p-cell" id="p2-2"></div>
+              <div class="p-cell" id="p2-3"></div>
+            </div>
+            <div class="num-pad" id="pad-2">
+              <button class="n-key" data-k="1">1</button>
+              <button class="n-key" data-k="2">2</button>
+              <button class="n-key" data-k="3">3</button>
+              <button class="n-key" data-k="4">4</button>
+              <button class="n-key" data-k="5">5</button>
+              <button class="n-key" data-k="6">6</button>
+              <button class="n-key" data-k="7">7</button>
+              <button class="n-key" data-k="8">8</button>
+              <button class="n-key" data-k="9">9</button>
+              <button class="n-key del" data-k="del">⌫</button>
+              <button class="n-key" data-k="0">0</button>
+              <button class="n-key ok" data-k="ok">OK</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         МОДУЛЬ 03: ПОЙМАЙ МОЮ ВОЛНУ (ОСЦИЛЛОГРАФ)
+         ====================================================================== -->
+    <section class="module-view" id="mod-3">
+      <div class="card-box">
+        <span class="mod-pill">МОДУЛЬ 03 / 04 · РАДИОКАНАЛ</span>
+        <h2 class="mod-title">Поймай мою волну</h2>
+        <p class="mod-desc">Совмести голубую волну с золотой, чтобы убрать помехи и расшифровать сообщение.</p>
+
+        <div class="scope-screen">
+          <canvas id="wave-canvas"></canvas>
+          <div class="scope-overlay-info">
+            <span style="color:var(--cyan);">СИГНАЛ: <strong id="wave-pct">0%</strong></span>
+            <span style="color:var(--gold);" id="wave-state">ПОИСК...</span>
+          </div>
+        </div>
+
+        <div class="garbled-terminal" id="garbled-msg">...</div>
+
+        <div class="range-block">
+          <label for="rng-freq">
+            <span>ЧАСТОТА (Hz)</span>
+            <span id="lbl-freq">2.00</span>
+          </label>
+          <input type="range" id="rng-freq" class="tuner" min="1.2" max="5.8" step="0.05" value="2.0" />
+        </div>
+
+        <div class="range-block">
+          <label for="rng-phase">
+            <span>ФАЗА (Φ)</span>
+            <span id="lbl-phase">0.50</span>
+          </label>
+          <input type="range" id="rng-phase" class="tuner" min="0" max="6.28" step="0.05" value="0.5" />
+        </div>
+
+        <button class="cta-btn" id="btn-wave-next" style="display:none;">
+          Перейти к перезапуску питания →
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         МОДУЛЬ 04: АВАРИЙНЫЙ ЩИТОК 10 ДЕКАБРЯ (3x3 LIGHTS-OUT + BFS SOLVER)
+         ====================================================================== -->
+    <section class="module-view" id="mod-4">
+      <div class="card-box">
+        <span class="mod-pill">МОДУЛЬ 04 / 04 · ЩИТОК ПИТАНИЯ</span>
+        <h2 class="mod-title">Аварийный щиток 10 декабря</h2>
+        <p class="mod-desc">Зажги все 9 энергоузлов! Нажатие переключает выбранный узел и соседей по кресту.</p>
+
+        <div class="grid-3x3" id="circuit-grid"></div>
+
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button class="ghost-btn" id="btn-grid-reset" style="flex:1;">↺ Сброс</button>
+          <button class="ghost-btn" id="btn-grid-hint" style="flex:1;border-color:rgba(255,190,85,0.45);color:var(--gold);">
+            Подсказка от меня 💡
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         ГРАНД-ФИНАЛ: ВОССТАНОВЛЕННАЯ КАРТОЧКА 10 ДЕКАБРЯ
+         ====================================================================== -->
+    <section class="module-view" id="mod-5">
+      <div class="restored-card">
+        <div class="restored-pill">✨ 10 ДЕКАБРЯ ВОССТАНОВЛЕНО ✨</div>
+        <h2 class="restored-title">С 10 декабря, любимая Ника!</h2>
+
+        <div class="restored-letter">
+          Солнышко моё, спасибо, что прошла весь этот сбой вместе со мной и вытащила наш день обратно.
+          Даже когда техника ломается и всё идёт не по плану — рядом с тобой всегда становится тепло,
+          уютно и по-настоящему счастливо. Я очень тебя люблю ❤️
+        </div>
+
+        <div class="key-fragment-badge">
+          <div class="kf-top">КЛЮЧ-ФРАГМЕНТ №2 СОХРАНЁН</div>
+          <div class="kf-code">KEY-DEC10-NIKA</div>
+          <div style="font-size:11.5px;color:#f3d49b;">Записано в память календаря</div>
+        </div>
+
+        <div class="tomorrow-banner">
+          <strong>Календарь восстановлен!</strong> Завтра (<strong>11 декабря</strong>) используем этот ключ в финале — там тебя ждёт главный сюрприз.
+        </div>
+
+        <a href="index.html" class="cta-btn" style="display:block;text-decoration:none;text-align:center;">
+          Вернуться в новогодний домик 🏠
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const $ = (id) => document.getElementById(id);
+
+      /* ======================================================================
+         1. WEB AUDIO API (ГЛИТЧ-ЗВУКИ, ШУМ, ЗАРЯД СИНХРОНА, ФАНФАРЫ)
+         ====================================================================== */
+      const AudioFX = (() => {
+        let ctx = null;
+        let muted = false;
+
+        function getCtx() {
+          if (muted) return null;
+          try {
+            if (!ctx) {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              if (AC) ctx = new AC();
+            }
+            if (ctx && ctx.state === 'suspended') ctx.resume();
+          } catch (e) { return null; }
+          return ctx;
+        }
+
+        function tone(freq, dur = 0.1, type = 'sine', vol = 0.08, delay = 0) {
+          const c = getCtx();
+          if (!c) return;
+          try {
+            const osc = c.createOscillator();
+            const g = c.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, c.currentTime + delay);
+            g.gain.setValueAtTime(0.0001, c.currentTime + delay);
+            g.gain.exponentialRampToValueAtTime(vol, c.currentTime + delay + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + delay + dur);
+            osc.connect(g);
+            g.connect(c.destination);
+            osc.start(c.currentTime + delay);
+            osc.stop(c.currentTime + delay + dur + 0.02);
+          } catch (e) {}
+        }
+
+        return {
+          toggle() {
+            muted = !muted;
+            $('crash-sound-btn').textContent = muted ? '🔇' : '🔊';
+            $('hud-sound-btn').textContent = muted ? '🔇' : '🔊';
+            if (!muted) this.tap();
+          },
+          tap() { tone(540, 0.06, 'triangle', 0.07); },
+          err() {
+            tone(180, 0.14, 'sawtooth', 0.08, 0);
+            tone(135, 0.18, 'sawtooth', 0.08, 0.11);
+          },
+          crashBuzz() {
+            [110, 82, 145, 65].forEach((f, i) => tone(f, 0.16, 'sawtooth', 0.09, i * 0.07));
+          },
+          scratch() { tone(950 + Math.random() * 550, 0.035, 'sine', 0.022); },
+          syncRise(p) { tone(240 + p * 620, 0.09, 'sine', 0.05); },
+          nodeFlip(on) { tone(on ? 660 : 330, 0.07, 'square', 0.045); },
+          okChime() {
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.2, 'triangle', 0.08, i * 0.07));
+          },
+          finale() {
+            [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5].forEach((f, i) => tone(f, 0.36, 'sine', 0.09, i * 0.11));
+          }
+        };
+      })();
+
+      $('crash-sound-btn').addEventListener('click', () => AudioFX.toggle());
+      $('hud-sound-btn').addEventListener('click', () => AudioFX.toggle());
+
+      function toast(msg) {
+        const t = $('toast-msg');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(t._timer);
+        t._timer = setTimeout(() => t.classList.remove('show'), 2300);
+      }
+
+      /* ======================================================================
+         2. ПОЛНОЭКРАННЫЙ FX-CANVAS (ШУМ ПРИ СБОЕ -> СНЕГОПАД В ФИНАЛЕ)
+         ====================================================================== */
+      let fxMode = 'idle'; // 'idle' | 'glitch' | 'snow'
+      (() => {
+        const canvas = $('fx-canvas');
+        const ctx = canvas.getContext('2d');
+        let flakes = [];
+
+        function resize() {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        for (let i = 0; i < 75; i++) {
+          flakes.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: 1.2 + Math.random() * 2.8,
+            vx: (Math.random() - 0.5) * 0.6,
+            vy: 0.5 + Math.random() * 1.2,
+            a: 0.3 + Math.random() * 0.65
+          });
+        }
+
+        function render() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+          if (fxMode === 'glitch') {
+            // Случайные CRT-помехи и пиксельные полосы на весь экран
+            if (Math.random() < 0.35) {
+              const y = Math.random() * canvas.height;
+              const h = 2 + Math.random() * 10;
+              ctx.fillStyle = Math.random() < 0.5 ? 'rgba(92, 225, 230, 0.14)' : 'rgba(255, 59, 92, 0.14)';
+              ctx.fillRect(0, y, canvas.width, h);
+            }
+            for (let i = 0; i < 18; i++) {
+              ctx.fillStyle = 'rgba(255,255,255,0.12)';
+              ctx.fillRect(Math.random() * canvas.width, Math.random() * canvas.height, 2 + Math.random() * 14, 2);
+            }
+          } else if (fxMode === 'snow') {
+            for (const f of flakes) {
+              f.x += f.vx;
+              f.y += f.vy;
+              if (f.y > canvas.height + 10) { f.y = -10; f.x = Math.random() * canvas.width; }
+              if (f.x < -10) f.x = canvas.width + 10;
+              if (f.x > canvas.width + 10) f.x = -10;
+              ctx.beginPath();
+              ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+              ctx.fillStyle = `rgba(255, 245, 220, ${f.a})`;
+              ctx.fill();
+            }
+          }
+          requestAnimationFrame(render);
+        }
+        render();
+      })();
+
+      /* ======================================================================
+         3. ВСТУПЛЕНИЕ: 1.5 СЕК ОТКРЫТКИ -> ЖЁСТКИЙ КРАШ НА ВЕСЬ ЭКРАН
+         ====================================================================== */
+      const CRASH_MESSAGE =
+        'СТОП. НЕ ЗАКРЫВАЙ ЭТО. Я не врал, когда сказал, что 10-й день сломался... ' +
+        'Вчерашний Тамагочи перегрелся от шаурмы и компота, пробил стену между днями и затянул меня прямо в код сайта. ' +
+        'Но система засекла, что мы сейчас рядом в реальном мире! Чтобы пробить цифровой барьер и восстановить 10 декабря, нам нужно действовать вдвоём — экран + реальность.';
+
+      window.addEventListener('load', () => {
+        setTimeout(() => {
+          // Срабатывает краш на весь вьюпорт
+          $('fake-advent-screen').classList.add('gone');
+          $('crash-takeover').classList.add('active');
+          document.body.classList.add('violent-shake');
+          fxMode = 'glitch';
+          AudioFX.crashBuzz();
+
+          setTimeout(() => document.body.classList.remove('violent-shake'), 700);
+
+          // Эффект печатной машинки
+          const box = $('crash-typewriter');
+          let idx = 0;
+          const tw = setInterval(() => {
+            box.textContent += CRASH_MESSAGE.charAt(idx);
+            idx++;
+            if (idx >= CRASH_MESSAGE.length) clearInterval(tw);
+          }, 18);
+        }, 1500);
+      });
+
+      $('btn-launch-recovery').addEventListener('click', () => {
+        AudioFX.okChime();
+        $('crash-takeover').classList.remove('active');
+        $('quest-app').classList.add('active');
+        switchModule(1);
+      });
+
+      /* ======================================================================
+         4. НАВИГАЦИЯ ПО МОДУЛЯМ И ЖИВОЙ КОММЛИНК
+         ====================================================================== */
+      function setComm(text) {
+        $('comm-text').textContent = text;
+      }
+
+      function switchModule(num) {
+        document.querySelectorAll('.module-view').forEach(m => m.classList.remove('active'));
+        const target = $('mod-' + num);
+        if (target) target.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        for (let i = 1; i <= 4; i++) {
+          const d = $('dot-' + i);
+          d.classList.remove('active', 'done');
+          if (i < num) d.classList.add('done');
+          if (i === num) d.classList.add('active');
+        }
+
+        if (num === 1) {
+          initIceScratch();
+          setComm('Сотри лёд пальцем по экрану! Под ним 4 узла с кодом разморозки ❄️');
+        } else if (num === 2) {
+          initDualScanner();
+          setComm('А теперь самое крутое: приложи свой палец слева, а я приложу свой справа — пробьём барьер вдвоём!');
+        } else if (num === 3) {
+          initOscilloscope();
+          setComm('Почти прорвались! Крути частоту и фазу, пока волны не сольются в одну золотую линию 📡');
+        } else if (num === 4) {
+          initCircuitGrid();
+          setComm('Последний барьер! Зажги все 9 узлов щитка — и 10 декабря вернётся 💡');
+        } else if (num === 5) {
+          launchGrandFinale();
+        }
+      }
+
+      /* ======================================================================
+         5. МОДУЛЬ 01: ЗАМЁРЗШЕЕ СТЕКЛО + PIN 0910
+         ====================================================================== */
+      let iceReady = false;
+      let pin1 = '';
+
+      function initIceScratch() {
+        const canvas = $('ice-canvas');
+        const box = $('ice-box');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        canvas.width = box.clientWidth;
+        canvas.height = box.clientHeight;
+
+        ctx.globalCompositeOperation = 'source-over';
+        const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+        grad.addColorStop(0, '#ccebfb');
+        grad.addColorStop(0.5, '#99d5f4');
+        grad.addColorStop(1, '#71b7e6');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        for (let i = 0; i < 360; i++) {
+          ctx.fillStyle = `rgba(255,255,255,${0.2 + Math.random() * 0.45})`;
+          ctx.beginPath();
+          ctx.arc(Math.random() * canvas.width, Math.random() * canvas.height, 1 + Math.random() * 2.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = 'rgba(12, 34, 68, 0.62)';
+        ctx.font = '800 14px Montserrat, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('❄️ РАСТОПИ ЛЁД ПАЛЬЦЕМ ❄️', canvas.width / 2, canvas.height / 2);
+
+        if (iceReady) return;
+        iceReady = true;
+
+        let rubbing = false;
+        let lastBeep = 0;
+
+        function getPt(e) {
+          const r = canvas.getBoundingClientRect();
+          const t = e.touches ? e.touches[0] : e;
+          return {
+            x: (t.clientX - r.left) * (canvas.width / r.width),
+            y: (t.clientY - r.top) * (canvas.height / r.height)
+          };
+        }
+
+        function rub(e) {
+          if (!rubbing) return;
+          e.preventDefault();
+          const { x, y } = getPt(e);
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.beginPath();
+          ctx.arc(x, y, 27, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (Date.now() - lastBeep > 95) {
+            AudioFX.scratch();
+            lastBeep = Date.now();
+            calcIcePct();
+          }
+        }
+
+        function calcIcePct() {
+          const d = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+          let cleared = 0;
+          const step = 32;
+          const total = Math.floor(d.length / (4 * step));
+          for (let i = 3; i < d.length; i += 4 * step) {
+            if (d[i] < 128) cleared++;
+          }
+          const pct = Math.min(100, Math.round((cleared / total) * 100));
+          $('ice-pct').textContent = pct + '%';
+          if (pct >= 50) $('btn-melt-rest').style.display = 'inline-block';
+        }
+
+        canvas.addEventListener('pointerdown', (e) => { rubbing = true; rub(e); });
+        canvas.addEventListener('pointermove', rub);
+        window.addEventListener('pointerup', () => { rubbing = false; });
+
+        $('btn-melt-rest').addEventListener('click', () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          $('ice-pct').textContent = '100%';
+          $('btn-melt-rest').style.display = 'none';
+          AudioFX.okChime();
+          setComm('Отлично видно! Цифры узлов: 0 - 9 - 1 - 0. Вводи их ниже!');
+        });
+      }
+
+      function renderPin(prefix, val) {
+        for (let i = 0; i < 4; i++) {
+          const cell = $(`${prefix}-${i}`);
+          cell.textContent = val[i] || '';
+          cell.classList.toggle('filled', Boolean(val[i]));
+        }
+      }
+
+      $('pad-1').addEventListener('click', (e) => {
+        const b = e.target.closest('.n-key');
+        if (!b) return;
+        const k = b.dataset.k;
+        if (k === 'del') { pin1 = pin1.slice(0, -1); AudioFX.tap(); renderPin('p1', pin1); return; }
+        if (k === 'ok') { verifyPin1(); return; }
+        if (pin1.length < 4) {
+          pin1 += k;
+          AudioFX.tap();
+          renderPin('p1', pin1);
+          if (pin1.length === 4) setTimeout(verifyPin1, 160);
+        }
+      });
+
+      function verifyPin1() {
+        if (pin1 === '0910') {
+          AudioFX.okChime();
+          toast('Модуль 01 разморожен! ❄️→🔥');
+          setTimeout(() => switchModule(2), 550);
+        } else {
+          AudioFX.err();
+          const s = $('pin-slots-1');
+          s.classList.remove('shake'); void s.offsetWidth; s.classList.add('shake');
+          setComm('Не тот код, котик! Посмотри цифры в 4 углах под льдом: 0910 💡');
+          pin1 = '';
+          setTimeout(() => renderPin('p1', pin1), 320);
+        }
+      }
+
+      /* ======================================================================
+         6. МОДУЛЬ 02: ЖИВОЙ СИНХРОН В РЕАЛЬНОСТИ (MULTI-TOUCH + КОД 2026)
+         ====================================================================== */
+      let dualActive = false;
+      let singleFallback = false;
+      let syncVal = 0;
+      let syncCompleted = false;
+      let arcRaf = null;
+      let lastSyncTone = 0;
+      let nikaTouching = false;
+      let creatorTouching = false;
+
+      function initDualScanner() {
+        if (dualActive) return;
+        dualActive = true;
+
+        const arena = $('scanner-arena');
+        const padNika = $('pad-nika');
+        const padCreator = $('pad-creator');
+        const canvas = $('arc-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = arena.clientWidth;
+        canvas.height = arena.clientHeight;
+
+        function evaluateTouches(touchList) {
+          if (syncCompleted || singleFallback) return;
+          const rNika = padNika.getBoundingClientRect();
+          const rCrea = padCreator.getBoundingClientRect();
+          let nOn = false;
+          let cOn = false;
+
+          for (let i = 0; i < touchList.length; i++) {
+            const t = touchList[i];
+            if (t.clientX >= rNika.left - 14 && t.clientX <= rNika.right + 14 &&
+                t.clientY >= rNika.top - 14 && t.clientY <= rNika.bottom + 14) {
+              nOn = true;
+            }
+            if (t.clientX >= rCrea.left - 14 && t.clientX <= rCrea.right + 14 &&
+                t.clientY >= rCrea.top - 14 && t.clientY <= rCrea.bottom + 14) {
+              cOn = true;
+            }
+          }
+          nikaTouching = nOn;
+          creatorTouching = cOn;
+          updatePadsUI();
+        }
+
+        function updatePadsUI() {
+          padNika.classList.toggle('active', nikaTouching);
+          padCreator.classList.toggle('active', creatorTouching);
+          $('state-nika').textContent = nikaTouching ? 'КОНТАКТ ЕСТЬ ✓' : 'Жду палец...';
+          $('state-creator').textContent = creatorTouching ? 'КОНТАКТ ЕСТЬ ✓' : 'Жду палец...';
+        }
+
+        arena.addEventListener('touchstart', (e) => { e.preventDefault(); evaluateTouches(e.touches); }, { passive: false });
+        arena.addEventListener('touchmove', (e) => { e.preventDefault(); evaluateTouches(e.touches); }, { passive: false });
+        arena.addEventListener('touchend', (e) => { evaluateTouches(e.touches); });
+        arena.addEventListener('touchcancel', (e) => { evaluateTouches(e.touches); });
+
+        // Фоллбэк для одного экрана / десктопа
+        $('btn-single-mode').addEventListener('click', () => {
+          singleFallback = !singleFallback;
+          nikaTouching = false;
+          creatorTouching = false;
+          updatePadsUI();
+          $('btn-single-mode').textContent = singleFallback
+            ? 'Вернуть режим 2 пальцев'
+            : 'Режим одного экрана / мышки';
+          toast(singleFallback ? 'Включён режим удержания одним нажатием' : 'Включён режим двух пальцев');
+        });
+
+        arena.addEventListener('pointerdown', (e) => {
+          if (!singleFallback || syncCompleted) return;
+          e.preventDefault();
+          nikaTouching = true;
+          creatorTouching = true;
+          updatePadsUI();
+        });
+        window.addEventListener('pointerup', () => {
+          if (!singleFallback || syncCompleted) return;
+          nikaTouching = false;
+          creatorTouching = false;
+          updatePadsUI();
+        });
+
+        function arcLoop() {
+          if (syncCompleted) return;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+          const both = nikaTouching && creatorTouching;
+          if (both) {
+            syncVal = Math.min(100, syncVal + 0.48); // ~3.5 секунды при 60fps
+            if (Date.now() - lastSyncTone > 170) {
+              AudioFX.syncRise(syncVal / 100);
+              lastSyncTone = Date.now();
+            }
+
+            // Рисуем 3 золотых/голубых разряда молнии между двумя сканерами
+            const x1 = 75;
+            const x2 = canvas.width - 75;
+            const yMid = canvas.height / 2;
+            for (let b = 0; b < 3; b++) {
+              ctx.beginPath();
+              ctx.strokeStyle = b === 0 ? '#ffe08a' : (b === 1 ? '#5ce1e6' : '#ffbe55');
+              ctx.lineWidth = b === 0 ? 3.2 : 1.8;
+              ctx.moveTo(x1, yMid + (Math.random() - 0.5) * 26);
+              const segs = 9;
+              for (let s = 1; s < segs; s++) {
+                const px = x1 + ((x2 - x1) * s) / segs;
+                const py = yMid + (Math.random() - 0.5) * (36 + syncVal * 0.25);
+                ctx.lineTo(px, py);
+              }
+              ctx.lineTo(x2, yMid + (Math.random() - 0.5) * 26);
+              ctx.stroke();
+            }
+
+            if (syncVal >= 100) {
+              syncCompleted = true;
+              AudioFX.okChime();
+              toast('Биометрический синхрон 100%! ⚡');
+              setTimeout(openCoopSecretProtocol, 500);
+              return;
+            }
+          } else if (syncVal > 0) {
+            syncVal = Math.max(0, syncVal - 0.7);
+          }
+
+          $('sync-bar').style.width = syncVal + '%';
+          $('sync-pct').textContent = Math.round(syncVal) + '%';
+          arcRaf = requestAnimationFrame(arcLoop);
+        }
+        arcLoop();
+      }
+
+      // Часть Б Модуля 02: Передача телефона ему + выбор действия + код 2026
+      let pin2 = '';
+      function openCoopSecretProtocol() {
+        $('m2-part-a').style.display = 'none';
+        $('m2-part-b').classList.add('active');
+        $('m2-title').textContent = 'Протокол реального мира';
+        $('m2-desc').textContent = 'Канал открыт! Осталось подтвердить его живым действием.';
+        setComm('Передай телефон ему на 5 секунд — только не подсматривай 😉');
+      }
+
+      $('btn-creator-took').addEventListener('click', () => {
+        AudioFX.tap();
+        $('coop-step-handover').style.display = 'none';
+        $('coop-step-pick').style.display = 'block';
+      });
+
+      $('action-cards-list').addEventListener('click', (e) => {
+        const card = e.target.closest('.real-action-card');
+        if (!card) return;
+        AudioFX.okChime();
+        $('coop-step-pick').style.display = 'none';
+        $('coop-step-secret').style.display = 'block';
+      });
+
+      $('btn-return-to-nika').addEventListener('click', () => {
+        AudioFX.tap();
+        $('coop-step-secret').style.display = 'none';
+        $('coop-step-enter').style.display = 'block';
+        setComm('Ну что, он выполнил? Вводи код 2026, который он тебе шепнул ❤️');
+      });
+
+      $('pad-2').addEventListener('click', (e) => {
+        const b = e.target.closest('.n-key');
+        if (!b) return;
+        const k = b.dataset.k;
+        if (k === 'del') { pin2 = pin2.slice(0, -1); AudioFX.tap(); renderPin('p2', pin2); return; }
+        if (k === 'ok') { verifyPin2(); return; }
+        if (pin2.length < 4) {
+          pin2 += k;
+          AudioFX.tap();
+          renderPin('p2', pin2);
+          if (pin2.length === 4) setTimeout(verifyPin2, 160);
+        }
+      });
+
+      function verifyPin2() {
+        if (pin2 === '2026') {
+          AudioFX.okChime();
+          toast('Синхрон в реальности подтверждён! ❤️');
+          setTimeout(() => switchModule(3), 550);
+        } else {
+          AudioFX.err();
+          const s = $('pin-slots-2');
+          s.classList.remove('shake'); void s.offsetWidth; s.classList.add('shake');
+          toast('Неверный код! Спроси у него 4 цифры 😉');
+          pin2 = '';
+          setTimeout(() => renderPin('p2', pin2), 320);
+        }
+      }
+
+      /* ======================================================================
+         7. МОДУЛЬ 03: ОСЦИЛЛОГРАФ (ПОЙМАЙ МОЮ ВОЛНУ)
+         ====================================================================== */
+      let waveRaf = null;
+      let waveUnlocked = false;
+      const TARGET_FREQ = 4.15;
+      const TARGET_PHASE = 3.80;
+      const SECRET_WAVE_MSG =
+        'Даже если весь календарь сломается, я всё равно найду способ сделать тебе приятно. Остался последний шаг — перезапусти питание 10 декабря!';
+
+      function initOscilloscope() {
+        const canvas = $('wave-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = canvas.parentElement.clientWidth;
+        canvas.height = canvas.parentElement.clientHeight;
+
+        const noisePool = '#@%&*+=?░▒▓01';
+        let animT = 0;
+
+        cancelAnimationFrame(waveRaf);
+        function drawWave() {
+          const uFreq = parseFloat($('rng-freq').value);
+          const uPhase = parseFloat($('rng-phase').value);
+          $('lbl-freq').textContent = uFreq.toFixed(2);
+          $('lbl-phase').textContent = uPhase.toFixed(2);
+
+          const fDiff = Math.abs(uFreq - TARGET_FREQ) / 4.6;
+          let pDiff = Math.abs(uPhase - TARGET_PHASE);
+          pDiff = Math.min(pDiff, Math.PI * 2 - pDiff) / Math.PI;
+          const match = Math.max(0, 1 - (fDiff * 1.4 + pDiff * 0.95));
+          const pct = Math.round(match * 100);
+          $('wave-pct').textContent = pct + '%';
+
+          if (pct >= 93 && !waveUnlocked) {
+            waveUnlocked = true;
+            AudioFX.okChime();
+            $('wave-state').textContent = 'ВОЛНА ПОЙМАНА ✓';
+            $('btn-wave-next').style.display = 'block';
+            setComm('Есть контакт! Читай послание и жми кнопку ниже ✨');
+          } else if (!waveUnlocked) {
+            $('wave-state').textContent = pct > 75 ? 'ПОЧТИ...' : 'ПОИСК...';
+          }
+
+          // Расшифровка посимвольно
+          const effectiveMatch = waveUnlocked ? 1 : match;
+          let decoded = '';
+          for (let i = 0; i < SECRET_WAVE_MSG.length; i++) {
+            const ch = SECRET_WAVE_MSG[i];
+            if (ch === ' ') { decoded += ' '; continue; }
+            const threshold = ((i * 29) % 100) / 100;
+            if (effectiveMatch >= 0.93 || threshold < effectiveMatch * 0.94) {
+              decoded += ch;
+            } else {
+              decoded += noisePool[(i + Math.floor(animT * 7)) % noisePool.length];
+            }
+          }
+          $('garbled-msg').textContent = decoded;
+
+          // Отрисовка волн
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.strokeStyle = 'rgba(92, 225, 230, 0.08)';
+          ctx.lineWidth = 1;
+          for (let x = 0; x < canvas.width; x += 28) {
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+          }
+
+          const mid = canvas.height / 2;
+          const amp = canvas.height * 0.34;
+
+          // Золотая целевая волна
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 190, 85, 0.88)';
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([6, 5]);
+          ctx.beginPath();
+          for (let x = 0; x <= canvas.width; x += 3) {
+            const t = (x / canvas.width) * Math.PI * 2;
+            const y = mid + Math.sin(t * TARGET_FREQ + TARGET_PHASE + animT) * amp;
+            x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+          ctx.restore();
+
+          // Голубая / зелёная волна игрока
+          ctx.strokeStyle = effectiveMatch >= 0.93 ? '#ffd166' : '#5ce1e6';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let x = 0; x <= canvas.width; x += 3) {
+            const t = (x / canvas.width) * Math.PI * 2;
+            const y = mid + Math.sin(t * uFreq + uPhase + animT) * amp;
+            x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+
+          animT += 0.04;
+          waveRaf = requestAnimationFrame(drawWave);
+        }
+        drawWave();
+      }
+
+      $('btn-wave-next').addEventListener('click', () => {
+        AudioFX.tap();
+        cancelAnimationFrame(waveRaf);
+        switchModule(4);
+      });
+
+      /* ======================================================================
+         8. МОДУЛЬ 04: АВАРИЙНЫЙ ЩИТОК 3x3 (LIGHTS-OUT + РЕАЛЬНЫЙ BFS-РЕШАТЕЛЬ)
+         ====================================================================== */
+      const NODE_ICONS = ['❄️', '🎄', '⭐', '🧣', '❤️', '☕', '🎁', '✨', '🕯️'];
+      let gridState = [];
+
+      function toggleNode(arr, idx) {
+        const next = arr.slice();
+        const flip = (i) => { next[i] = next[i] ? 0 : 1; };
+        flip(idx);
+        const r = Math.floor(idx / 3);
+        const c = idx % 3;
+        if (r > 0) flip((r - 1) * 3 + c);
+        if (r < 2) flip((r + 1) * 3 + c);
+        if (c > 0) flip(r * 3 + (c - 1));
+        if (c < 2) flip(r * 3 + (c + 1));
+        return next;
+      }
+
+      // Точный BFS-решатель из любого состояния за O(512)
+      function solveBFS(arr) {
+        const target = 511; // 9 единиц
+        const toMask = (a) => a.reduce((m, v, i) => m | (v << i), 0);
+        const start = toMask(arr);
+        if (start === target) return -1;
+
+        const moves = [];
+        for (let i = 0; i < 9; i++) {
+          moves.push(toMask(toggleNode(new Array(9).fill(0), i)));
+        }
+
+        const visited = new Uint8Array(512);
+        const q = [[start, -1]];
+        visited[start] = 1;
+        let head = 0;
+
+        while (head < q.length) {
+          const [mask, first] = q[head++];
+          for (let i = 0; i < 9; i++) {
+            const nxt = mask ^ moves[i];
+            const fm = first === -1 ? i : first;
+            if (nxt === target) return fm;
+            if (!visited[nxt]) {
+              visited[nxt] = 1;
+              q.push([nxt, fm]);
+            }
+          }
+        }
+        return 0;
+      }
+
+      function initCircuitGrid() {
+        // Гарантированно решаемая конфигурация за 4 хода
+        let s = [1, 1, 1, 1, 1, 1, 1, 1, 1];
+        [4, 0, 8, 2].forEach(i => { s = toggleNode(s, i); });
+        gridState = s;
+        renderCircuitGrid();
+      }
+
+      function renderCircuitGrid(hintIdx = -1) {
+        const grid = $('circuit-grid');
+        grid.innerHTML = '';
+        gridState.forEach((val, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'circuit-btn' + (val ? ' on' : '') + (idx === hintIdx ? ' bfs-hint' : '');
+          btn.innerHTML = `<span class="c-dot"></span><span>${NODE_ICONS[idx]}</span>`;
+          btn.addEventListener('click', () => {
+            gridState = toggleNode(gridState, idx);
+            AudioFX.nodeFlip(gridState[idx] === 1);
+            renderCircuitGrid();
+            if (gridState.every(v => v === 1)) {
+              setTimeout(() => switchModule(5), 400);
+            }
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      $('btn-grid-reset').addEventListener('click', () => {
+        AudioFX.tap();
+        initCircuitGrid();
+      });
+
+      $('btn-grid-hint').addEventListener('click', () => {
+        const best = solveBFS(gridState);
+        if (best >= 0) {
+          AudioFX.tap();
+          renderCircuitGrid(best);
+          setComm('Нажми на узел, который сейчас светится зелёным 😉');
+        }
+      });
+
+      /* ======================================================================
+         9. ГРАНД-ФИНАЛ: ВСПЫШКА, СНЕГ И СОХРАНЕНИЕ КЛЮЧА ДЛЯ 11 ДЕКАБРЯ
+         ====================================================================== */
+      function launchGrandFinale() {
+        const flash = $('flash-layer');
+        flash.classList.add('active');
+        AudioFX.finale();
+
+        try {
+          localStorage.setItem('nika_advent_day10_done', 'true');
+          localStorage.setItem('nika_advent_day10_key', 'KEY-DEC10-NIKA');
+        } catch (e) {}
+
+        setTimeout(() => {
+          $('glitch-bars').classList.add('hidden');
+          fxMode = 'snow';
+          document.body.classList.add('restored-theme');
+          $('commlink-bar').style.display = 'none';
+          $('hud-sub').textContent = 'ADVENT OS // ONLINE';
+          $('hud-sub').style.color = 'var(--gold)';
+          $('hud-main').textContent = '10 декабря · Восстановлено ✨';
+          for (let i = 1; i <= 4; i++) {
+            $('dot-' + i).classList.remove('active');
+            $('dot-' + i).classList.add('done');
+          }
+          flash.classList.remove('active');
+        }, 420);
+      }
+    })();
+  </script>
+</body>
+</html>
