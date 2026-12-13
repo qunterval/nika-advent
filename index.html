@@ -20714,5 +20714,21 @@ document.addEventListener('click', function (e) {
   }
 }, true);
 </script>
+<script>
+document.addEventListener('click', function(e) {
+  const tile = e.target.closest('button, a, div, li');
+  if (!tile) return;
+  const num = (tile.dataset.day || tile.textContent || '').trim();
+  if (num === '12' || num === '13') {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    window.location.href = 'day12_13.html';
+  } else if (num === '14') {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    window.location.href = 'day14.html';
+  }
+}, true);
+</script>
 </body>
 </html>
