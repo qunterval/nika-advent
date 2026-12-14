@@ -20715,18 +20715,28 @@ document.addEventListener('click', function (e) {
 }, true);
 </script>
 <script>
-document.addEventListener('click', function(e) {
-  const tile = e.target.closest('button, a, div, li');
-  if (!tile) return;
-  const num = (tile.dataset.day || tile.textContent || '').trim();
-  if (num === '12' || num === '13') {
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    window.location.href = 'day12_13.html';
-  } else if (num === '14') {
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    window.location.href = 'day14.html';
+document.addEventListener('click', function (e) {
+  let el = e.target;
+
+  for (let i = 0; i < 5 && el && el !== document.body; i++, el = el.parentElement) {
+    const dataDay = (el.dataset?.day || '').trim();
+    const text = (el.textContent || '').replace(/\s+/g, ' ').trim();
+
+    let day = null;
+
+    if (/^0?(12|13|14)$/.test(dataDay)) {
+      day = dataDay.replace(/^0/, '');
+    } else if (text.length <= 25 && !text.includes(':')) {
+      const m = text.match(/(?:^|[^\d])0?(12|13|14)(?:[^\d]|$)/);
+      if (m) day = m[1];
+    }
+
+    if (day) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      window.location.href = (day === '14') ? 'day14.html' : 'day12_13.html';
+      return;
+    }
   }
 }, true);
 </script>
