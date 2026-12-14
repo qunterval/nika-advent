@@ -3,21 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>серия 02 · недорисованный декабрь</title>
+  <title>14 декабря · пряничная мастерская</title>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
   <style>
     :root {
-      --bg-top: #060a14;
-      --bg-bot: #0f1930;
-      --ti-glass: rgba(24, 28, 38, 0.84);
-      --ti-border: rgba(168, 176, 190, 0.30);
-      --ti-text: #f0f4fc;
-      --ti-muted: #96a0b2;
-      --gold: #ffd166;
-      --gold-soft: #fff3d1;
-      --cyan: #5ef2ff;
-      --pink: #ff6ec7;
-      --marco: #ff5e6c;
-      --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+      --bg-espresso: #140a05;
+      --glass-bg: rgba(26, 14, 8, 0.84);
+      --glass-strong: rgba(24, 12, 6, 0.94);
+      --glass-border: rgba(244, 184, 96, 0.30);
+      --gold: #f4b860;
+      --gold-bright: #ffe2a8;
+      --amber: #ff9f43;
+      --icing: #fff7ec;
+      --text-main: #fff4e6;
+      --text-muted: #cbb199;
+      --berry: #d64045;
+      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
     }
 
     * {
@@ -33,14 +34,14 @@
       width: 100%;
       height: 100dvh;
       overflow: hidden;
-      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bot) 100%);
-      color: var(--ti-text);
+      background: var(--bg-espresso);
+      color: var(--text-main);
       font-family: var(--font-ui);
       touch-action: none;
       -webkit-font-smoothing: antialiased;
     }
 
-    #worldCanvas {
+    #webgl {
       position: fixed;
       inset: 0;
       width: 100vw;
@@ -50,261 +51,425 @@
       touch-action: none;
     }
 
-    /* ВЕРХНИЙ HUD С ОТСТУПОМ 64px СЛЕВА ПОД НАТИВНУЮ КНОПКУ ЗАКРЫТИЯ */
+    /* СИММЕТРИЧНЫЙ ВЕРХНИЙ HUD */
     .hud-top {
       position: fixed;
-      top: max(10px, env(safe-area-inset-top));
+      top: 0;
       left: 0;
       right: 0;
-      z-index: 26;
-      padding-left: 64px;
-      padding-right: 12px;
+      z-index: 40;
+      padding: max(12px, env(safe-area-inset-top)) 14px 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       pointer-events: none;
     }
+
+    .hud-icon-btn {
+      pointer-events: auto;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: var(--icing);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: none;
+      flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 244, 230, 0.1);
+      transition: transform 0.14s ease, border-color 0.18s ease;
+    }
+    .hud-icon-btn:active { transform: scale(0.92); }
+    .hud-icon-btn:hover { border-color: rgba(244, 184, 96, 0.55); }
 
     .hud-pill {
       pointer-events: auto;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
-      height: 36px;
-      padding: 0 14px;
+      height: 38px;
+      max-width: calc(100% - 96px);
+      padding: 0 15px;
       border-radius: 999px;
-      background: var(--ti-glass);
-      border: 1px solid var(--ti-border);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-      font-size: 12px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 244, 230, 0.1);
+      font-size: 12.5px;
       font-weight: 600;
-      color: var(--ti-text);
+      color: var(--text-main);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .hud-dot {
-      width: 7px;
-      height: 7px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
-      background: var(--gold);
-      box-shadow: 0 0 10px var(--gold);
+      background: var(--amber);
+      box-shadow: 0 0 10px var(--amber);
       flex-shrink: 0;
     }
 
-    .sound-btn {
-      pointer-events: auto;
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: 1px solid var(--ti-border);
-      background: var(--ti-glass);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      color: var(--ti-text);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      padding: 0;
-      flex-shrink: 0;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.46);
-      transition: transform 0.15s ease;
-    }
-    .sound-btn:active { transform: scale(0.9); }
-
-    /* ГОРИЗОНТАЛЬНАЯ ПАНЕЛЬ ИНСТРУМЕНТОВ СОЗДАТЕЛЯ */
-    .creator-dock-wrap {
+    /* ПРОГРЕСС-БАР ПОД ВЕРХНИМ HUD */
+    .top-meter-wrap {
       position: fixed;
-      top: max(54px, calc(env(safe-area-inset-top) + 46px));
-      left: 12px;
-      right: 12px;
-      z-index: 25;
+      top: max(60px, calc(env(safe-area-inset-top) + 50px));
+      left: 14px;
+      right: 14px;
+      z-index: 32;
       display: flex;
       justify-content: center;
       pointer-events: none;
     }
 
-    .creator-dock {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
+    .meter-card {
       width: 100%;
-      max-width: 368px;
-      padding: 5px 6px;
+      max-width: 390px;
+      padding: 10px 14px;
       border-radius: 16px;
-      background: rgba(20, 24, 35, 0.85);
-      border: 1px solid var(--ti-border);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    }
-
-    .tool-slot {
-      flex: 1;
-      height: 40px;
-      border-radius: 11px;
-      border: 1px solid transparent;
-      background: rgba(255, 255, 255, 0.03);
-      color: var(--ti-muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .tool-slot span {
-      font-size: 9px;
-      font-weight: 600;
-    }
-    .tool-slot.active {
-      background: linear-gradient(180deg, rgba(255, 209, 102, 0.24), rgba(255, 209, 102, 0.08));
-      border-color: rgba(255, 209, 102, 0.82);
-      color: var(--gold);
-      box-shadow: 0 0 18px rgba(255, 209, 102, 0.42);
-      transform: scale(1.05);
-    }
-
-    /* ПОДСКАЗКА И ПРОГРЕСС МОСТА ПОД ПАНЕЛЬЮ ИНСТРУМЕНТОВ */
-    .sub-hud-wrap {
-      position: fixed;
-      top: max(110px, calc(env(safe-area-inset-top) + 102px));
-      left: 12px;
-      right: 12px;
-      z-index: 23;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      pointer-events: none;
-    }
-
-    .act-hint-pill {
-      max-width: 368px;
-      padding: 7px 14px;
-      border-radius: 999px;
-      background: rgba(14, 19, 34, 0.82);
-      border: 1px solid rgba(94, 242, 255, 0.30);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      font-size: 11.5px;
-      font-weight: 500;
-      line-height: 1.35;
-      color: #dff8ff;
-      text-align: center;
-      opacity: 0;
-      transform: translateY(-4px);
-      transition: opacity 0.25s ease, transform 0.25s ease;
-    }
-    .act-hint-pill.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .bridge-hud {
-      width: 100%;
-      max-width: 368px;
-      padding: 8px 13px;
-      border-radius: 15px;
-      background: rgba(16, 21, 34, 0.86);
-      border: 1px solid rgba(255, 209, 102, 0.4);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
       display: none;
       flex-direction: column;
       gap: 6px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.46);
     }
-    .bridge-hud.show { display: flex; }
+    .meter-card.show { display: flex; }
 
-    .bridge-row {
+    .meter-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 600;
-      color: var(--gold);
+      color: var(--text-muted);
     }
-    .bridge-track {
+    .meter-val {
+      color: var(--gold-bright);
+      font-variant-numeric: tabular-nums;
+    }
+    .meter-track {
       width: 100%;
-      height: 7px;
+      height: 6px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 247, 236, 0.1);
       overflow: hidden;
     }
-    .bridge-fill {
+    .meter-fill {
       width: 0%;
       height: 100%;
       border-radius: 999px;
-      background: linear-gradient(90deg, var(--cyan), var(--pink), var(--gold));
-      box-shadow: 0 0 12px rgba(255, 209, 102, 0.75);
-      transition: width 0.12s linear;
+      background: linear-gradient(90deg, #d98236, var(--amber), var(--gold-bright));
+      box-shadow: 0 0 12px rgba(255, 159, 67, 0.65);
+      transition: width 0.14s ease-out;
     }
 
-    /* СТАРТОВЫЙ ОВЕРЛЕЙ ИНТРО */
-    .intro-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 30;
-      display: flex;
-      flex-direction: column;
+    /* ОБЩИЕ КНОПКИ */
+    .btn-gold {
+      min-height: 44px;
+      padding: 10px 22px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 244, 224, 0.58);
+      background: linear-gradient(135deg, #ffe3ab 0%, #f4b860 55%, #cf7e2e 100%);
+      color: #211006;
+      font-family: var(--font-ui);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
       align-items: center;
-      justify-content: flex-end;
-      padding: 0 18px max(28px, calc(env(safe-area-inset-bottom) + 18px));
-      pointer-events: none;
-      transition: opacity 0.4s ease;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(207, 126, 46, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      transition: transform 0.14s ease, filter 0.14s ease;
     }
-    .intro-overlay.hidden {
-      opacity: 0;
+    .btn-gold:active { transform: scale(0.96); }
+    .btn-gold:hover { filter: brightness(1.04); }
+
+    .btn-cocoa {
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: 14px;
+      border: 1px solid var(--glass-border);
+      background: rgba(38, 20, 11, 0.9);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+    .btn-cocoa:active { transform: scale(0.96); }
+
+    /* НИЖНИЕ ПАНЕЛИ АКТИВНЫХ АКТОВ */
+    .bottom-dock {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: max(14px, calc(env(safe-area-inset-bottom) + 8px));
+      z-index: 35;
+      display: flex;
+      justify-content: center;
       pointer-events: none;
-      display: none;
     }
 
-    .intro-card {
+    .dock-panel {
       pointer-events: auto;
       width: 100%;
-      max-width: 384px;
-      padding: 20px 18px;
-      border-radius: 24px;
-      background: rgba(15, 20, 34, 0.84);
-      border: 1px solid rgba(255, 209, 102, 0.34);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      max-width: 400px;
+      padding: 12px 14px;
+      border-radius: 22px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 247, 236, 0.1);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .dock-panel.show { display: flex; }
+
+    /* АКТ 1: 5 ИНГРЕДИЕНТОВ */
+    .ing-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    .ing-btn {
+      height: 56px;
+      border-radius: 13px;
+      border: 1px solid rgba(244, 184, 96, 0.34);
+      background: rgba(255, 244, 224, 0.06);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 600;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px 2px;
+      transition: transform 0.14s ease, opacity 0.2s ease, background 0.18s ease;
+    }
+    .ing-btn:active { transform: scale(0.93); }
+    .ing-btn.used {
+      opacity: 0.26;
+      pointer-events: none;
+      border-color: transparent;
+      background: rgba(255, 244, 224, 0.02);
+    }
+    .ing-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.35);
+    }
+
+    .dock-hint {
+      font-size: 12px;
+      color: var(--text-muted);
       text-align: center;
-      gap: 11px;
+      font-weight: 500;
+      line-height: 1.35;
     }
 
-    .intro-title {
-      margin: 0;
-      font-size: 21px;
-      font-weight: 700;
-      color: var(--gold-soft);
+    /* АКТ 2: ЛАТУННЫЙ РЕГУЛЯТОР ПЕЧИ */
+    .temp-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .temp-pill {
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(255, 159, 67, 0.16);
+      border: 1px solid rgba(255, 159, 67, 0.45);
+      color: var(--gold-bright);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .temp-pill.good {
+      background: rgba(72, 168, 104, 0.24);
+      border-color: rgba(126, 224, 156, 0.6);
+      color: #c8f7d6;
+    }
+    .temp-pill.hot {
+      background: rgba(214, 64, 69, 0.30);
+      border-color: rgba(255, 110, 115, 0.72);
+      color: #ffb3b5;
     }
 
-    .intro-sub {
-      margin: 0;
+    .slider-wrap {
+      position: relative;
+      width: 100%;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      touch-action: none;
+    }
+    .slider-track {
+      position: relative;
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #4b2a17 0%, #c47432 48%, #ff9f43 72%, #c93838 100%);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+    }
+    .slider-zone {
+      position: absolute;
+      top: -4px;
+      bottom: -4px;
+      left: 60%;
+      width: 15%;
+      border-radius: 999px;
+      border: 2px solid #b8f2c8;
+      background: rgba(120, 224, 152, 0.26);
+      box-shadow: 0 0 12px rgba(120, 224, 152, 0.45);
+      pointer-events: none;
+    }
+    .slider-knob {
+      position: absolute;
+      top: 50%;
+      left: 34%;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff8ee 0%, #f4b860 65%, #a85c1d 100%);
+      border: 2px solid #fff8ee;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    /* АКТ 3: ЧИСТАЯ 3D СТУДИЯ ГЛАЗУРИ */
+    .mode-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 6px;
+    }
+    .mode-btn {
+      height: 36px;
+      border-radius: 11px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 247, 236, 0.06);
+      color: var(--text-muted);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0 12px;
+      transition: all 0.15s ease;
+    }
+    .mode-btn:active { transform: scale(0.96); }
+    .mode-btn.active {
+      background: rgba(244, 184, 96, 0.22);
+      border-color: var(--gold);
+      color: var(--icing);
+    }
+
+    .swatch-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 2px;
+    }
+    .swatch-dots {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .swatch-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 247, 236, 0.24);
+      padding: 0;
+      cursor: pointer;
+      position: relative;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45), inset 0 2px 3px rgba(255, 255, 255, 0.35);
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .swatch-btn:active { transform: scale(0.9); }
+    .swatch-btn.active {
+      transform: scale(1.12);
+      border-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(244, 184, 96, 0.5), 0 4px 12px rgba(0, 0, 0, 0.5);
+    }
+    .swatch-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--gold-bright);
+      white-space: nowrap;
+    }
+
+    .decor-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    .decor-btn {
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 247, 236, 0.06);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: transform 0.14s ease, background 0.15s ease;
+    }
+    .decor-btn:active { transform: scale(0.94); }
+    .decor-btn.placed {
+      background: rgba(244, 184, 96, 0.18);
+      border-color: rgba(244, 184, 96, 0.65);
+      color: var(--gold-bright);
+    }
+
+    .done-studio-btn {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 16px;
       font-size: 13px;
-      line-height: 1.5;
-      color: var(--ti-muted);
     }
 
-    /* ПЛАШКА ДИАЛОГА СОЗДАТЕЛЯ ВНИЗУ */
+    /* ДИАЛОГ СОЗДАТЕЛЯ */
     .dialog-wrap {
       position: fixed;
-      left: 12px;
-      right: 12px;
-      bottom: max(14px, env(safe-area-inset-bottom));
-      z-index: 40;
+      left: 14px;
+      right: 14px;
+      bottom: max(16px, calc(env(safe-area-inset-bottom) + 8px));
+      z-index: 55;
       display: flex;
       justify-content: center;
       pointer-events: none;
@@ -313,25 +478,20 @@
     .dialog-box {
       pointer-events: auto;
       width: 100%;
-      max-width: 386px;
-      padding: 15px 16px;
+      max-width: 394px;
+      padding: 16px 18px;
       border-radius: 22px;
-      background: rgba(18, 22, 34, 0.92);
-      border: 1px solid rgba(255, 94, 108, 0.48);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      box-shadow: 0 22px 52px rgba(0, 0, 0, 0.74), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      background: var(--glass-strong);
+      border: 1px solid rgba(244, 184, 96, 0.45);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 247, 236, 0.12);
       display: none;
       flex-direction: column;
-      gap: 11px;
-      animation: slideUp 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      gap: 12px;
+      animation: fadeUp 0.28s ease;
     }
     .dialog-box.show { display: flex; }
-
-    @keyframes slideUp {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
 
     .dialog-head {
       display: flex;
@@ -341,178 +501,190 @@
       font-weight: 700;
       color: var(--gold);
     }
-
-    .marco-badge {
+    .creator-badge {
       display: inline-flex;
       align-items: center;
       gap: 7px;
     }
-
-    .marco-dot {
+    .creator-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: var(--marco);
-      box-shadow: 0 0 10px var(--marco);
-      animation: pulseDot 1.6s ease-in-out infinite;
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold);
     }
-    @keyframes pulseDot {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.25); opacity: 0.72; }
-    }
-
     .dialog-text {
-      font-size: 13.8px;
-      line-height: 1.52;
-      color: var(--ti-text);
+      font-size: 14px;
+      line-height: 1.54;
+      color: var(--icing);
     }
-
-    .dialog-actions {
+    .dialog-foot {
       display: flex;
-      gap: 8px;
       justify-content: flex-end;
-      flex-wrap: wrap;
     }
 
-    .btn-gold {
-      min-height: 44px;
-      padding: 10px 22px;
-      border-radius: 14px;
-      border: 1px solid rgba(255, 244, 214, 0.8);
-      background: linear-gradient(135deg, #fff3cf 0%, #ffd166 55%, #c98c2b 100%);
-      color: #1a1204;
-      font-family: var(--font-ui);
-      font-size: 13.8px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 8px 24px rgba(201, 140, 43, 0.38);
-      transition: transform 0.14s ease;
-    }
-    .btn-gold:active { transform: scale(0.96); }
-
-    .btn-choice {
-      flex: 1 1 100%;
-      min-height: 44px;
-      padding: 10px 14px;
-      border-radius: 14px;
-      border: 1px solid rgba(94, 242, 255, 0.38);
-      background: linear-gradient(180deg, rgba(36, 44, 68, 0.94), rgba(18, 22, 36, 0.98));
-      color: var(--ti-text);
-      font-family: var(--font-ui);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: center;
-      transition: transform 0.14s ease, border-color 0.2s ease;
-    }
-    .btn-choice:active { transform: scale(0.96); border-color: var(--gold); }
-
-    /* ФИНАЛЬНЫЙ ПОСТЕР */
-    .overlay-sheet {
+    /* ФИНАЛЬНЫЙ ЭКРАН ОТКРЫТКИ */
+    .finale-overlay {
       position: fixed;
       inset: 0;
-      z-index: 55;
-      background: rgba(6, 10, 20, 0.90);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      z-index: 50;
       display: none;
       flex-direction: column;
       align-items: center;
-      justify-content: flex-start;
+      justify-content: center;
       overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      touch-action: pan-y;
-      padding: max(68px, calc(env(safe-area-inset-top) + 52px)) 16px max(28px, env(safe-area-inset-bottom));
+      padding: max(64px, calc(env(safe-area-inset-top) + 52px)) 16px max(24px, env(safe-area-inset-bottom));
+      background: radial-gradient(circle at 50% 40%, rgba(44, 23, 12, 0.58) 0%, rgba(18, 9, 5, 0.93) 100%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      opacity: 0;
+      transition: opacity 0.7s ease;
     }
-    .overlay-sheet.show { display: flex; }
+    .finale-overlay.show {
+      display: flex;
+      opacity: 1;
+    }
 
-    .sheet-inner {
+    .finale-card {
       width: 100%;
-      max-width: 390px;
+      max-width: 382px;
+      padding: 20px 18px;
+      border-radius: 26px;
+      background: rgba(28, 15, 9, 0.94);
+      border: 1px solid rgba(244, 184, 96, 0.45);
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.78), 0 0 40px rgba(255, 159, 67, 0.14);
       display: flex;
       flex-direction: column;
-      gap: 13px;
       align-items: center;
+      text-align: center;
+      gap: 12px;
+      margin: auto 0;
     }
 
-    .sheet-title {
-      margin: 0;
-      font-size: 21px;
+    .finale-kicker {
+      font-size: 11px;
       font-weight: 700;
-      text-align: center;
+      letter-spacing: 0.08em;
       color: var(--gold);
     }
 
-    .sheet-sub {
-      margin: 0;
-      font-size: 12px;
-      line-height: 1.48;
-      text-align: center;
-      color: var(--ti-muted);
-    }
-
-    .poster-wrap {
+    .finale-img {
       width: 100%;
-      padding: 3px;
-      border-radius: 22px;
-      background: linear-gradient(145deg, rgba(255, 209, 102, 0.85), rgba(152, 162, 179, 0.55), rgba(94, 242, 255, 0.5));
-      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.78);
+      max-width: 224px;
+      aspect-ratio: 1 / 1;
+      border-radius: 20px;
+      border: 1px solid rgba(244, 184, 96, 0.38);
+      object-fit: cover;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      background: #231209;
     }
 
-    #posterImg {
-      display: block;
+    .finale-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
       width: 100%;
-      height: auto;
-      border-radius: 19px;
-      -webkit-touch-callout: default;
-      user-select: auto;
-      -webkit-user-select: auto;
-    }
-
-    .btn-row {
-      width: 100%;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 9px;
-    }
-
-    .btn-ti {
-      min-height: 44px;
-      padding: 10px 14px;
-      border-radius: 14px;
-      border: 1px solid var(--ti-border);
-      background: rgba(30, 35, 50, 0.92);
-      color: var(--ti-text);
-      font-family: var(--font-ui);
-      font-size: 13px;
-      font-weight: 600;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
+      min-height: 74px;
       justify-content: center;
-      cursor: pointer;
     }
-    .btn-ti:active { transform: scale(0.96); }
+    .f-line {
+      font-size: 14px;
+      line-height: 1.48;
+      color: var(--icing);
+      display: none;
+      animation: fadeUp 0.5s ease forwards;
+    }
+    .f-line.show { display: block; }
+    .f-line.gold { color: var(--gold-bright); font-weight: 700; font-size: 14.5px; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .finale-btns {
+      width: 100%;
+      display: none;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .finale-btns.show { display: grid; }
+
+    /* СТИЛУС СОЗДАТЕЛЯ */
+    .creator-stylus {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 65;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(-100px, -100px, 0);
+      transition: opacity 0.25s ease;
+    }
+    .creator-stylus.show { opacity: 1; }
+    .stylus-svg { filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65)); }
+    .stylus-tag {
+      position: absolute;
+      left: 20px;
+      top: 18px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ffe3ab 0%, #e59840 100%);
+      color: #211006;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+    }
+
+    /* ТОСТ */
+    .toast {
+      position: fixed;
+      top: max(118px, calc(env(safe-area-inset-top) + 108px));
+      left: 50%;
+      transform: translateX(-50%) translateY(-6px);
+      z-index: 70;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(34, 18, 10, 0.94);
+      border: 1px solid rgba(244, 184, 96, 0.55);
+      color: var(--gold-bright);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
   </style>
 </head>
 <body>
-  <canvas id="worldCanvas"></canvas>
+  <canvas id="webgl"></canvas>
 
-  <!-- ВЕРХНИЙ HUD -->
+  <!-- СИММЕТРИЧНЫЙ ВЕРХНИЙ HUD -->
   <header class="hud-top">
+    <a class="hud-icon-btn" href="index.html" aria-label="назад в календарь">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </a>
+
     <div class="hud-pill">
       <span class="hud-dot"></span>
-      <span id="hudPhase">серия 02 · недорисованный декабрь</span>
+      <span id="hudTitle">14 декабря · пряничная мастерская</span>
     </div>
-    <button class="sound-btn" id="btnSound" type="button" aria-label="звук">
-      <svg id="icoSoundOn" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+
+    <button class="hud-icon-btn" id="btnSound" type="button" aria-label="звук">
+      <svg id="icoOn" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
         <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
       </svg>
-      <svg id="icoSoundOff" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+      <svg id="icoOff" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
         <line x1="23" y1="9" x2="17" y2="15"></line>
         <line x1="17" y1="9" x2="23" y2="15"></line>
@@ -520,51 +692,72 @@
     </button>
   </header>
 
-  <!-- ГОРИЗОНТАЛЬНАЯ ПАНЕЛЬ ИНСТРУМЕНТОВ МАРКО -->
-  <div class="creator-dock-wrap">
-    <aside class="creator-dock" id="creatorDock">
-      <div class="tool-slot active" id="tool-pen">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
-        <span>перо</span>
+  <!-- ПРОГРЕСС-БАР -->
+  <div class="top-meter-wrap">
+    <div class="meter-card" id="meterCard">
+      <div class="meter-row">
+        <span id="meterLabel">ингредиенты в миске</span>
+        <span class="meter-val" id="meterVal">0 из 5</span>
       </div>
-      <div class="tool-slot" id="tool-brush">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.06 11.9l8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/></svg>
-        <span>кисть</span>
-      </div>
-      <div class="tool-slot" id="tool-eraser">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H7L3 16c-.8-.8-.8-2 0-2.8L13.8 2.4c.8-.8 2-.8 2.8 0L21 6.8c.8.8.8 2 0 2.8L11 19.6"/></svg>
-        <span>ластик</span>
-      </div>
-      <div class="tool-slot" id="tool-fill">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 11l-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11z"/><path d="M20 15s2 2.2 2 3.5a2 2 0 1 1-4 0c0-1.3 2-3.5 2-3.5z"/></svg>
-        <span>заливка</span>
-      </div>
-      <div class="tool-slot" id="tool-transform">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="1" stroke-dasharray="3 3"/><rect x="2" y="2" width="4" height="4" fill="currentColor"/><rect x="18" y="2" width="4" height="4" fill="currentColor"/><rect x="2" y="18" width="4" height="4" fill="currentColor"/><rect x="18" y="18" width="4" height="4" fill="currentColor"/></svg>
-        <span>рамка</span>
-      </div>
-    </aside>
-  </div>
-
-  <!-- ПОДСКАЗКА И ПРОГРЕСС МОСТА -->
-  <div class="sub-hud-wrap">
-    <div class="act-hint-pill" id="actHint"></div>
-    <div class="bridge-hud" id="bridgeHud">
-      <div class="bridge-row">
-        <span id="bridgeDate">14 дек</span>
-        <span id="bridgeScore">очки 0</span>
-        <span>31 дек</span>
-      </div>
-      <div class="bridge-track"><div class="bridge-fill" id="bridgeFill"></div></div>
+      <div class="meter-track"><div class="meter-fill" id="meterFill"></div></div>
     </div>
   </div>
 
-  <!-- ИНТРО КАРТОЧКА -->
-  <div class="intro-overlay" id="introOverlay">
-    <div class="intro-card">
-      <h1 class="intro-title">серия 02 · недорисованный декабрь</h1>
-      <p class="intro-sub">марко уснул после ночевки и не успел доделать свет на мосту к новому году</p>
-      <button class="btn-gold" id="btnStartPortal" type="button" style="width:100%;">шагнуть в портал</button>
+  <div class="toast" id="toast"></div>
+
+  <!-- НИЖНИЕ ПАНЕЛИ АКТОВ -->
+  <div class="bottom-dock">
+    <!-- АКТ 1: ЗАМЕС (5 ИНГРЕДИЕНТОВ) -->
+    <div class="dock-panel" id="panelAct1">
+      <div class="ing-grid" id="ingGrid">
+        <button class="ing-btn" data-ing="мука" data-color="#fff6e8" type="button"><span class="ing-dot" style="background:#fff6e8;"></span><span>мука</span></button>
+        <button class="ing-btn" data-ing="масло" data-color="#ffe08a" type="button"><span class="ing-dot" style="background:#ffe08a;"></span><span>масло</span></button>
+        <button class="ing-btn" data-ing="мед" data-color="#e89a2c" type="button"><span class="ing-dot" style="background:#e89a2c;"></span><span>мёд</span></button>
+        <button class="ing-btn" data-ing="какао" data-color="#5c2f16" type="button"><span class="ing-dot" style="background:#5c2f16;"></span><span>какао</span></button>
+        <button class="ing-btn" data-ing="корица" data-color="#a85422" type="button"><span class="ing-dot" style="background:#a85422;"></span><span>корица</span></button>
+      </div>
+      <div class="dock-hint" id="act1Hint">нажми на 5 ингредиентов, чтобы добавить их в миску</div>
+    </div>
+
+    <!-- АКТ 2: ПЕЧЬ -->
+    <div class="dock-panel" id="panelAct2">
+      <div class="temp-head">
+        <span>держи жар в зоне 160–175 °C</span>
+        <span class="temp-pill" id="ovenTempPill">130 °C</span>
+      </div>
+      <div class="slider-wrap" id="ovenSlider">
+        <div class="slider-track">
+          <div class="slider-zone"></div>
+          <div class="slider-knob" id="ovenKnob"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- АКТ 3: 3D СТУДИЯ РОСПИСИ -->
+    <div class="dock-panel" id="panelAct3">
+      <div class="mode-row">
+        <button class="mode-btn active" id="modeDraw" type="button">рисовать</button>
+        <button class="mode-btn" id="modeOrbit" type="button">крутить 3D</button>
+        <button class="mode-btn" id="btnUndo" type="button">отмена</button>
+      </div>
+      <div class="swatch-bar">
+        <div class="swatch-dots">
+          <button class="swatch-btn active" data-col="#fff8ee" data-name="белая глазурь" style="background:#fff8ee;" type="button" aria-label="белая глазурь"></button>
+          <button class="swatch-btn" data-col="#e69b3a" data-name="карамель" style="background:#e69b3a;" type="button" aria-label="карамель"></button>
+          <button class="swatch-btn" data-col="#d64045" data-name="ягодная" style="background:#d64045;" type="button" aria-label="ягодная"></button>
+          <button class="swatch-btn" data-col="#72c49b" data-name="мятная" style="background:#72c49b;" type="button" aria-label="мятная"></button>
+          <button class="swatch-btn" data-col="#f4c452" data-name="золотая" style="background:#f4c452;" type="button" aria-label="золотая"></button>
+        </div>
+        <span class="swatch-label" id="swatchLabel">белая глазурь</span>
+      </div>
+      <div class="decor-row">
+        <button class="decor-btn" id="btnEyes" type="button">глазки</button>
+        <button class="decor-btn" id="btnSmile" type="button">улыбка</button>
+        <button class="decor-btn" id="btnButtons" type="button">пуговки</button>
+        <button class="decor-btn" id="btnBow" type="button">бантик</button>
+        <button class="decor-btn" id="btnHeart" type="button">сердце</button>
+      </div>
+      <button class="btn-gold done-studio-btn" id="btnDone3D" type="button">готово · собрать открытку</button>
     </div>
   </div>
 
@@ -572,30 +765,49 @@
   <div class="dialog-wrap">
     <div class="dialog-box" id="dialogBox">
       <div class="dialog-head">
-        <span class="marco-badge"><span class="marco-dot"></span><span>создатель марко</span></span>
-        <span id="dialogCounter" style="color:var(--ti-muted);font-weight:500;"></span>
+        <span class="creator-badge"><span class="creator-dot"></span><span>создатель</span></span>
+        <span id="dialogCounter" style="color:var(--text-muted);font-weight:500;"></span>
       </div>
       <div class="dialog-text" id="dialogText"></div>
-      <div class="dialog-actions" id="dialogActions"></div>
+      <div class="dialog-foot">
+        <button class="btn-gold" id="dialogNext" type="button" style="min-height:40px;padding:8px 22px;">дальше</button>
+      </div>
     </div>
   </div>
 
-  <!-- КОЛЛЕКЦИОННЫЙ ПОСТЕР -->
-  <section class="overlay-sheet" id="posterSheet">
-    <div class="sheet-inner">
-      <div class="hud-pill"><span class="hud-dot"></span><span>серия 02 завершена · 14 дек</span></div>
-      <h2 class="sheet-title">продолжение откроется 15 декабря</h2>
-      <div class="poster-wrap">
-        <img id="posterImg" alt="серия 02 недорисованный декабрь" />
+  <!-- ФИНАЛЬНЫЙ ЭКРАН -->
+  <section class="finale-overlay" id="finaleOverlay">
+    <div class="finale-card">
+      <div class="finale-kicker">14 декабря · пряничная мастерская</div>
+      <img id="finaleImg" class="finale-img" alt="пряничный человечек" />
+      <div class="finale-lines">
+        <div class="f-line" id="fLine1">виртуальный пряник готов, но экран его не удержит</div>
+        <div class="f-line" id="fLine2">настоящий сюрприз уже ждёт тебя не в телефоне, а в реальности</div>
+        <div class="f-line gold" id="fLine3">отрывайся от экрана и забирай, пока тёплые</div>
       </div>
-      <p class="sheet-sub">зажми постер пальцем чтобы сохранить в фото</p>
-      <button class="btn-gold" id="btnSavePoster" type="button" style="width:100%;">сохранить постер</button>
-      <div class="btn-row">
-        <button class="btn-ti" id="btnReplay" type="button">переиграть серию</button>
-        <button class="btn-ti" id="btnHome" type="button">в домик</button>
+      <button class="btn-gold" id="btnFinaleNext" type="button" style="width:100%;">дальше</button>
+      <div class="finale-btns" id="finaleBtns">
+        <button class="btn-gold" id="btnSaveCard" type="button">сохранить открытку</button>
+        <a class="btn-cocoa" href="index.html">в календарь</a>
       </div>
     </div>
   </section>
+
+  <!-- СТИЛУС СОЗДАТЕЛЯ -->
+  <div class="creator-stylus" id="creatorStylus">
+    <svg class="stylus-svg" width="44" height="44" viewBox="0 0 44 44" fill="none">
+      <path d="M4 40 L14 34 L36 12 C38 10 38 7 36 5 C34 3 31 3 29 5 L7 27 L4 40 Z" fill="url(#sg)" stroke="#fff7ec" stroke-width="1.2"/>
+      <path d="M4 40 L11 36 L8 33 Z" fill="#fff7ec"/>
+      <defs>
+        <linearGradient id="sg" x1="4" y1="40" x2="36" y2="5" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#f4b860"/>
+          <stop offset="50%" stop-color="#ffe0a3"/>
+          <stop offset="100%" stop-color="#a85c1d"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <div class="stylus-tag">создатель</div>
+  </div>
 
   <script>
     (() => {
@@ -603,12 +815,11 @@
       const $ = (id) => document.getElementById(id);
 
       /* ======================================================================
-         1. ПРОЦЕДУРНЫЙ WEB AUDIO API СИНТЕЗАТОР
+         1. ПРОЦЕДУРНЫЙ WEB AUDIO API
          ====================================================================== */
       const SFX = (() => {
         let ctx = null;
         let muted = false;
-        const PENTA = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66];
 
         function ac() {
           if (muted) return null;
@@ -622,7 +833,7 @@
           return ctx;
         }
 
-        function tone(freq, dur, vol, delay = 0, type = 'sine', slide = null) {
+        function tone(freq, dur, vol, type = 'sine', slide = null, delay = 0) {
           const c = ac();
           if (!c) return;
           try {
@@ -634,1298 +845,1304 @@
             g.gain.setValueAtTime(0.0001, c.currentTime + delay);
             g.gain.exponentialRampToValueAtTime(vol, c.currentTime + delay + 0.012);
             g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + delay + dur);
-            o.connect(g);
-            g.connect(c.destination);
+            o.connect(g); g.connect(c.destination);
             o.start(c.currentTime + delay);
-            o.stop(c.currentTime + delay + dur + 0.03);
+            o.stop(c.currentTime + delay + dur + 0.04);
+          } catch (e) {}
+        }
+
+        function softNoise(dur, vol, freq) {
+          const c = ac();
+          if (!c) return;
+          try {
+            const len = Math.max(1, Math.floor(c.sampleRate * dur));
+            const buf = c.createBuffer(1, len, c.sampleRate);
+            const d = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.7);
+            const src = c.createBufferSource();
+            src.buffer = buf;
+            const f = c.createBiquadFilter();
+            f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 1.4;
+            const g = c.createGain(); g.gain.value = vol;
+            src.connect(f); f.connect(g); g.connect(c.destination);
+            src.start();
           } catch (e) {}
         }
 
         return {
+          unlock() { ac(); },
           toggle() {
             muted = !muted;
-            $('icoSoundOn').style.display = muted ? 'none' : 'block';
-            $('icoSoundOff').style.display = muted ? 'block' : 'none';
-            if (!muted) this.click();
+            $('icoOn').style.display = muted ? 'none' : 'block';
+            $('icoOff').style.display = muted ? 'block' : 'none';
+            if (!muted) this.tap();
           },
-          click() { tone(680, 0.05, 0.028, 0, 'triangle'); },
-          crystal() { tone(1280 + Math.random() * 240, 0.06, 0.018, 0, 'sine'); },
-          harp(i = 0) {
-            const f = PENTA[i % PENTA.length];
-            tone(f, 0.32, 0.042, 0, 'sine');
-            tone(f * 2, 0.16, 0.016, 0.02, 'triangle');
+          tap() { tone(390, 0.045, 0.032, 'triangle', 210); },
+          plop(i = 0) {
+            const notes = [392, 440, 493.88, 523.25, 587.33];
+            const f = notes[i % notes.length];
+            tone(f, 0.22, 0.042, 'sine', f * 1.12);
+            softNoise(0.06, 0.02, 950);
           },
-          stylus() { tone(380 + Math.random() * 140, 0.04, 0.014, 0, 'triangle', 540); },
-          erase() { tone(240, 0.09, 0.028, 0, 'sawtooth', 105); },
-          hit() {
-            tone(140, 0.2, 0.055, 0, 'sawtooth', 65);
-            tone(95, 0.2, 0.04, 0.03, 'square', 52);
+          stir() { softNoise(0.06, 0.016, 640); },
+          latch() {
+            tone(220, 0.07, 0.04, 'triangle', 120);
+            softNoise(0.05, 0.025, 1400);
           },
-          swell() {
-            [392, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.55, 0.04, i * 0.055, 'sine'));
+          sparkle() {
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.42, 0.028, 'sine', null, i * 0.055));
           },
-          gateChord() {
-            [261.63, 329.63, 392.0, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.9, 0.04, i * 0.06, 'sine'));
+          steam() { softNoise(0.32, 0.045, 2200); },
+          ovenDing() {
+            tone(1318.5, 1.15, 0.052, 'sine');
+            tone(2637.0, 0.85, 0.022, 'sine', null, 0.02);
+          },
+          icingPop() { tone(560 + Math.random() * 140, 0.05, 0.022, 'sine', 780); },
+          bells() {
+            [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, 1.4, 0.03, 'sine', null, i * 0.09));
           }
         };
       })();
 
       $('btnSound').addEventListener('click', () => SFX.toggle());
-      function vib(pat) { try { if (navigator.vibrate) navigator.vibrate(pat); } catch (e) {} }
+      function vib(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
 
       /* ======================================================================
-         2. ПРЕЕМСТВЕННОСТЬ ИЗ СЕРИИ 01 (localStorage) И ГЛОБАЛЬНОЕ СОСТОЯНИЕ
+         2. УТИЛИТЫ UI, ДИАЛОГИ, ROUNDRECT И СТИЛУС СОЗДАТЕЛЯ
          ====================================================================== */
-      function loadArtifact() {
-        try {
-          const raw = localStorage.getItem('nika_ny_franchise');
-          if (raw) {
-            const data = JSON.parse(raw);
-            if (data && data.artifact) return String(data.artifact).toLowerCase();
-          }
-        } catch (e) {}
-        return 'серый 17 pro зеркало';
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
       }
 
-      const STATE = {
-        phase: 'intro', // intro | act1 | act2 | act3 | poster
-        artifact: loadArtifact(),
-        score: 0,
-        beaconsLit: 0,
-        ep3Choice: 'крыша под салютом',
-        activeTool: 'pen'
-      };
-
-      function getToolCenter(tool) {
-        const el = $('tool-' + tool);
-        if (!el) return { x: W * 0.5, y: 74 };
-        const r = el.getBoundingClientRect();
-        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      function drawRoundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
       }
 
-      function setTool(tool) {
-        STATE.activeTool = tool;
-        document.querySelectorAll('.tool-slot').forEach((el) => el.classList.remove('active'));
-        const el = $('tool-' + tool);
-        if (el) el.classList.add('active');
-        SFX.click();
-      }
-
-      function setHint(text) {
-        const el = $('actHint');
-        if (!text) {
-          el.classList.remove('show');
-        } else {
-          el.textContent = text;
-          el.classList.add('show');
-        }
-      }
-
-      function showDialog(lines, onDone, choices = null) {
+      function showDialog(lines, onDone, lastBtn = 'дальше') {
         const box = $('dialogBox');
         const txt = $('dialogText');
         const cnt = $('dialogCounter');
-        const act = $('dialogActions');
+        const btn = $('dialogNext');
         let idx = 0;
 
         function render() {
           txt.textContent = lines[idx];
           cnt.textContent = lines.length > 1 ? `${idx + 1} из ${lines.length}` : '';
-          act.innerHTML = '';
+          btn.textContent = idx === lines.length - 1 ? lastBtn : 'дальше';
+        }
 
-          if (idx === lines.length - 1 && choices && choices.length) {
-            choices.forEach((ch) => {
-              const b = document.createElement('button');
-              b.type = 'button';
-              b.className = 'btn-choice';
-              b.textContent = ch.label;
-              b.addEventListener('click', () => {
-                SFX.click();
-                box.classList.remove('show');
-                ch.onSelect();
-              });
-              act.appendChild(b);
-            });
+        function advance() {
+          SFX.unlock();
+          SFX.tap();
+          idx++;
+          if (idx >= lines.length) {
+            btn.removeEventListener('click', advance);
+            box.classList.remove('show');
+            if (onDone) onDone();
           } else {
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.className = 'btn-gold';
-            b.textContent = (idx === lines.length - 1 && onDone && onDone._btnLabel) ? onDone._btnLabel : 'дальше';
-            b.addEventListener('click', () => {
-              SFX.click();
-              idx++;
-              if (idx >= lines.length) {
-                box.classList.remove('show');
-                if (onDone) onDone();
-              } else {
-                render();
-              }
-            });
-            act.appendChild(b);
+            render();
           }
         }
+        btn.addEventListener('click', advance);
         render();
         box.classList.add('show');
       }
 
-      /* ======================================================================
-         3. HIGH-DPI CANVAS, ФОН, ЧАСТИЦЫ, ВОЛНЫ И СТИЛУС МАРКО
-         ====================================================================== */
-      const canvas = $('worldCanvas');
-      const ctx = canvas.getContext('2d');
-      let W = 0, H = 0, dpr = 1;
-
-      const stars = Array.from({ length: 95 }, () => ({
-        x: Math.random(), y: Math.random() * 0.78, r: 0.6 + Math.random() * 1.5, p: Math.random() * 6.28
-      }));
-      const snow = Array.from({ length: 75 }, () => ({
-        x: Math.random(), y: Math.random(), z: 0.4 + Math.random() * 1.35, r: 1 + Math.random() * 2.2, p: Math.random() * 6.28
-      }));
-      const particles = [];
-      const waves = [];
-      let shakeTime = 0, shakeMag = 0;
-      let flashAlpha = 0;
-      let auroraBoost = 0;
-
-      function addBurst(x, y, col, count = 20, speed = 170) {
-        for (let i = 0; i < count; i++) {
-          const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
-          const s = speed * (0.28 + Math.random() * 0.85);
-          particles.push({
-            x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
-            r: 1.6 + Math.random() * 3.0, life: 0.45 + Math.random() * 0.45,
-            maxLife: 0.9, col
-          });
-        }
+      const stylusEl = $('creatorStylus');
+      function moveStylus(x, y, dur = 500) {
+        return new Promise((resolve) => {
+          // Сдвигаем стилус так, чтобы кончик пера (x=4, y=40) коснулся целевой точки
+          const tx = Math.max(8, Math.min(window.innerWidth - 60, x - 4));
+          const ty = Math.max(8, Math.min(window.innerHeight - 50, y - 40));
+          stylusEl.classList.add('show');
+          stylusEl.style.transition = `transform ${dur}ms cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease`;
+          stylusEl.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+          setTimeout(resolve, dur + 30);
+        });
       }
-
-      function addWave(x, y, col) {
-        waves.push({ x, y, r: 10, alpha: 0.9, col });
-      }
-
-      function triggerShake(mag = 8, dur = 0.24) {
-        shakeMag = mag;
-        shakeTime = dur;
-      }
-
-      const stylus = {
-        visible: false,
-        x: 0, y: 0,
-        trail: [],
-        queue: [],
-        current: null,
-        flyFromTool(tool, x, y, dur = 0.36, onArrive = null, emit = false) {
-          const tc = getToolCenter(tool);
-          this.queue.push({ x: tc.x, y: tc.y, dur: 0.2, t: 0, sx: 0, sy: 0, onArrive: () => setTool(tool), emit: false });
-          this.queue.push({ x, y, dur, t: 0, sx: 0, sy: 0, onArrive, emit });
-        },
-        moveTo(x, y, dur = 0.32, onArrive = null, emit = false) {
-          this.queue.push({ x, y, dur, t: 0, sx: 0, sy: 0, onArrive, emit });
-        },
-        update(dt) {
-          if (!this.current && this.queue.length > 0) {
-            this.current = this.queue.shift();
-            this.visible = true;
-            this.current.sx = this.x || W * 0.5;
-            this.current.sy = this.y || 74;
-          }
-          if (this.current) {
-            const c = this.current;
-            c.t += dt;
-            const p = Math.min(1, c.t / Math.max(0.04, c.dur));
-            const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-            this.x = c.sx + (c.x - c.sx) * ease;
-            this.y = c.sy + (c.y - c.sy) * ease;
-            if (c.emit) {
-              this.trail.push({ x: this.x, y: this.y, life: 0.42 });
-              if (Math.random() < 0.45) {
-                particles.push({
-                  x: this.x, y: this.y,
-                  vx: (Math.random() - 0.5) * 68, vy: (Math.random() - 0.5) * 68,
-                  r: 1.4 + Math.random() * 2, life: 0.35, maxLife: 0.35,
-                  col: STATE.activeTool === 'eraser' ? '#96a0b2' : '#ffd166'
-                });
-              }
-              if (Math.random() < 0.14) {
-                STATE.activeTool === 'eraser' ? SFX.erase() : SFX.stylus();
-              }
-            }
-            if (p >= 1) {
-              const cb = c.onArrive;
-              this.current = null;
-              if (cb) cb();
-            }
-          }
-          for (let i = this.trail.length - 1; i >= 0; i--) {
-            this.trail[i].life -= dt;
-            if (this.trail[i].life <= 0) this.trail.splice(i, 1);
-          }
-        },
-        draw(ctx) {
-          if (!this.visible) return;
-          ctx.save();
-          if (this.trail.length > 1) {
-            ctx.globalCompositeOperation = 'lighter';
-            ctx.lineCap = 'round';
-            for (let i = 1; i < this.trail.length; i++) {
-              const a = this.trail[i].life / 0.42;
-              ctx.strokeStyle = `rgba(255, 209, 102, ${a * 0.85})`;
-              ctx.lineWidth = 4 * a;
-              ctx.beginPath();
-              ctx.moveTo(this.trail[i - 1].x, this.trail[i - 1].y);
-              ctx.lineTo(this.trail[i].x, this.trail[i].y);
-              ctx.stroke();
-            }
-          }
-          ctx.restore();
-
-          ctx.save();
-          ctx.translate(this.x, this.y);
-          ctx.shadowColor = '#ffd166';
-          ctx.shadowBlur = 14;
-          ctx.rotate(-0.65);
-          ctx.fillStyle = '#ffd166';
-          ctx.beginPath();
-          ctx.moveTo(0, 0); ctx.lineTo(6.5, -17); ctx.lineTo(-6.5, -17); ctx.closePath();
-          ctx.fill();
-          ctx.fillStyle = '#f0f4fc';
-          ctx.beginPath(); ctx.roundRect(-6.5, -44, 13, 28, 4); ctx.fill();
-          ctx.fillStyle = '#ff5e6c';
-          ctx.fillRect(-6.5, -35, 13, 6);
-          ctx.restore();
-
-          ctx.save();
-          ctx.font = '700 10.5px -apple-system, sans-serif';
-          const tw = ctx.measureText('марко').width + 14;
-          ctx.fillStyle = 'rgba(255, 209, 102, 0.96)';
-          ctx.beginPath(); ctx.roundRect(this.x + 12, this.y - 6, tw, 20, 10); ctx.fill();
-          ctx.fillStyle = '#1a1204';
-          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText('марко', this.x + 12 + tw / 2, this.y + 4);
-          ctx.restore();
-        }
-      };
-
-      function drawBlueprintGrid(alpha = 0.055) {
-        ctx.save();
-        ctx.strokeStyle = `rgba(94, 242, 255, ${alpha})`;
-        ctx.lineWidth = 1;
-        for (let x = 0; x < W; x += 26) {
-          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
-        }
-        for (let y = 0; y < H; y += 26) {
-          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-        }
-        ctx.restore();
-      }
-
-      function drawAurora(t, boost = 0) {
-        ctx.save();
-        const bAlpha = 0.14 + boost * 0.16;
-        for (let i = 0; i < 3; i++) {
-          const g = ctx.createLinearGradient(0, H * 0.08 + i * 34, W, H * 0.34 + i * 24);
-          g.addColorStop(0, 'rgba(94, 242, 255, 0)');
-          g.addColorStop(0.45, i === 0 ? `rgba(64, 249, 178, ${bAlpha})` : (i === 1 ? `rgba(94, 242, 255, ${bAlpha * 0.85})` : `rgba(255, 110, 199, ${bAlpha * 0.72})`));
-          g.addColorStop(1, 'rgba(94, 242, 255, 0)');
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.moveTo(0, H * 0.22 + i * 26);
-          for (let x = 0; x <= W; x += 24) {
-            ctx.lineTo(x, H * 0.20 + i * 26 + Math.sin(x * 0.012 + t * 0.9 + i * 1.4) * 22);
-          }
-          ctx.lineTo(W, H * 0.44 + i * 24);
-          ctx.lineTo(0, H * 0.44 + i * 24);
-          ctx.closePath();
-          ctx.fill();
-        }
-        ctx.restore();
-      }
-
-      function drawWandIcon(cx, cy, scale, t, dirAngle = 0) {
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(dirAngle);
-        ctx.scale(scale, scale);
-
-        const aura = ctx.createRadialGradient(0, 0, 4, 0, 0, 38);
-        aura.addColorStop(0, 'rgba(255, 209, 102, 0.72)');
-        aura.addColorStop(0.5, 'rgba(94, 242, 255, 0.28)');
-        aura.addColorStop(1, 'rgba(94, 242, 255, 0)');
-        ctx.fillStyle = aura;
-        ctx.beginPath(); ctx.arc(0, 0, 38, 0, Math.PI * 2); ctx.fill();
-
-        ctx.fillStyle = '#fff3d1';
-        ctx.beginPath(); ctx.ellipse(-10, -18, 12, 6, -0.5, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(-10, 18, 12, 6, 0.5, 0, Math.PI * 2); ctx.fill();
-
-        ctx.fillStyle = '#ff6ec7';
-        ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2.4;
-        ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-        ctx.fillStyle = '#ffd166';
-        ctx.beginPath();
-        for (let i = 0; i < 10; i++) {
-          const a = (i * Math.PI) / 5 + t * 0.5;
-          const r = i % 2 === 0 ? 9.5 : 4.2;
-          i === 0 ? ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r) : ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-        }
-        ctx.closePath(); ctx.fill();
-        ctx.restore();
-      }
-
-      function drawArtifactIcon(cx, cy, r, t) {
-        ctx.save();
-        ctx.translate(cx, cy);
-        if (STATE.artifact.includes('17 pro')) {
-          const g = ctx.createLinearGradient(-13, -22, 13, 22);
-          g.addColorStop(0, '#8d96a6'); g.addColorStop(0.5, '#464d5c'); g.addColorStop(1, '#262b35');
-          ctx.fillStyle = g;
-          ctx.strokeStyle = '#eef2fa'; ctx.lineWidth = 1.6;
-          ctx.beginPath(); ctx.roundRect(-13, -22, 26, 44, 6); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#0c0f17';
-          [[-6, -14], [-6, -7], [1, -10.5]].forEach(([lx, ly]) => {
-            ctx.beginPath(); ctx.arc(lx, ly, 2.3, 0, Math.PI * 2); ctx.fill();
-          });
-        } else if (STATE.artifact.includes('толстовка')) {
-          ctx.fillStyle = '#ff5e6c';
-          ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.8;
-          ctx.beginPath();
-          ctx.moveTo(-16, -6); ctx.lineTo(0, -18); ctx.lineTo(16, -6); ctx.lineTo(12, 16); ctx.lineTo(-12, 16);
-          ctx.closePath(); ctx.fill(); ctx.stroke();
-        } else {
-          ctx.fillStyle = '#ff9f43';
-          ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.8;
-          ctx.beginPath(); ctx.arc(0, 3, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#4cd964';
-          ctx.beginPath(); ctx.ellipse(5, -11, 7, 3.5, -0.4, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.restore();
-      }
+      function hideStylus() { stylusEl.classList.remove('show'); }
 
       /* ======================================================================
-         4. ИНТРО ЭКРАН
+         3. ПРОЦЕДУРНЫЕ CANVAS-ТЕКСТУРЫ
          ====================================================================== */
-      function startIntroAnimation() {
-        STATE.phase = 'intro';
-        const tc = getToolCenter('pen');
-        stylus.x = tc.x; stylus.y = tc.y;
-        stylus.visible = true;
-        stylus.moveTo(W * 0.5, H * 0.34, 0.45, () => {
-          addBurst(W * 0.5, H * 0.34, '#ffd166', 28, 170);
-          SFX.swell();
-          stylus.moveTo(tc.x, tc.y, 0.35, () => { stylus.visible = false; });
-        }, true);
+      function createOakTexture() {
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 512;
+        const x = c.getContext('2d');
+        x.fillStyle = '#4a2b17';
+        x.fillRect(0, 0, 512, 512);
+        for (let i = 0; i < 140; i++) {
+          x.strokeStyle = i % 2 === 0 ? 'rgba(30, 15, 7, 0.26)' : 'rgba(135, 84, 46, 0.18)';
+          x.lineWidth = 1 + Math.random() * 4;
+          x.beginPath();
+          const y = Math.random() * 512;
+          x.moveTo(0, y);
+          x.bezierCurveTo(170, y + (Math.random() - 0.5) * 16, 340, y + (Math.random() - 0.5) * 16, 512, y);
+          x.stroke();
+        }
+        const g = x.createRadialGradient(256, 256, 12, 256, 256, 160);
+        g.addColorStop(0, 'rgba(255, 248, 238, 0.12)');
+        g.addColorStop(0.55, 'rgba(255, 248, 238, 0.04)');
+        g.addColorStop(1, 'rgba(255, 248, 238, 0)');
+        x.fillStyle = g;
+        x.fillRect(0, 0, 512, 512);
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(5, 3);
+        return tex;
       }
 
-      $('btnStartPortal').addEventListener('click', () => {
-        SFX.gateChord();
-        vib(20);
-        $('introOverlay').classList.add('hidden');
-        flashAlpha = 0.65;
-        const goAct1 = () => startAct1Level(1);
-        goAct1._btnLabel = 'зажечь первый маяк';
-        showDialog([
-          `привет звездочка ты прошла через портал и вижу что взяла с собой ${STATE.artifact} это нам очень пригодится`,
-          'я вчера уснул после ночевки и не успел доделать свет на мосту к 31 декабря поэтому мир пока в чертежах',
-          'крути титановые зеркала пальцем чтобы провести луч палочки к маякам памяти и оживить этот декабрь'
-        ], goAct1);
-      });
+      function createCookieTextures() {
+        const colC = document.createElement('canvas');
+        colC.width = 512; colC.height = 512;
+        const cx = colC.getContext('2d');
+        cx.fillStyle = '#c47435';
+        cx.fillRect(0, 0, 512, 512);
 
-      function drawIntro(t) {
-        drawBlueprintGrid(0.06);
-        const cx = W * 0.5, cy = H * 0.34;
-        // Полунарисованный мост внизу
+        for (let i = 0; i < 2400; i++) {
+          const r = 1 + Math.random() * 3;
+          cx.fillStyle = i % 3 === 0 ? 'rgba(92, 42, 14, 0.18)' : 'rgba(235, 175, 108, 0.16)';
+          cx.beginPath();
+          cx.arc(Math.random() * 512, Math.random() * 512, r, 0, Math.PI * 2);
+          cx.fill();
+        }
+        const vig = cx.createRadialGradient(256, 256, 90, 256, 256, 300);
+        vig.addColorStop(0, 'rgba(240, 176, 102, 0.12)');
+        vig.addColorStop(1, 'rgba(98, 44, 14, 0.34)');
+        cx.fillStyle = vig;
+        cx.fillRect(0, 0, 512, 512);
+
+        const bumpC = document.createElement('canvas');
+        bumpC.width = 256; bumpC.height = 256;
+        const bx = bumpC.getContext('2d');
+        bx.fillStyle = '#808080';
+        bx.fillRect(0, 0, 256, 256);
+        for (let i = 0; i < 1800; i++) {
+          const v = 82 + Math.floor(Math.random() * 92);
+          bx.fillStyle = `rgb(${v},${v},${v})`;
+          bx.beginPath();
+          bx.arc(Math.random() * 256, Math.random() * 256, 0.8 + Math.random() * 2.2, 0, Math.PI * 2);
+          bx.fill();
+        }
+
+        const map = new THREE.CanvasTexture(colC);
+        const bump = new THREE.CanvasTexture(bumpC);
+        map.wrapS = map.wrapT = bump.wrapS = bump.wrapT = THREE.RepeatWrapping;
+        return { map, bump };
+      }
+
+      // Динамическая текстура спирали теста в миске
+      const doughCanvas = document.createElement('canvas');
+      doughCanvas.width = 256; doughCanvas.height = 256;
+      const doughCtx = doughCanvas.getContext('2d');
+      const doughTex = new THREE.CanvasTexture(doughCanvas);
+
+      function updateDoughTexture(blendPct, swirlAngle, addedCount) {
+        const ctx = doughCtx;
+        const p = Math.min(1, blendPct / 100);
+        const r = Math.round(240 + (165 - 240) * p);
+        const g = Math.round(220 + (95 - 220) * p);
+        const b = Math.round(186 + (45 - 186) * p);
+        ctx.fillStyle = `rgb(${r},${g},${b})`;
+        ctx.fillRect(0, 0, 256, 256);
+
         ctx.save();
-        ctx.strokeStyle = 'rgba(94, 242, 255, 0.36)';
-        ctx.setLineDash([7, 6]);
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(W * 0.16, H); ctx.lineTo(W * 0.38, cy + 75);
-        ctx.moveTo(W * 0.84, H); ctx.lineTo(W * 0.62, cy + 75);
-        ctx.stroke();
-        ctx.setLineDash([]);
+        ctx.translate(128, 128);
+        ctx.rotate(swirlAngle);
 
-        // Портал
-        const g = ctx.createRadialGradient(cx, cy, 8, cx, cy, 110 + Math.sin(t * 3) * 8);
-        g.addColorStop(0, '#fff7e2');
-        g.addColorStop(0.32, 'rgba(255, 110, 199, 0.72)');
-        g.addColorStop(0.65, 'rgba(94, 242, 255, 0.30)');
-        g.addColorStop(1, 'rgba(6, 10, 20, 0)');
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(cx, cy, 118, 0, Math.PI * 2); ctx.fill();
-
-        ctx.strokeStyle = 'rgba(255, 209, 102, 0.85)';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.arc(cx, cy, 64, 0, Math.PI * 2); ctx.stroke();
-        ctx.restore();
-      }
-
-      /* ======================================================================
-         5. АКТ 1 · ОПТИЧЕСКАЯ МАГИЯ (3 УРОВНЯ РЕАЛЬНОГО РЕЙКАСТИНГА)
-         ====================================================================== */
-      const act1 = {
-        level: 1,
-        source: { x: 0, y: 0, angle: 0 },
-        mirrors: [],   // { x, y, angle, len, isArtifact }
-        prisms: [],    // { x, y, r }
-        obstacles: [], // { x, y, w, h, isVoid }
-        beacons: [],   // { x, y, r, label, charge }
-        rays: [],      // [{ x1, y1, x2, y2, rainbow }]
-        draggingMirror: null,
-        lastDragAngle: 0,
-        lv3Timer: 0,
-        lv3Fixed: false,
-        lv3Intervening: false,
-        completed: false
-      };
-
-      function startAct1Level(lv) {
-        STATE.phase = 'act1';
-        act1.level = lv;
-        act1.completed = false;
-        act1.draggingMirror = null;
-        act1.lv3Timer = 0;
-        act1.lv3Fixed = false;
-        act1.lv3Intervening = false;
-        act1.prisms = [];
-        act1.obstacles = [];
-        act1.mirrors = [];
-        act1.beacons = [];
-
-        const topY = Math.max(166, H * 0.22);
-        const botY = H - 56;
-        const midY = (topY + botY) * 0.5;
-        const spanH = botY - topY;
-
-        if (lv === 1) {
-          $('hudPhase').textContent = '14 дек · память о ночевке';
-          setHint('крути титановые зеркала пальцем чтобы зажечь маяк наша ночевка');
-          act1.source = { x: W * 0.16, y: botY - 26, angle: -Math.PI / 2 };
-          act1.mirrors = [
-            { x: W * 0.16, y: topY + spanH * 0.22, angle: 0.2, len: 38, isArtifact: false },
-            { x: W * 0.80, y: topY + spanH * 0.22, angle: -0.25, len: 38, isArtifact: false }
-          ];
-          act1.obstacles = [
-            { x: W * 0.42, y: midY - 10, w: W * 0.22, h: 46, isVoid: false }
-          ];
-          act1.beacons = [
-            { x: W * 0.80, y: botY - 34, r: 28, label: 'наша ночевка', charge: 0 }
-          ];
-        } else if (lv === 2) {
-          $('hudPhase').textContent = '19 дек · двойной свет';
-          setHint('направь луч в призму чтобы зажечь оба маяка одновременно');
-          act1.source = { x: W * 0.50, y: botY - 20, angle: -Math.PI / 2 };
-          act1.prisms = [
-            { x: W * 0.50, y: midY + 12, r: 22 }
-          ];
-          act1.mirrors = [
-            { x: W * 0.18, y: midY - spanH * 0.20, angle: 0.3, len: 38, isArtifact: false },
-            { x: W * 0.82, y: midY - spanH * 0.20, angle: -0.3, len: 38, isArtifact: false },
-            { x: W * 0.50, y: topY + 24, angle: 0.0, len: 34, isArtifact: false }
-          ];
-          act1.obstacles = [
-            { x: W * 0.24, y: midY + 42, w: 38, h: 38, isVoid: false },
-            { x: W * 0.76 - 38, y: midY + 42, w: 38, h: 38, isVoid: false }
-          ];
-          act1.beacons = [
-            { x: W * 0.20, y: topY + 34, r: 26, label: 'теплый плед', charge: 0 },
-            { x: W * 0.80, y: topY + 34, r: 26, label: 'наш смех', charge: 0 }
-          ];
-        } else {
-          $('hudPhase').textContent = '24 дек · провал в чертеже';
-          setHint('попробуй провести луч к главному маяку моста');
-          act1.source = { x: W * 0.16, y: botY - 26, angle: -Math.PI / 2 };
-          act1.mirrors = [
-            { x: W * 0.16, y: topY + spanH * 0.24, angle: 0.2, len: 38, isArtifact: false }
-          ];
-          act1.obstacles = [
-            { x: W * 0.34, y: topY + spanH * 0.14, w: W * 0.32, h: spanH * 0.42, isVoid: true }
-          ];
-          act1.beacons = [
-            { x: W * 0.82, y: botY - 36, r: 30, label: 'маяк моста', charge: 0 }
-          ];
-        }
-      }
-
-      // Пересечение луча (ox, oy, dx, dy) с отрезком (ax, ay) - (bx, by)
-      function raySegmentHit(ox, oy, dx, dy, ax, ay, bx, by) {
-        const vx = bx - ax, vy = by - ay;
-        const denom = dx * vy - dy * vx;
-        if (Math.abs(denom) < 1e-6) return null;
-        const t = ((ax - ox) * vy - (ay - oy) * vx) / denom;
-        const u = ((ax - ox) * dy - (ay - oy) * dx) / denom;
-        if (t > 2 && u >= 0 && u <= 1) {
-          return { t, x: ox + dx * t, y: oy + dy * t };
-        }
-        return null;
-      }
-
-      // Пересечение луча с кругом
-      function rayCircleHit(ox, oy, dx, dy, cx, cy, r) {
-        const fx = ox - cx, fy = oy - cy;
-        const b = 2 * (fx * dx + fy * dy);
-        const c = fx * fx + fy * fy - r * r;
-        const disc = b * b - 4 * c;
-        if (disc < 0) return null;
-        const sq = Math.sqrt(disc);
-        const t1 = (-b - sq) / 2;
-        if (t1 > 3) return { t: t1, x: ox + dx * t1, y: oy + dy * t1 };
-        return null;
-      }
-
-      function traceRays() {
-        act1.rays = [];
-        const hitBeacons = new Set();
-
-        function cast(ox, oy, dx, dy, depth, rainbow) {
-          if (depth > 8) return;
-          let best = { t: Math.max(W, H) * 1.5, type: 'none', x: ox + dx * 1200, y: oy + dy * 1200 };
-
-          // Проверка зеркал
-          act1.mirrors.forEach((m, idx) => {
-            const c = Math.cos(m.angle), s = Math.sin(m.angle);
-            const ax = m.x - c * m.len, ay = m.y - s * m.len;
-            const bx = m.x + c * m.len, by = m.y + s * m.len;
-            const h = raySegmentHit(ox, oy, dx, dy, ax, ay, bx, by);
-            if (h && h.t < best.t) {
-              best = { ...h, type: 'mirror', obj: m, idx };
-            }
-          });
-
-          // Проверка призм
-          act1.prisms.forEach((p) => {
-            const h = rayCircleHit(ox, oy, dx, dy, p.x, p.y, p.r);
-            if (h && h.t < best.t) {
-              best = { ...h, type: 'prism', obj: p };
-            }
-          });
-
-          // Проверка препятствий
-          act1.obstacles.forEach((ob) => {
-            const edges = [
-              [ob.x, ob.y, ob.x + ob.w, ob.y],
-              [ob.x + ob.w, ob.y, ob.x + ob.w, ob.y + ob.h],
-              [ob.x + ob.w, ob.y + ob.h, ob.x, ob.y + ob.h],
-              [ob.x, ob.y + ob.h, ob.x, ob.y]
-            ];
-            edges.forEach(([ax, ay, bx, by]) => {
-              const h = raySegmentHit(ox, oy, dx, dy, ax, ay, bx, by);
-              if (h && h.t < best.t) {
-                best = { ...h, type: 'obstacle', obj: ob };
-              }
-            });
-          });
-
-          // Проверка маяков
-          act1.beacons.forEach((b, idx) => {
-            const h = rayCircleHit(ox, oy, dx, dy, b.x, b.y, b.r);
-            if (h && h.t < best.t) {
-              best = { ...h, type: 'beacon', obj: b, idx };
-            }
-          });
-
-          act1.rays.push({ x1: ox, y1: oy, x2: best.x, y2: best.y, rainbow });
-
-          if (best.type === 'mirror') {
-            const m = best.obj;
-            let nx = -Math.sin(m.angle), ny = Math.cos(m.angle);
-            if (dx * nx + dy * ny > 0) { nx = -nx; ny = -ny; }
-            const dot = dx * nx + dy * ny;
-            const rx = dx - 2 * dot * nx;
-            const ry = dy - 2 * dot * ny;
-            cast(best.x, best.y, rx, ry, depth + 1, rainbow || m.isArtifact);
-          } else if (best.type === 'prism') {
-            const inAng = Math.atan2(dy, dx);
-            const a1 = inAng - Math.PI / 4;
-            const a2 = inAng + Math.PI / 4;
-            cast(best.obj.x + Math.cos(a1) * (best.obj.r + 3), best.obj.y + Math.sin(a1) * (best.obj.r + 3), Math.cos(a1), Math.sin(a1), depth + 1, rainbow);
-            cast(best.obj.x + Math.cos(a2) * (best.obj.r + 3), best.obj.y + Math.sin(a2) * (best.obj.r + 3), Math.cos(a2), Math.sin(a2), depth + 1, rainbow);
-          } else if (best.type === 'beacon') {
-            hitBeacons.add(best.idx);
-          }
-        }
-
-        cast(act1.source.x, act1.source.y, Math.cos(act1.source.angle), Math.sin(act1.source.angle), 0, false);
-        return hitBeacons;
-      }
-
-      function triggerAct1Lv3Intervention() {
-        if (act1.lv3Intervening || act1.lv3Fixed) return;
-        act1.lv3Intervening = true;
-        const ob = act1.obstacles[0];
-        const midX = W * 0.56;
-        const midY = ob ? ob.y + ob.h * 0.28 : H * 0.42;
-
-        showDialog([
-          'ой стой я тут уснул и вообще не дорисовал опору а декабрь еще и дыру прогрыз сейчас починю'
-        ], () => {
-          // 1) Ластик стирает дыру
-          stylus.flyFromTool('eraser', ob.x + ob.w * 0.2, ob.y + ob.h * 0.3, 0.36, () => {
-            stylus.moveTo(ob.x + ob.w * 0.8, ob.y + ob.h * 0.5, 0.28, () => {
-              addBurst(ob.x + ob.w * 0.5, ob.y + ob.h * 0.4, '#96a0b2', 30, 180);
-              act1.obstacles = [];
-              SFX.erase();
-            }, true);
-            // 2) Перо рисует пьедестал
-            stylus.flyFromTool('pen', midX, midY, 0.34, () => {
-              addBurst(midX, midY, '#ffd166', 20, 140);
-              // 3) Рамка ставит артефакт из серии 01
-              stylus.flyFromTool('transform', midX, midY, 0.36, () => {
-                act1.mirrors.push({ x: midX, y: midY, angle: -0.45, len: 42, isArtifact: true });
-                act1.lv3Fixed = true;
-                act1.lv3Intervening = false;
-                SFX.swell();
-                addWave(midX, midY, '#ffd166');
-                addBurst(midX, midY, '#5ef2ff', 28, 190);
-                setHint(`поверни свой артефакт ${STATE.artifact} чтобы пробить свет в маяк моста`);
-                const tc = getToolCenter('transform');
-                stylus.moveTo(tc.x, tc.y, 0.3, () => { stylus.visible = false; });
-              }, true);
-            }, true);
-          }, false);
-        });
-      }
-
-      function updateAndDrawAct1(dt, t) {
-        drawBlueprintGrid(0.065);
-        const hitBeacons = traceRays();
-
-        if (act1.level === 3 && !act1.lv3Fixed && !act1.lv3Intervening) {
-          act1.lv3Timer += dt;
-          if (act1.lv3Timer > 2.5) triggerAct1Lv3Intervention();
-        }
-
-        // Обновляем заряд маяков
-        let allLit = act1.beacons.length > 0;
-        act1.beacons.forEach((b, idx) => {
-          if (hitBeacons.has(idx)) {
-            b.charge = Math.min(1, b.charge + dt * 1.4);
-            if (Math.random() < 0.25) addBurst(b.x, b.y, '#ffd166', 2, 70);
-          } else {
-            b.charge = Math.max(0, b.charge - dt * 0.9);
-          }
-          if (b.charge < 1) allLit = false;
-        });
-
-        if (allLit && !act1.completed) {
-          act1.completed = true;
-          STATE.beaconsLit += act1.beacons.length;
-          STATE.score += act1.level * 350;
-          auroraBoost = 1;
-          SFX.swell();
-          vib([25, 20, 45]);
-          act1.beacons.forEach((b) => {
-            addWave(b.x, b.y, '#ffd166');
-            addBurst(b.x, b.y, '#ffd166', 34, 210);
-          });
-
-          if (act1.level === 1) {
-            const next = () => startAct1Level(2);
-            next._btnLabel = 'к двойному свету';
-            showDialog([
-              'есть маяк нашей ночевки загорелся сразу теплее стало',
-              'дальше сложнее впереди кристальная призма она делит луч пополам зажги сразу два маяка'
-            ], next);
-          } else if (act1.level === 2) {
-            const next = () => startAct1Level(3);
-            next._btnLabel = 'к главному маяку';
-            showDialog([
-              'оба маяка горят ты управляешься с магией лучше меня',
-              'остался главный маяк перед мостом к 31 декабря погнали туда'
-            ], next);
-          } else {
-            const next = () => startAct2();
-            next._btnLabel = 'лететь по мосту';
-            showDialog([
-              `вот это мощь твой ${STATE.artifact} превратил луч в чистую радугу и осветил весь мост`,
-              'теперь держись крепче летим сквозь декабрь от 14 к 31 числу води пальцем влево и вправо чтобы обходить лед и собирать искры'
-            ], next);
-          }
-        }
-
-        // Отрисовка препятствий
-        act1.obstacles.forEach((ob) => {
-          ctx.save();
-          if (ob.isVoid) {
-            ctx.fillStyle = '#120d1a';
-            ctx.strokeStyle = '#ff5e6c';
-            ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.roundRect(ob.x, ob.y, ob.w, ob.h, 14); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = 'rgba(255, 94, 108, 0.25)';
-            ctx.fillRect(ob.x + 8, ob.y + ((t * 60) % (ob.h - 14)), ob.w - 16, 8);
-            ctx.fillStyle = '#ffd0d6';
-            ctx.font = '600 11px -apple-system, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('провал в чертеже', ob.x + ob.w / 2, ob.y + ob.h / 2);
-          } else {
-            ctx.fillStyle = 'rgba(26, 36, 58, 0.9)';
-            ctx.strokeStyle = 'rgba(130, 175, 225, 0.55)';
-            ctx.lineWidth = 1.6;
-            ctx.beginPath(); ctx.roundRect(ob.x, ob.y, ob.w, ob.h, 10); ctx.fill(); ctx.stroke();
-          }
-          ctx.restore();
-        });
-
-        // Отрисовка лучей (многослойное свечение)
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.lineCap = 'round';
-        act1.rays.forEach((r) => {
-          ctx.strokeStyle = r.rainbow ? 'rgba(255, 110, 199, 0.35)' : 'rgba(94, 242, 255, 0.28)';
-          ctx.lineWidth = r.rainbow ? 16 : 12;
-          ctx.beginPath(); ctx.moveTo(r.x1, r.y1); ctx.lineTo(r.x2, r.y2); ctx.stroke();
-
-          ctx.strokeStyle = r.rainbow ? '#ffd166' : '#ffe394';
-          ctx.lineWidth = 4.5;
-          ctx.beginPath(); ctx.moveTo(r.x1, r.y1); ctx.lineTo(r.x2, r.y2); ctx.stroke();
-
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 1.6;
-          ctx.beginPath(); ctx.moveTo(r.x1, r.y1); ctx.lineTo(r.x2, r.y2); ctx.stroke();
-        });
-        ctx.restore();
-
-        // Отрисовка призм
-        act1.prisms.forEach((p) => {
-          ctx.save();
-          ctx.translate(p.x, p.y);
-          ctx.rotate(t * 0.5);
-          ctx.fillStyle = 'rgba(94, 242, 255, 0.22)';
-          ctx.strokeStyle = '#5ef2ff';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          for (let i = 0; i < 6; i++) {
-            const a = (i * Math.PI) / 3;
-            i === 0 ? ctx.moveTo(Math.cos(a) * p.r, Math.sin(a) * p.r) : ctx.lineTo(Math.cos(a) * p.r, Math.sin(a) * p.r);
-          }
-          ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.restore();
-        });
-
-        // Отрисовка зеркал и артефакта
-        act1.mirrors.forEach((m) => {
-          ctx.save();
-          // Кольцо для удобного вращения пальцем
-          ctx.strokeStyle = m.isArtifact ? 'rgba(255, 209, 102, 0.48)' : 'rgba(168, 176, 190, 0.28)';
-          ctx.setLineDash([4, 4]);
-          ctx.lineWidth = 1.6;
-          ctx.beginPath(); ctx.arc(m.x, m.y, m.len + 10, 0, Math.PI * 2); ctx.stroke();
-          ctx.setLineDash([]);
-
-          ctx.translate(m.x, m.y);
-          ctx.rotate(m.angle);
-          if (m.isArtifact) {
-            drawArtifactIcon(0, 0, 20, t);
-            ctx.strokeStyle = '#ffd166';
-            ctx.lineWidth = 4;
-            ctx.beginPath(); ctx.moveTo(-m.len, 0); ctx.lineTo(m.len, 0); ctx.stroke();
-          } else {
-            ctx.strokeStyle = '#8b95a6';
-            ctx.lineWidth = 8;
-            ctx.lineCap = 'round';
-            ctx.beginPath(); ctx.moveTo(-m.len, 0); ctx.lineTo(m.len, 0); ctx.stroke();
-            ctx.strokeStyle = '#eef4ff';
-            ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.moveTo(-m.len + 2, 0); ctx.lineTo(m.len - 2, 0); ctx.stroke();
-          }
-          ctx.restore();
-        });
-
-        // Отрисовка маяков
-        act1.beacons.forEach((b) => {
-          ctx.save();
-          const lit = b.charge > 0.05;
-          ctx.fillStyle = lit ? `rgba(255, 209, 102, ${0.22 + b.charge * 0.45})` : 'rgba(24, 30, 48, 0.8)';
-          ctx.strokeStyle = lit ? '#ffd166' : 'rgba(94, 242, 255, 0.55)';
-          ctx.lineWidth = 2.4;
-          ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-          if (b.charge > 0) {
-            ctx.strokeStyle = '#fff3d1';
-            ctx.lineWidth = 4;
-            ctx.beginPath();
-            ctx.arc(b.x, b.y, b.r + 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * b.charge);
-            ctx.stroke();
-          }
-
-          ctx.fillStyle = lit ? '#fff3d1' : '#a8b3c7';
-          ctx.font = '600 11px -apple-system, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(b.label, b.x, b.y + b.r + 16);
-          ctx.restore();
-        });
-
-        // Палочка-источник
-        drawWandIcon(act1.source.x, act1.source.y, 1.0, t, act1.source.angle);
-      }
-
-      /* ======================================================================
-         6. АКТ 2 · ПРОРЫВ ПО МОСТУ (14 ДЕК -> 31 ДЕК, 120Hz ЭКШН)
-         ====================================================================== */
-      const act2 = {
-        progress: 0, // 0..1 (~46 сек)
-        px: 0, targetX: 0,
-        combo: 0,
-        shield: 100,
-        invincible: 0,
-        slowMo: 1,
-        paused: false,
-        int1Done: false,
-        int2Done: false,
-        gapActive: false,
-        paintedPlanks: 0,
-        wallY: -100,
-        wallTunnel: false,
-        items: [], // { x, y, vx, vy, r, kind: 'spark'|'shard'|'bar' }
-        spawnT: 0,
-        scroll: 0
-      };
-
-      function startAct2() {
-        STATE.phase = 'act2';
-        $('hudPhase').textContent = 'акт 2 · прорыв по мосту';
-        setHint('');
-        $('bridgeHud').classList.add('show');
-        Object.assign(act2, {
-          progress: 0, px: W * 0.5, targetX: W * 0.5, combo: 0, shield: 100,
-          invincible: 0, slowMo: 1, paused: false, int1Done: false, int2Done: false,
-          gapActive: false, paintedPlanks: 0, wallY: -120, wallTunnel: false,
-          items: [], spawnT: 0.3, scroll: 0
-        });
-      }
-
-      function triggerBridgeInt1() {
-        act2.int1Done = true;
-        act2.gapActive = true;
-        act2.slowMo = 0.14;
-        setTimeout(() => {
-          act2.paused = true;
-          act2.slowMo = 1;
-          showDialog([
-            'блин тут мост обрывается я не успел его дорисовать держись'
-          ], () => {
-            stylus.flyFromTool('brush', W * 0.25, H * 0.42, 0.32, () => {
-              const steps = [0.42, 0.48, 0.54, 0.60];
-              steps.forEach((yf, idx) => {
-                stylus.moveTo(idx % 2 === 0 ? W * 0.75 : W * 0.25, H * yf, 0.18, () => {
-                  act2.paintedPlanks++;
-                  SFX.harp(idx);
-                  addBurst(W * 0.5, H * yf, '#ffd166', 18, 160);
-                  act2.items.push({ x: W * 0.5, y: H * yf - 80, vx: 0, vy: 210, r: 10, kind: 'spark' });
-                }, true);
-              });
-              const tc = getToolCenter('brush');
-              stylus.moveTo(tc.x, tc.y, 0.3, () => {
-                stylus.visible = false;
-                act2.gapActive = false;
-                act2.paused = false;
-              });
-            }, false);
-          });
-        }, 420);
-      }
-
-      function triggerBridgeInt2() {
-        act2.int2Done = true;
-        act2.wallY = H * 0.34;
-        act2.slowMo = 0.14;
-        setTimeout(() => {
-          act2.paused = true;
-          act2.slowMo = 1;
-          showDialog([
-            'не не эта хандра нас не остановит сейчас сотру ее нафиг'
-          ], () => {
-            stylus.flyFromTool('eraser', W * 0.5, act2.wallY, 0.34, () => {
-              act2.wallTunnel = true;
-              SFX.erase();
-              addBurst(W * 0.5, act2.wallY, '#96a0b2', 32, 200);
-              stylus.flyFromTool('fill', act2.px, H - 125, 0.34, () => {
-                act2.invincible = 12;
-                SFX.swell();
-                addWave(act2.px, H - 125, '#ffd166');
-                addBurst(act2.px, H - 125, '#ffd166', 32, 210);
-                const tc = getToolCenter('fill');
-                stylus.moveTo(tc.x, tc.y, 0.28, () => {
-                  stylus.visible = false;
-                  act2.paused = false;
-                });
-              }, true);
-            }, true);
-          });
-        }, 420);
-      }
-
-      function updateAndDrawAct2(dt, t) {
-        const bLeft = W * 0.14, bRight = W * 0.86, bW = bRight - bLeft;
-        const py = H - 125;
-        const sdt = dt * act2.slowMo;
-
-        if (!act2.paused) {
-          act2.progress = Math.min(1, act2.progress + sdt / 44);
-          act2.scroll += sdt * 320;
-          act2.px += (act2.targetX - act2.px) * Math.min(1, dt * 14);
-          act2.px = Math.max(bLeft + 22, Math.min(bRight - 22, act2.px));
-          if (act2.invincible > 0) act2.invincible = Math.max(0, act2.invincible - sdt);
-          if (act2.wallY > -100) act2.wallY += sdt * 260;
-
-          const dayNum = Math.min(31, 14 + Math.floor(act2.progress * 17));
-          $('bridgeDate').textContent = `${dayNum} дек`;
-          $('bridgeScore').textContent = `очки ${STATE.score}`;
-          $('bridgeFill').style.width = `${Math.round(act2.progress * 100)}%`;
-
-          if (act2.progress >= 0.38 && !act2.int1Done) triggerBridgeInt1();
-          if (act2.progress >= 0.76 && !act2.int2Done) triggerBridgeInt2();
-
-          if (act2.progress >= 1) {
-            act2.paused = true;
-            $('bridgeHud').classList.remove('show');
-            SFX.gateChord();
-            flashAlpha = 0.75;
-            const goAct3 = () => startAct3();
-            goAct3._btnLabel = 'открыть врата';
-            showDialog([
-              'мы прорвались до самого 31 декабря прямо перед нами врата 23 55',
-              'поверни три титановых кольца так чтобы все золотые метки сошлись сверху'
-            ], goAct3);
-          }
-
-          act2.spawnT -= sdt;
-          if (act2.spawnT <= 0 && !act2.gapActive) {
-            const r = Math.random();
-            if (r < 0.56) {
-              act2.items.push({ x: bLeft + 24 + Math.random() * (bW - 48), y: 120, vx: 0, vy: 225, r: 10, kind: 'spark' });
-            } else if (r < 0.82) {
-              act2.items.push({ x: bLeft + 24 + Math.random() * (bW - 48), y: 120, vx: (Math.random() - 0.5) * 60, vy: 255, r: 13, kind: 'shard' });
-            } else {
-              act2.items.push({ x: bLeft + 44 + Math.random() * (bW - 88), y: 120, vx: (Math.random() < 0.5 ? -55 : 55), vy: 215, r: 22, kind: 'bar' });
-            }
-            act2.spawnT = 0.44;
-          }
-
-          for (let i = act2.items.length - 1; i >= 0; i--) {
-            const it = act2.items[i];
-            it.x += it.vx * sdt;
-            it.y += it.vy * sdt;
-            if (it.x < bLeft + 18 || it.x > bRight - 18) it.vx *= -1;
-
-            const dist = Math.hypot(it.x - act2.px, it.y - py);
-            if (dist < it.r + 22) {
-              if (it.kind === 'spark') {
-                act2.combo++;
-                STATE.score += 35 + Math.min(act2.combo * 5, 45);
-                SFX.harp(act2.combo);
-                vib(8);
-                addBurst(it.x, it.y, '#ffd166', 12, 130);
-                act2.items.splice(i, 1);
-                continue;
-              } else {
-                if (act2.invincible > 0) {
-                  STATE.score += 50;
-                  addBurst(it.x, it.y, '#ffd166', 16, 170);
-                  act2.items.splice(i, 1);
-                  continue;
-                } else {
-                  act2.combo = 0;
-                  act2.shield = Math.max(20, act2.shield - 15);
-                  SFX.hit();
-                  triggerShake(9, 0.22);
-                  vib([25, 20, 35]);
-                  addBurst(it.x, it.y, '#ff5e6c', 16, 150);
-                  act2.items.splice(i, 1);
-                  continue;
-                }
-              }
-            }
-            if (it.y > H + 40) act2.items.splice(i, 1);
-          }
-        }
-
-        // Отрисовка снежного моста
-        ctx.save();
-        ctx.fillStyle = 'rgba(18, 26, 46, 0.85)';
-        ctx.fillRect(bLeft, 130, bW, H - 130);
-        ctx.strokeStyle = 'rgba(255, 209, 102, 0.48)';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(bLeft, 130); ctx.lineTo(bLeft, H);
-        ctx.moveTo(bRight, 130); ctx.lineTo(bRight, H);
-        ctx.stroke();
-
-        // Поперечные доски моста
-        ctx.strokeStyle = 'rgba(168, 176, 190, 0.16)';
-        ctx.lineWidth = 2;
-        for (let y = (act2.scroll % 44) + 130; y < H; y += 44) {
-          ctx.beginPath(); ctx.moveTo(bLeft, y); ctx.lineTo(bRight, y); ctx.stroke();
-        }
-
-        // Провал в мосту на 20 дек
-        if (act2.gapActive) {
-          ctx.fillStyle = '#060a14';
-          ctx.fillRect(bLeft, H * 0.36, bW, H * 0.28);
-          drawBlueprintGrid(0.1);
-          for (let p = 0; p < act2.paintedPlanks; p++) {
-            ctx.fillStyle = 'rgba(255, 209, 102, 0.72)';
-            ctx.fillRect(bLeft + 8, H * (0.40 + p * 0.06), bW - 16, 16);
-          }
-        }
-
-        // Стена хандры на 27 дек
-        if (act2.wallY > 120 && act2.wallY < H + 40) {
-          ctx.fillStyle = '#1d1624';
-          ctx.strokeStyle = '#ff5e6c';
-          ctx.lineWidth = 2;
-          if (!act2.wallTunnel) {
-            ctx.fillRect(bLeft, act2.wallY - 18, bW, 36);
-            ctx.strokeRect(bLeft, act2.wallY - 18, bW, 36);
-          } else {
-            const tun = 54;
-            ctx.fillRect(bLeft, act2.wallY - 18, W * 0.5 - tun - bLeft, 36);
-            ctx.fillRect(W * 0.5 + tun, act2.wallY - 18, bRight - (W * 0.5 + tun), 36);
-          }
-        }
-        ctx.restore();
-
-        // Отрисовка объектов
-        act2.items.forEach((it) => {
-          ctx.save();
-          if (it.kind === 'spark') {
-            ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 14;
-            ctx.fillStyle = '#ffd166';
-            ctx.beginPath(); ctx.arc(it.x, it.y, it.r, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath(); ctx.arc(it.x, it.y, it.r * 0.4, 0, Math.PI * 2); ctx.fill();
-          } else if (it.kind === 'shard') {
-            ctx.fillStyle = '#7dd3fc';
-            ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.moveTo(it.x, it.y - it.r); ctx.lineTo(it.x + it.r * 0.8, it.y);
-            ctx.lineTo(it.x, it.y + it.r); ctx.lineTo(it.x - it.r * 0.8, it.y);
-            ctx.closePath(); ctx.fill(); ctx.stroke();
-          } else {
-            ctx.fillStyle = '#2a3040';
-            ctx.strokeStyle = '#ff5e6c'; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.roundRect(it.x - 28, it.y - 10, 56, 20, 8); ctx.fill(); ctx.stroke();
-          }
-          ctx.restore();
-        });
-
-        // Звезда-комета Ники
-        ctx.save();
-        if (act2.invincible > 0) {
-          ctx.strokeStyle = '#ffd166';
-          ctx.lineWidth = 4;
-          ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 20;
-          ctx.beginPath(); ctx.arc(act2.px, py, 34, 0, Math.PI * 2); ctx.stroke();
-        }
-        drawWandIcon(act2.px, py, 0.95, t, -Math.PI / 2);
-        ctx.restore();
-      }
-
-      /* ======================================================================
-         7. АКТ 3 · ВРАТА 31 ДЕКАБРЯ · 23 55 (3 КОНЦЕНТРИЧЕСКИХ КОЛЬЦА)
-         ====================================================================== */
-      const act3 = {
-        rings: [],
-        draggingIdx: -1,
-        lastAng: 0,
-        opened: false,
-        sealDone: false
-      };
-
-      function startAct3() {
-        STATE.phase = 'act3';
-        $('hudPhase').textContent = 'врата 31 декабря · 23 55';
-        setHint('поверни все три кольца чтобы золотые метки сошлись сверху у 23 55');
-        act3.opened = false;
-        act3.sealDone = false;
-        act3.draggingIdx = -1;
-        act3.rings = [
-          { r: 122, angle: 1.4, locked: false },
-          { r: 88,  angle: 3.6, locked: false },
-          { r: 54,  angle: 5.1, locked: false }
+        const stripes = [
+          { col: 'rgba(255, 248, 236, 0.65)', off: 0, show: addedCount >= 1 },
+          { col: 'rgba(255, 224, 138, 0.72)', off: 1.25, show: addedCount >= 2 },
+          { col: 'rgba(232, 154, 44, 0.72)', off: 2.51, show: addedCount >= 3 },
+          { col: 'rgba(92, 47, 22, 0.78)', off: 3.77, show: addedCount >= 4 },
+          { col: 'rgba(168, 84, 34, 0.68)', off: 5.02, show: addedCount >= 5 }
         ];
+        stripes.forEach((st) => {
+          if (!st.show) return;
+          ctx.strokeStyle = st.col;
+          ctx.lineWidth = 20 * (1 - p * 0.55);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          for (let a = 0; a < 5.5; a += 0.18) {
+            const rad = a * 20;
+            const px = Math.cos(a + st.off) * rad;
+            const py = Math.sin(a + st.off) * rad;
+            if (a === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        });
+        ctx.restore();
+        doughTex.needsUpdate = true;
+      }
+      updateDoughTexture(0, 0, 0);
+
+      // Цифровой янтарный дисплей печи
+      const ovenDispCanvas = document.createElement('canvas');
+      ovenDispCanvas.width = 256; ovenDispCanvas.height = 96;
+      const ovenDispCtx = ovenDispCanvas.getContext('2d');
+      const ovenDispTex = new THREE.CanvasTexture(ovenDispCanvas);
+
+      function updateOvenDisplay(temp) {
+        const c = ovenDispCtx;
+        c.fillStyle = '#180c06';
+        c.fillRect(0, 0, 256, 96);
+        c.strokeStyle = '#d9a452';
+        c.lineWidth = 5;
+        c.strokeRect(4, 4, 248, 88);
+        c.fillStyle = temp > 180 ? '#ff5a5f' : (temp >= 160 && temp <= 176 ? '#8ce9a8' : '#ffbe55');
+        c.font = '700 44px monospace';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText(`${Math.round(temp)}°C`, 128, 50);
+        ovenDispTex.needsUpdate = true;
+      }
+      updateOvenDisplay(130);
+
+      function createNightSkyTexture() {
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 512;
+        const x = c.getContext('2d');
+        const gr = x.createLinearGradient(0, 0, 0, 512);
+        gr.addColorStop(0, '#071226');
+        gr.addColorStop(0.55, '#0f2347');
+        gr.addColorStop(1, '#1d3763');
+        x.fillStyle = gr;
+        x.fillRect(0, 0, 512, 512);
+        for (let i = 0; i < 150; i++) {
+          x.fillStyle = `rgba(255, 248, 224, ${0.35 + Math.random() * 0.65})`;
+          x.beginPath();
+          x.arc(Math.random() * 512, Math.random() * 440, 0.7 + Math.random() * 1.8, 0, Math.PI * 2);
+          x.fill();
+        }
+        return new THREE.CanvasTexture(c);
       }
 
-      function checkAct3Complete() {
-        if (act3.opened || !act3.rings.every((r) => r.locked)) return;
-        act3.opened = true;
-        setHint('');
-        const cx = W * 0.5, cy = H * 0.54;
-
-        stylus.flyFromTool('pen', cx, cy - 18, 0.35, () => {
-          stylus.moveTo(cx + 16, cy + 4, 0.2, null, true);
-          stylus.moveTo(cx, cy + 20, 0.2, null, true);
-          stylus.moveTo(cx - 16, cy + 4, 0.2, null, true);
-          stylus.moveTo(cx, cy - 18, 0.2, () => {
-            act3.sealDone = true;
-            flashAlpha = 0.85;
-            SFX.gateChord();
-            vib([40, 30, 90]);
-            addWave(cx, cy, '#ffd166');
-            addBurst(cx, cy, '#ffd166', 45, 240);
-            addBurst(cx, cy, '#ff6ec7', 30, 190);
-            const tc = getToolCenter('pen');
-            stylus.moveTo(tc.x, tc.y, 0.3, () => {
-              stylus.visible = false;
-              showDialog([
-                'врата открыты мы прошли этот недорисованный декабрь вместе и ты была просто невероятной',
-                'выбери где откроется наша финальная третья серия завтра 15 декабря'
-              ], null, [
-                { label: 'крыша под салютом', onSelect: () => finishEpisode2('крыша под салютом') },
-                { label: 'уютный плед и гирлянды', onSelect: () => finishEpisode2('уютный плед и гирлянды') },
-                { label: 'тайный портал на двоих', onSelect: () => finishEpisode2('тайный портал на двоих') }
-              ]);
-            });
-          }, true);
-        }, false);
+      function createGlowSpriteTexture(r = 255, g = 210, b = 130) {
+        const c = document.createElement('canvas');
+        c.width = 64; c.height = 64;
+        const x = c.getContext('2d');
+        const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+        gr.addColorStop(0, `rgba(${r},${g},${b},1)`);
+        gr.addColorStop(0.35, `rgba(${r},${g},${b},0.45)`);
+        gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
+        x.fillStyle = gr;
+        x.fillRect(0, 0, 64, 64);
+        return new THREE.CanvasTexture(c);
       }
 
-      function drawAct3(t) {
-        const cx = W * 0.5, cy = H * 0.54;
-        drawBlueprintGrid(0.04);
+      /* ======================================================================
+         4. THREE.JS СЦЕНА И ТОЧНАЯ КАМЕРА ПОД ЛЮБОЙ ЭКРАН (ТЕЛЕФОН + ПК)
+         ====================================================================== */
+      const canvas = $('webgl');
+      const renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: true,
+        preserveDrawingBuffer: true
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
 
-        ctx.save();
-        // Верхняя метка 23 55
-        ctx.fillStyle = '#ffd166';
-        ctx.font = '700 14px -apple-system, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('23 55', cx, cy - 148);
-        ctx.beginPath();
-        ctx.moveTo(cx, cy - 134); ctx.lineTo(cx - 7, cy - 142); ctx.lineTo(cx + 7, cy - 142);
-        ctx.closePath(); ctx.fill();
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x1b0e08);
 
-        act3.rings.forEach((rg) => {
-          ctx.strokeStyle = rg.locked ? '#ffd166' : 'rgba(168, 176, 190, 0.52)';
-          ctx.lineWidth = rg.locked ? 8 : 6;
-          ctx.beginPath(); ctx.arc(cx, cy, rg.r, 0, Math.PI * 2); ctx.stroke();
+      const FOV = 42;
+      const camera = new THREE.PerspectiveCamera(FOV, window.innerWidth / window.innerHeight, 0.1, 100);
 
-          // Метка на кольце
-          const nx = cx + Math.cos(rg.angle) * rg.r;
-          const ny = cy + Math.sin(rg.angle) * rg.r;
-          ctx.fillStyle = rg.locked ? '#fff3d1' : '#5ef2ff';
-          ctx.shadowColor = rg.locked ? '#ffd166' : '#5ef2ff';
-          ctx.shadowBlur = 14;
-          ctx.beginPath(); ctx.arc(nx, ny, 9, 0, Math.PI * 2); ctx.fill();
-          ctx.shadowBlur = 0;
+      const camPosTarget = new THREE.Vector3(0, 3.6, 8.2);
+      const camLookCurrent = new THREE.Vector3(0, 1.5, -1.0);
+      const camLookTarget = new THREE.Vector3(0, 1.5, -1.0);
+
+      // Математически точная постановка камеры по требуемой ширине/высоте кадра
+      let activeCamSpec = {
+        lx: 0, ly: 2.0, lz: -1.5,
+        needW: 4.5, needH: 5.2,
+        elevRad: 0.22,
+        yBias: -0.25
+      };
+
+      function applyCameraSpec(spec, instant = false) {
+        activeCamSpec = { ...spec };
+        const aspect = Math.max(0.4, window.innerWidth / window.innerHeight);
+        const vFactor = 2 * Math.tan(THREE.MathUtils.degToRad(FOV * 0.5));
+        const dH = spec.needH / vFactor;
+        const dW = spec.needW / (vFactor * aspect);
+        const dist = Math.max(dH, dW);
+
+        const lookY = spec.ly + (spec.yBias || 0);
+        const dy = Math.sin(spec.elevRad) * dist;
+        const dz = Math.cos(spec.elevRad) * dist;
+
+        camPosTarget.set(spec.lx, lookY + dy, spec.lz + dz);
+        camLookTarget.set(spec.lx, lookY, spec.lz);
+
+        if (instant) {
+          camera.position.copy(camPosTarget);
+          camLookCurrent.copy(camLookTarget);
+          camera.lookAt(camLookCurrent);
+        }
+      }
+
+      // Проекция любой 3D-точки в 2D координаты экрана (для точного попадания стилуса)
+      function worldToScreen(vec3) {
+        const v = vec3.clone().project(camera);
+        return {
+          x: (v.x * 0.5 + 0.5) * window.innerWidth,
+          y: (-v.y * 0.5 + 0.5) * window.innerHeight
+        };
+      }
+
+      // Тёплое освещение уютной пекарни
+      scene.add(new THREE.HemisphereLight(0xffe7c4, 0x3b1e0e, 0.90));
+
+      const keyLight = new THREE.DirectionalLight(0xffe4bc, 1.24);
+      keyLight.position.set(5, 10, 8);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(1024, 1024);
+      keyLight.shadow.bias = -0.001;
+      scene.add(keyLight);
+
+      const studioFillLight = new THREE.DirectionalLight(0xfff0d8, 0.55);
+      studioFillLight.position.set(-13, 4, 6);
+      scene.add(studioFillLight);
+
+      const candleLight = new THREE.PointLight(0xff9b38, 1.8, 16);
+      candleLight.position.set(-2.4, 1.8, 1.2);
+      scene.add(candleLight);
+
+      const windowMoonLight = new THREE.PointLight(0x88b4ff, 0.65, 18);
+      windowMoonLight.position.set(0, 4.4, -3.5);
+      scene.add(windowMoonLight);
+
+      const oakTex = createOakTexture();
+      const cookieTex = createCookieTextures();
+      const warmGlowTex = createGlowSpriteTexture(255, 200, 115);
+      const steamTex = createGlowSpriteTexture(255, 245, 232);
+
+      // 1) Широкая и глубокая дубовая столешница (край никогда не обрезается внизу экрана)
+      const counter = new THREE.Mesh(
+        new THREE.BoxGeometry(56, 0.5, 22),
+        new THREE.MeshStandardMaterial({ map: oakTex, roughness: 0.72, metalness: 0.05 })
+      );
+      counter.position.set(0, -0.25, 5.5);
+      counter.receiveShadow = true;
+      scene.add(counter);
+
+      // 2) Задняя стена пекарни на всю ширину сцен
+      const wallPlasterMat = new THREE.MeshStandardMaterial({ color: 0x5c3622, roughness: 0.9 });
+      const wainscotMat = new THREE.MeshStandardMaterial({ color: 0x361d10, roughness: 0.75 });
+      const trimMat = new THREE.MeshStandardMaterial({ color: 0x4c2a17, roughness: 0.65 });
+
+      const wainscot = new THREE.Mesh(new THREE.BoxGeometry(56, 2.4, 0.25), wainscotMat);
+      wainscot.position.set(0, 1.2, -4.6);
+      wainscot.receiveShadow = true;
+      scene.add(wainscot);
+
+      const chairRail = new THREE.Mesh(new THREE.BoxGeometry(56, 0.16, 0.34), trimMat);
+      chairRail.position.set(0, 2.42, -4.56);
+      scene.add(chairRail);
+
+      const upperLeft = new THREE.Mesh(new THREE.BoxGeometry(25.2, 8.5, 0.25), wallPlasterMat);
+      upperLeft.position.set(-15.4, 6.6, -4.6);
+      scene.add(upperLeft);
+
+      const upperRight = new THREE.Mesh(new THREE.BoxGeometry(25.2, 8.5, 0.25), wallPlasterMat);
+      upperRight.position.set(15.4, 6.6, -4.6);
+      scene.add(upperRight);
+
+      const upperTop = new THREE.Mesh(new THREE.BoxGeometry(6.0, 4.0, 0.25), wallPlasterMat);
+      upperTop.position.set(0, 8.8, -4.6);
+      scene.add(upperTop);
+
+      // 3) Ночное заснеженное рождественское окно в центре стены
+      const nightSky = new THREE.Mesh(
+        new THREE.PlaneGeometry(6.4, 5.2),
+        new THREE.MeshBasicMaterial({ map: createNightSkyTexture() })
+      );
+      nightSky.position.set(0, 4.6, -6.2);
+      scene.add(nightSky);
+
+      const snowCount = 120;
+      const snowGeo = new THREE.BufferGeometry();
+      const snowPos = new Float32Array(snowCount * 3);
+      for (let i = 0; i < snowCount; i++) {
+        snowPos[i * 3] = (Math.random() - 0.5) * 6.2;
+        snowPos[i * 3 + 1] = 2.0 + Math.random() * 5.2;
+        snowPos[i * 3 + 2] = -5.1 - Math.random() * 0.9;
+      }
+      snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+      const snowPoints = new THREE.Points(
+        snowGeo,
+        new THREE.PointsMaterial({ map: steamTex, size: 0.18, transparent: true, opacity: 0.85, depthWrite: false })
+      );
+      scene.add(snowPoints);
+
+      const winFrameMat = new THREE.MeshStandardMaterial({ color: 0xf4e4cc, roughness: 0.55 });
+      [
+        { s: [5.9, 0.22, 0.3], p: [0, 2.5, -4.52] },
+        { s: [5.9, 0.22, 0.3], p: [0, 6.8, -4.52] },
+        { s: [0.22, 4.5, 0.3], p: [-2.85, 4.65, -4.52] },
+        { s: [0.22, 4.5, 0.3], p: [2.85, 4.65, -4.52] },
+        { s: [0.12, 4.3, 0.18], p: [0, 4.65, -4.52] },
+        { s: [5.6, 0.12, 0.18], p: [0, 4.65, -4.52] }
+      ].forEach((wp) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(...wp.s), winFrameMat);
+        m.position.set(...wp.p);
+        scene.add(m);
+      });
+
+      // 4) Тёплая гирлянда вдоль всей стены
+      const garlandLights = [];
+      for (let i = 0; i < 35; i++) {
+        const t = i / 34;
+        const gx = -19.0 + t * 38.0;
+        const gy = 6.55 - Math.abs(Math.sin(t * Math.PI * 5)) * 0.52;
+        const gz = -4.25;
+        const col = i % 2 === 0 ? 0xffb347 : 0xffe4a8;
+        const bulb = new THREE.Mesh(
+          new THREE.SphereGeometry(0.085, 10, 10),
+          new THREE.MeshBasicMaterial({ color: col })
+        );
+        bulb.position.set(gx, gy, gz);
+        const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: warmGlowTex,
+          color: col,
+          transparent: true,
+          opacity: 0.72,
+          blending: THREE.AdditiveBlending
+        }));
+        halo.scale.set(0.95, 0.95, 1);
+        bulb.add(halo);
+        scene.add(bulb);
+        garlandLights.push({ bulb, baseY: gy, phase: i * 0.55 });
+      }
+
+      // 5) Уютный декор: мини-ёлочки, свеча, кружка какао и баночки на столе
+      function createMiniTree(x, z) {
+        const tg = new THREE.Group();
+        tg.position.set(x, 0, z);
+        const pot = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.28, 0.22, 0.38, 16),
+          new THREE.MeshStandardMaterial({ color: 0x8f3a2b, roughness: 0.65 })
+        );
+        pot.position.y = 0.19;
+        tg.add(pot);
+
+        const pineMat = new THREE.MeshStandardMaterial({ color: 0x205434, roughness: 0.8 });
+        [
+          { y: 0.78, r: 0.66, h: 0.92 },
+          { y: 1.32, r: 0.50, h: 0.80 },
+          { y: 1.80, r: 0.32, h: 0.64 }
+        ].forEach((c) => {
+          const cone = new THREE.Mesh(new THREE.ConeGeometry(c.r, c.h, 16), pineMat);
+          cone.position.y = c.y;
+          cone.castShadow = true;
+          tg.add(cone);
+        });
+        const star = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.13),
+          new THREE.MeshBasicMaterial({ color: 0xffe299 })
+        );
+        star.position.y = 2.22;
+        tg.add(star);
+        scene.add(tg);
+      }
+      createMiniTree(2.8, -2.0);
+      createMiniTree(16.6, -2.0);
+      createMiniTree(-10.2, -2.1);
+
+      // Восковая свеча слева от миски
+      const candleGroup = new THREE.Group();
+      candleGroup.position.set(-2.35, 0, 1.0);
+      const wax = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.20, 0.22, 0.72, 20),
+        new THREE.MeshStandardMaterial({ color: 0xfff3de, roughness: 0.45 })
+      );
+      wax.position.y = 0.36;
+      candleGroup.add(wax);
+      const flame = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: warmGlowTex,
+        color: 0xffb347,
+        blending: THREE.AdditiveBlending
+      }));
+      flame.position.y = 0.84;
+      flame.scale.set(0.42, 0.60, 1);
+      candleGroup.add(flame);
+      scene.add(candleGroup);
+
+      // Кружка горячего какао справа от миски
+      const mugGroup = new THREE.Group();
+      mugGroup.position.set(2.15, 0, 0.9);
+      const mugMat = new THREE.MeshStandardMaterial({ color: 0xa63a3a, roughness: 0.32 });
+      const mugBody = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.28, 0.62, 20), mugMat);
+      mugBody.position.y = 0.31;
+      mugGroup.add(mugBody);
+      const mugHandle = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.04, 10, 18), mugMat);
+      mugHandle.position.set(0.32, 0.32, 0);
+      mugGroup.add(mugHandle);
+      const cocoaTop = new THREE.Mesh(
+        new THREE.CircleGeometry(0.29, 20),
+        new THREE.MeshStandardMaterial({ color: 0x3d1e0d, roughness: 0.25 })
+      );
+      cocoaTop.rotation.x = -Math.PI / 2;
+      cocoaTop.position.y = 0.56;
+      mugGroup.add(cocoaTop);
+      scene.add(mugGroup);
+
+      // Баночка с мёдом и баночка с мукой позади миски
+      function createJar(x, z, bodyCol, lidCol, h) {
+        const g = new THREE.Group();
+        g.position.set(x, 0, z);
+        const body = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.26, 0.28, h, 20),
+          new THREE.MeshStandardMaterial({ color: bodyCol, roughness: 0.25, metalness: 0.05 })
+        );
+        body.position.y = h / 2;
+        body.castShadow = true;
+        g.add(body);
+        const lid = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.24, 0.24, 0.14, 20),
+          new THREE.MeshStandardMaterial({ color: lidCol, roughness: 0.45 })
+        );
+        lid.position.y = h + 0.07;
+        g.add(lid);
+        scene.add(g);
+      }
+      createJar(-1.55, -1.65, 0xfff5e4, 0xb8763c, 0.85);
+      createJar(-0.85, -1.95, 0xd98724, 0x8f4e1c, 0.62);
+
+      /* ======================================================================
+         5. ЧИСТОЕ 3D-СЕРДЕЧКО И СИММЕТРИЧНЫЙ ПРЯНИЧНЫЙ ЧЕЛОВЕЧЕК БЕЗ АРТЕФАКТОВ
+         ====================================================================== */
+      function createProperHeartGeometry(scale = 0.0115) {
+        const shape = new THREE.Shape();
+        for (let i = 0; i <= 56; i++) {
+          const t = (i / 56) * Math.PI * 2;
+          const x = 16 * Math.pow(Math.sin(t), 3) * scale;
+          const y = (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * scale;
+          if (i === 0) shape.moveTo(x, y);
+          else shape.lineTo(x, y);
+        }
+        const geo = new THREE.ExtrudeGeometry(shape, {
+          depth: 0.036,
+          bevelEnabled: true,
+          bevelThickness: 0.014,
+          bevelSize: 0.008,
+          bevelSegments: 4
+        });
+        geo.center();
+        return geo;
+      }
+
+      const properHeartGeo = createProperHeartGeometry(0.0115);
+
+      // Аккуратный пухлый пряничный человечек с плавными стыками (фаски нигде не пересекаются!)
+      function createGingerbreadGeometry() {
+        const s = new THREE.Shape();
+        s.moveTo(0, 1.04);
+        // Правая половина головы
+        s.bezierCurveTo(0.36, 1.04, 0.44, 0.78, 0.36, 0.56);
+        // Плавная шея -> пухлая правая ручка
+        s.bezierCurveTo(0.32, 0.47, 0.27, 0.42, 0.36, 0.39);
+        s.bezierCurveTo(0.62, 0.39, 0.88, 0.32, 0.90, 0.14);
+        s.bezierCurveTo(0.92, -0.02, 0.72, -0.09, 0.46, -0.02);
+        // Круглый бочок -> правая ножка
+        s.bezierCurveTo(0.45, -0.18, 0.48, -0.34, 0.52, -0.50);
+        s.bezierCurveTo(0.58, -0.78, 0.50, -1.00, 0.30, -1.01);
+        s.bezierCurveTo(0.14, -1.01, 0.10, -0.82, 0.08, -0.60);
+        // Плавная широкая арка между ножек (исключает самопересечение bevel!)
+        s.bezierCurveTo(0.06, -0.49, -0.06, -0.49, -0.08, -0.60);
+        // Левая ножка
+        s.bezierCurveTo(-0.10, -0.82, -0.14, -1.01, -0.30, -1.01);
+        s.bezierCurveTo(-0.50, -1.00, -0.58, -0.78, -0.52, -0.50);
+        // Левый бочок -> левая ручка
+        s.bezierCurveTo(-0.48, -0.34, -0.45, -0.18, -0.46, -0.02);
+        s.bezierCurveTo(-0.72, -0.09, -0.92, -0.02, -0.90, 0.14);
+        s.bezierCurveTo(-0.88, 0.32, -0.62, 0.39, -0.36, 0.39);
+        // Шея -> левая половина головы
+        s.bezierCurveTo(-0.27, 0.42, -0.32, 0.47, -0.36, 0.56);
+        s.bezierCurveTo(-0.44, 0.78, -0.36, 1.04, 0, 1.04);
+
+        const geo = new THREE.ExtrudeGeometry(s, {
+          depth: 0.16,
+          bevelEnabled: true,
+          bevelThickness: 0.065,
+          bevelSize: 0.048,
+          bevelSegments: 7,
+          curveSegments: 36
+        });
+        geo.center();
+        geo.computeBoundingBox();
+        return geo;
+      }
+
+      const sharedCookieGeo = createGingerbreadGeometry();
+      const FRONT_Z = sharedCookieGeo.boundingBox.max.z + 0.008;
+
+      /* ======================================================================
+         6. АКТ 1: КЕРАМИЧЕСКАЯ МИСКА, ДИНАМИЧЕСКОЕ ТЕСТО И ДЕРЕВЯННАЯ ЛОЖКА (x = 0)
+         ====================================================================== */
+      const act1Group = new THREE.Group();
+      act1Group.position.set(0, 0, 0.2);
+      scene.add(act1Group);
+
+      const bowlPts = [
+        new THREE.Vector2(0.01, 0.0),
+        new THREE.Vector2(0.92, 0.04),
+        new THREE.Vector2(1.36, 0.44),
+        new THREE.Vector2(1.54, 1.06),
+        new THREE.Vector2(1.44, 1.09),
+        new THREE.Vector2(1.26, 0.48),
+        new THREE.Vector2(0.82, 0.14),
+        new THREE.Vector2(0.01, 0.12)
+      ];
+      const bowlMesh = new THREE.Mesh(
+        new THREE.LatheGeometry(bowlPts, 40),
+        new THREE.MeshStandardMaterial({ color: 0xf7ecd9, roughness: 0.24, metalness: 0.04 })
+      );
+      bowlMesh.castShadow = true; bowlMesh.receiveShadow = true;
+      act1Group.add(bowlMesh);
+
+      const bowlRim = new THREE.Mesh(
+        new THREE.TorusGeometry(1.49, 0.05, 14, 40),
+        new THREE.MeshStandardMaterial({ color: 0xb85c38, roughness: 0.4 })
+      );
+      bowlRim.rotation.x = Math.PI / 2;
+      bowlRim.position.y = 1.06;
+      act1Group.add(bowlRim);
+
+      const doughMat = new THREE.MeshStandardMaterial({
+        map: doughTex,
+        bumpMap: cookieTex.bump,
+        bumpScale: 0.03,
+        roughness: 0.62
+      });
+      const doughMesh = new THREE.Mesh(new THREE.SphereGeometry(1.14, 32, 20), doughMat);
+      doughMesh.scale.set(0.01, 0.01, 0.01);
+      doughMesh.position.y = 0.22;
+      doughMesh.visible = false;
+      doughMesh.receiveShadow = true;
+      act1Group.add(doughMesh);
+
+      // Настоящая деревянная ложка с лопастью
+      const spoonPivot = new THREE.Group();
+      spoonPivot.position.set(0, 0.68, 0);
+      const spoonWoodMat = new THREE.MeshStandardMaterial({ color: 0xa66938, roughness: 0.56 });
+      const spoonAssembly = new THREE.Group();
+      spoonAssembly.position.set(0.38, 0.72, 0);
+      spoonAssembly.rotation.z = -0.38;
+
+      const spoonStick = new THREE.Mesh(new THREE.CylinderGeometry(0.054, 0.040, 2.05, 14), spoonWoodMat);
+      spoonStick.position.y = 0.22;
+      spoonStick.castShadow = true;
+      spoonAssembly.add(spoonStick);
+
+      const spoonScoop = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 14), spoonWoodMat);
+      spoonScoop.scale.set(0.85, 1.35, 0.36);
+      spoonScoop.position.y = -0.82;
+      spoonAssembly.add(spoonScoop);
+
+      spoonPivot.add(spoonAssembly);
+      act1Group.add(spoonPivot);
+
+      /* ======================================================================
+         7. АКТ 2: ВИНТАЖНАЯ КРЕМОВО-ЛАТУННАЯ 3D-ПЕЧЬ С РАМОЙ ДВЕРЦЫ (x = 13)
+         ====================================================================== */
+      const OVEN_X = 13.0;
+      const act2Group = new THREE.Group();
+      act2Group.position.set(OVEN_X, 0, -0.5);
+      scene.add(act2Group);
+
+      const creamEnamelMat = new THREE.MeshStandardMaterial({ color: 0xf2e3cc, roughness: 0.34, metalness: 0.14 });
+      const innerOvenMat = new THREE.MeshStandardMaterial({ color: 0x2c160d, roughness: 0.72, metalness: 0.2 });
+      const brassMat = new THREE.MeshStandardMaterial({ color: 0xd9a452, roughness: 0.26, metalness: 0.75 });
+
+      [
+        { s: [4.2, 0.34, 2.9], p: [0, 0.17, 0], mat: creamEnamelMat },
+        { s: [4.2, 0.58, 2.9], p: [0, 2.75, 0], mat: creamEnamelMat },
+        { s: [0.30, 2.28, 2.9], p: [-1.95, 1.44, 0], mat: creamEnamelMat },
+        { s: [0.30, 2.28, 2.9], p: [1.95, 1.44, 0], mat: creamEnamelMat },
+        { s: [3.8, 2.28, 0.24], p: [0, 1.44, -1.34], mat: innerOvenMat }
+      ].forEach((op) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(...op.s), op.mat);
+        m.position.set(...op.p);
+        m.castShadow = true; m.receiveShadow = true;
+        act2Group.add(m);
+      });
+
+      // Латунные ручки и янтарный дисплей
+      [-1.42, -0.88, 1.42].forEach((kx) => {
+        const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 0.16, 20), brassMat);
+        knob.rotation.x = Math.PI / 2;
+        knob.position.set(kx, 2.75, 1.50);
+        act2Group.add(knob);
+      });
+
+      const dispMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.16, 0.42),
+        new THREE.MeshBasicMaterial({ map: ovenDispTex })
+      );
+      dispMesh.position.set(0.22, 2.75, 1.47);
+      act2Group.add(dispMesh);
+
+      // ТЭНы и внутреннее свечение печи
+      const coilMat = new THREE.MeshBasicMaterial({ color: 0xff7b29 });
+      [-0.78, 0.78].forEach((cx) => {
+        const topCoil = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 2.2, 10), coilMat);
+        topCoil.rotation.x = Math.PI / 2;
+        topCoil.position.set(cx, 2.36, 0);
+        act2Group.add(topCoil);
+      });
+
+      // Решётка-направляющие внутри печи
+      const rackMat = new THREE.MeshStandardMaterial({ color: 0x6b645f, roughness: 0.4, metalness: 0.75 });
+      [-1.68, 1.68].forEach((rx) => {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.05, 2.4), rackMat);
+        rail.position.set(rx, 0.80, 0);
+        act2Group.add(rail);
+      });
+
+      const ovenLight = new THREE.PointLight(0xff8e36, 2.6, 8.5);
+      ovenLight.position.set(0, 1.95, 0.1);
+      act2Group.add(ovenLight);
+
+      // Выдвижной противень с 3 пряничными человечками
+      const trayGroup = new THREE.Group();
+      trayGroup.position.set(0, 0.88, 2.1);
+      act2Group.add(trayGroup);
+
+      trayGroup.add(new THREE.Mesh(
+        new THREE.BoxGeometry(3.3, 0.08, 2.0),
+        new THREE.MeshStandardMaterial({ color: 0x4a4542, roughness: 0.4, metalness: 0.7 })
+      ));
+
+      const parchment = new THREE.Mesh(
+        new THREE.BoxGeometry(3.05, 0.02, 1.8),
+        new THREE.MeshStandardMaterial({ color: 0xf7ebd6, roughness: 0.9 })
+      );
+      parchment.position.y = 0.05;
+      trayGroup.add(parchment);
+
+      const bakeMat = new THREE.MeshStandardMaterial({
+        map: cookieTex.map,
+        bumpMap: cookieTex.bump,
+        bumpScale: 0.035,
+        color: 0xf2d9b8,
+        roughness: 0.72
+      });
+      const ovenCookies = [];
+      [-0.98, 0, 0.98].forEach((ox) => {
+        const cm = new THREE.Mesh(sharedCookieGeo, bakeMat);
+        cm.rotation.x = -Math.PI / 2;
+        cm.scale.set(0.48, 0.48, 0.48);
+        cm.position.set(ox, 0.14, 0);
+        cm.castShadow = true;
+        trayGroup.add(cm);
+        ovenCookies.push(cm);
+      });
+
+      // Откидная дверца печи с полноценной кремово-латунной рамой
+      const doorPivot = new THREE.Group();
+      doorPivot.position.set(0, 0.34, 1.46);
+      act2Group.add(doorPivot);
+
+      const doorGlass = new THREE.Mesh(
+        new THREE.BoxGeometry(3.26, 1.72, 0.04),
+        new THREE.MeshStandardMaterial({ color: 0xffe8cc, transparent: true, opacity: 0.20, roughness: 0.10 })
+      );
+      doorGlass.position.set(0, 1.05, 0);
+      doorPivot.add(doorGlass);
+
+      // Рама вокруг стекла дверцы
+      [
+        { s: [3.66, 0.18, 0.09], p: [0, 1.98, 0] },
+        { s: [3.66, 0.18, 0.09], p: [0, 0.12, 0] },
+        { s: [0.20, 2.04, 0.09], p: [-1.73, 1.05, 0] },
+        { s: [0.20, 2.04, 0.09], p: [1.73, 1.05, 0] }
+      ].forEach((fp) => {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(...fp.s), creamEnamelMat);
+        bar.position.set(...fp.p);
+        doorPivot.add(bar);
+      });
+
+      const doorHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 2.15, 14), brassMat);
+      doorHandle.rotation.z = Math.PI / 2;
+      doorHandle.position.set(0, 1.96, 0.18);
+      doorPivot.add(doorHandle);
+      [-0.85, 0.85].forEach((px) => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.16, 10), brassMat);
+        post.rotation.x = Math.PI / 2;
+        post.position.set(px, 1.96, 0.10);
+        doorPivot.add(post);
+      });
+
+      /* ======================================================================
+         8. АКТ 3: 3D СТУДИЯ РОСПИСИ НА ДОСКЕ С ПЕРГАМЕНТОМ (x = -13)
+         ====================================================================== */
+      const STUDIO_X = -13.0;
+      const act3Group = new THREE.Group();
+      act3Group.position.set(STUDIO_X, 0, 0);
+      scene.add(act3Group);
+
+      const board = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.70, 1.80, 0.16, 44),
+        new THREE.MeshStandardMaterial({ map: oakTex, roughness: 0.55 })
+      );
+      board.position.y = 0.08;
+      board.receiveShadow = true;
+      act3Group.add(board);
+
+      const boardPaper = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.46, 1.46, 0.02, 40),
+        new THREE.MeshStandardMaterial({ color: 0xf7ebd6, roughness: 0.9 })
+      );
+      boardPaper.position.y = 0.17;
+      act3Group.add(boardPaper);
+
+      const heroTurntable = new THREE.Group();
+      heroTurntable.position.set(0, 1.38, 0);
+      act3Group.add(heroTurntable);
+
+      const heroCookieMat = new THREE.MeshStandardMaterial({
+        map: cookieTex.map,
+        bumpMap: cookieTex.bump,
+        bumpScale: 0.038,
+        color: 0xd48542,
+        roughness: 0.65
+      });
+      const heroCookie = new THREE.Mesh(sharedCookieGeo, heroCookieMat);
+      heroCookie.castShadow = true;
+      heroTurntable.add(heroCookie);
+
+      // Кэш геометрии и материалов капель глазури (плавные 60fps на телефоне)
+      const sharedIcingDropGeo = new THREE.SphereGeometry(0.040, 12, 12);
+      const icingMatCache = {};
+      function getIcingMaterial(hex) {
+        if (!icingMatCache[hex]) {
+          icingMatCache[hex] = new THREE.MeshStandardMaterial({
+            color: new THREE.Color(hex),
+            roughness: 0.15,
+            metalness: hex === '#f4c452' ? 0.35 : 0.06
+          });
+        }
+        return icingMatCache[hex];
+      }
+
+      /* ======================================================================
+         9. 3D-ЧАСТИЦЫ (ПУФЫ МУКИ, ИСКРЫ ТЕПЛА, ПАР)
+         ====================================================================== */
+      const particles3D = [];
+      function spawn3DParticles(pos, colorHex, count = 16, speed = 1.6, isSteam = false) {
+        for (let i = 0; i < count; i++) {
+          const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+            map: isSteam ? steamTex : warmGlowTex,
+            color: colorHex,
+            transparent: true,
+            opacity: isSteam ? 0.34 : 0.85,
+            depthWrite: false
+          }));
+          sp.position.copy(pos);
+          const sc = isSteam ? (0.45 + Math.random() * 0.45) : (0.16 + Math.random() * 0.22);
+          sp.scale.set(sc, sc, 1);
+          scene.add(sp);
+          particles3D.push({
+            mesh: sp,
+            vx: (Math.random() - 0.5) * speed,
+            vy: isSteam ? (0.55 + Math.random() * 0.45) : (0.55 + Math.random() * speed),
+            vz: (Math.random() - 0.5) * speed,
+            life: isSteam ? 1.4 : 0.8,
+            maxLife: isSteam ? 1.4 : 0.8,
+            isSteam
+          });
+        }
+      }
+
+      /* ======================================================================
+         10. ЛОГИКА 4 АКТОВ И ИНТЕРАКТИВ
+         ====================================================================== */
+      const STATE = {
+        act: 'intro', // intro | act1 | act2 | act3 | showcase | finale
+        act1Added: 0,
+        act1Stage: 'ing', // ing | stir | done
+        act1Stir: 0,
+        act1Swirl: 0,
+        act1WarmthDone: false,
+        act1Busy: false,
+        bowlBounce: 0,
+
+        ovenPhase: 'load', // load | bake | unload
+        ovenSlider: 0.34,
+        ovenTemp: 130,
+        ovenBake: 0,
+        ovenOverheatDone: false,
+        ovenBusy: false,
+        ovenDone: false,
+        doorAngle: 1.42,
+
+        studioMode: 'draw', // draw | orbit
+        icingColor: '#fff8ee',
+        icingStrokes: [],
+        decorSlots: {},
+        curStrokeMeshes: null,
+        creatorHeartDone: false,
+        lastHitPos: null,
+        postcardDataUrl: '',
+        finaleStep: 0
+      };
+
+      // ВСТУПЛЕНИЕ
+      function startIntro() {
+        STATE.act = 'intro';
+        applyCameraSpec({
+          lx: 0, ly: 2.35, lz: -1.4,
+          needW: 4.3, needH: 5.0,
+          elevRad: 0.16,
+          yBias: -0.25
+        }, true);
+
+        setTimeout(() => {
+          showDialog([
+            '14 декабря · решил не просто нарисовать, а испечь по-настоящему',
+            'давай вместе замесим ароматное пряничное тесто, испечём его на 170 °C и распишем 3D-глазурью'
+          ], () => startAct1(), 'войти на кухню');
+        }, 500);
+      }
+
+      // АКТ 1: ЗАМЕС
+      function startAct1() {
+        STATE.act = 'act1';
+        $('hudTitle').textContent = 'акт 1 · замес теста';
+        $('meterCard').classList.add('show');
+        $('meterLabel').textContent = 'ингредиенты в миске';
+        $('meterVal').textContent = '0 из 5';
+        $('meterFill').style.width = '0%';
+        $('panelAct1').classList.add('show');
+
+        applyCameraSpec({
+          lx: 0, ly: 0.85, lz: 0.2,
+          needW: 3.7, needH: 3.7,
+          elevRad: 0.58,
+          yBias: -0.10
+        });
+      }
+
+      document.querySelectorAll('.ing-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          SFX.unlock();
+          if (STATE.act !== 'act1' || STATE.act1Stage !== 'ing') return;
+          btn.classList.add('used');
+          const col = new THREE.Color(btn.dataset.color);
+          STATE.act1Added++;
+          STATE.bowlBounce = 1.0;
+          SFX.plop(STATE.act1Added - 1);
+          vib(14);
+
+          spawn3DParticles(new THREE.Vector3(0, 1.15, 0.2), col.getHex(), 22, 1.8, false);
+          doughMesh.visible = true;
+          const frac = STATE.act1Added / 5;
+          const xyScale = 0.58 + frac * 0.42;
+          doughMesh.scale.set(xyScale, 0.20 + frac * 0.34, xyScale);
+          doughMesh.position.y = 0.30 + frac * 0.24;
+          updateDoughTexture(STATE.act1Stir, STATE.act1Swirl, STATE.act1Added);
+
+          $('meterVal').textContent = `${STATE.act1Added} из 5`;
+          $('meterFill').style.width = `${frac * 100}%`;
+
+          if (STATE.act1Added >= 5) {
+            STATE.act1Stage = 'stir';
+            $('ingGrid').style.display = 'none';
+            $('act1Hint').textContent = 'води пальцем кругами по миске, чтобы замесить тесто';
+            $('meterLabel').textContent = 'замес пряничного теста';
+            $('meterVal').textContent = '0%';
+            $('meterFill').style.width = '0%';
+          }
+        });
+      });
+
+      // АКТ 2: ПЕЧЬ (ВСЯ ПЕЧКА ЦЕЛИКОМ В КАДРЕ НА ЛЮБОМ ЭКРАНЕ)
+      function startAct2() {
+        STATE.act = 'act2';
+        STATE.ovenPhase = 'load';
+        STATE.doorAngle = 1.42;
+        trayGroup.position.z = 2.1;
+        $('panelAct1').classList.remove('show');
+        $('panelAct2').classList.add('show');
+        $('hudTitle').textContent = 'акт 2 · выпечка в печи';
+        $('meterLabel').textContent = 'готовность пряников';
+        $('meterVal').textContent = '0%';
+        $('meterFill').style.width = '0%';
+
+        applyCameraSpec({
+          lx: OVEN_X, ly: 1.55, lz: -0.5,
+          needW: 4.9, needH: 4.6,
+          elevRad: 0.16,
+          yBias: -0.05
+        });
+        SFX.latch();
+      }
+
+      let ovenDragging = false;
+      function setOvenSlider(clientX) {
+        const r = $('ovenSlider').getBoundingClientRect();
+        const p = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+        STATE.ovenSlider = p;
+        $('ovenKnob').style.left = (p * 100) + '%';
+      }
+
+      $('ovenSlider').addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        SFX.unlock();
+        if (STATE.ovenBusy || STATE.ovenDone) return;
+        ovenDragging = true;
+        try { $('ovenSlider').setPointerCapture(e.pointerId); } catch (err) {}
+        setOvenSlider(e.clientX);
+      });
+      $('ovenSlider').addEventListener('pointermove', (e) => {
+        if (ovenDragging && !STATE.ovenBusy) setOvenSlider(e.clientX);
+      });
+      const stopOvenDrag = () => { ovenDragging = false; };
+      $('ovenSlider').addEventListener('pointerup', stopOvenDrag);
+      $('ovenSlider').addEventListener('pointercancel', stopOvenDrag);
+      window.addEventListener('pointerup', stopOvenDrag);
+
+      // АКТ 3: 3D СТУДИЯ РОСПИСИ
+      function startAct3() {
+        STATE.act = 'act3';
+        $('panelAct2').classList.remove('show');
+        $('meterCard').classList.remove('show');
+        $('panelAct3').classList.add('show');
+        $('hudTitle').textContent = 'акт 3 · роспись 3D-глазурью';
+
+        applyCameraSpec({
+          lx: STUDIO_X, ly: 1.42, lz: 0,
+          needW: 2.55, needH: 3.55,
+          elevRad: 0.08,
+          yBias: -0.34
+        });
+        showToast('рисуй прямо по 3D-прянику');
+      }
+
+      $('modeDraw').addEventListener('click', () => {
+        SFX.tap();
+        STATE.studioMode = 'draw';
+        $('modeDraw').classList.add('active');
+        $('modeOrbit').classList.remove('active');
+      });
+      $('modeOrbit').addEventListener('click', () => {
+        SFX.tap();
+        STATE.studioMode = 'orbit';
+        $('modeOrbit').classList.add('active');
+        $('modeDraw').classList.remove('active');
+      });
+
+      document.querySelectorAll('.swatch-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          SFX.tap();
+          STATE.icingColor = btn.dataset.col;
+          $('swatchLabel').textContent = btn.dataset.name;
+          document.querySelectorAll('.swatch-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+        });
+      });
+
+      function addDecorSlot(slotName, btnEl, meshes) {
+        // Если элемент уже стоял — аккуратно заменяем его, чтобы детали не наслаивались криво
+        if (STATE.decorSlots[slotName]) {
+          STATE.decorSlots[slotName].forEach((m) => heroCookie.remove(m));
+          const oldIdx = STATE.icingStrokes.indexOf(STATE.decorSlots[slotName]);
+          if (oldIdx !== -1) STATE.icingStrokes.splice(oldIdx, 1);
+        }
+        meshes.forEach((m) => heroCookie.add(m));
+        STATE.decorSlots[slotName] = meshes;
+        meshes._slotName = slotName;
+        meshes._btnEl = btnEl;
+        STATE.icingStrokes.push(meshes);
+        if (btnEl) btnEl.classList.add('placed');
+        SFX.icingPop();
+        vib(12);
+      }
+
+      $('btnEyes').addEventListener('click', () => {
+        const darkMat = new THREE.MeshStandardMaterial({ color: 0x241208, roughness: 0.12 });
+        const shineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        const e1 = new THREE.Mesh(new THREE.SphereGeometry(0.056, 16, 16), darkMat);
+        const e2 = e1.clone();
+        e1.position.set(-0.145, 0.74, FRONT_Z);
+        e2.position.set(0.145, 0.74, FRONT_Z);
+
+        // Живые блики в глазках
+        const h1 = new THREE.Mesh(new THREE.SphereGeometry(0.017, 10, 10), shineMat);
+        const h2 = h1.clone();
+        h1.position.set(-0.126, 0.762, FRONT_Z + 0.044);
+        h2.position.set(0.164, 0.762, FRONT_Z + 0.044);
+
+        addDecorSlot('eyes', $('btnEyes'), [e1, e2, h1, h2]);
+      });
+
+      $('btnSmile').addEventListener('click', () => {
+        const mat = getIcingMaterial(STATE.icingColor);
+        const dots = [];
+        for (let i = -3; i <= 3; i++) {
+          const d = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 12), mat);
+          const x = i * 0.042;
+          const y = 0.56 + (i * i) * 0.0068;
+          d.position.set(x, y, FRONT_Z);
+          dots.push(d);
+        }
+        addDecorSlot('smile', $('btnSmile'), dots);
+      });
+
+      $('btnButtons').addEventListener('click', () => {
+        const mat = getIcingMaterial(STATE.icingColor);
+        const b1 = new THREE.Mesh(new THREE.SphereGeometry(0.060, 16, 16), mat);
+        const b2 = b1.clone();
+        b1.position.set(0, 0.13, FRONT_Z);
+        b2.position.set(0, -0.13, FRONT_Z);
+        addDecorSlot('buttons', $('btnButtons'), [b1, b2]);
+      });
+
+      $('btnBow').addEventListener('click', () => {
+        const mat = new THREE.MeshStandardMaterial({ color: 0xd64045, roughness: 0.24 });
+        const c = new THREE.Mesh(new THREE.SphereGeometry(0.048, 14, 14), mat);
+        c.position.set(0, 0.39, FRONT_Z + 0.012);
+        const l = new THREE.Mesh(new THREE.ConeGeometry(0.086, 0.18, 14), mat);
+        l.rotation.z = -Math.PI / 2;
+        l.position.set(-0.105, 0.39, FRONT_Z + 0.012);
+        const r = l.clone();
+        r.rotation.z = Math.PI / 2;
+        r.position.set(0.105, 0.39, FRONT_Z + 0.012);
+        addDecorSlot('bow', $('btnBow'), [c, l, r]);
+      });
+
+      $('btnHeart').addEventListener('click', () => {
+        const mat = getIcingMaterial(STATE.icingColor);
+        const heart = new THREE.Mesh(properHeartGeo, mat);
+        heart.position.set(-0.19, 0.15, FRONT_Z + 0.016);
+        addDecorSlot('heart', $('btnHeart'), [heart]);
+      });
+
+      $('btnUndo').addEventListener('click', () => {
+        SFX.tap();
+        while (STATE.icingStrokes.length > 0) {
+          const last = STATE.icingStrokes.pop();
+          if (last && last.length > 0) {
+            last.forEach((m) => heroCookie.remove(m));
+            if (last._slotName && STATE.decorSlots[last._slotName] === last) {
+              delete STATE.decorSlots[last._slotName];
+              if (last._btnEl) last._btnEl.classList.remove('placed');
+            }
+            break;
+          }
+        }
+      });
+
+      // Идеально отцентрированный квадратный снимок пряника для открытки
+      function captureCenteredPostcard() {
+        const prevPos = camera.position.clone();
+        const prevLook = camLookCurrent.clone();
+        const prevRot = heroTurntable.rotation.clone();
+        const prevY = heroTurntable.position.y;
+
+        heroTurntable.rotation.set(0, 0, 0);
+        heroTurntable.position.y = 1.38;
+
+        // Временно ставим камеру строго по центру пряника
+        const aspect = window.innerWidth / window.innerHeight;
+        const vFactor = 2 * Math.tan(THREE.MathUtils.degToRad(FOV * 0.5));
+        const squareNeed = 2.65;
+        const dist = Math.max(squareNeed / vFactor, squareNeed / (vFactor * aspect));
+        camera.position.set(STUDIO_X, 1.44, dist);
+        camera.lookAt(STUDIO_X, 1.38, 0);
+        renderer.render(scene, camera);
+
+        // Вырезаем ровный квадрат из центра WebGL-холста
+        const out = document.createElement('canvas');
+        out.width = 720; out.height = 720;
+        const oCtx = out.getContext('2d');
+        const side = Math.min(canvas.width, canvas.height);
+        const sx = (canvas.width - side) / 2;
+        const sy = (canvas.height - side) / 2;
+        oCtx.drawImage(canvas, sx, sy, side, side, 0, 0, 720, 720);
+
+        camera.position.copy(prevPos);
+        camera.lookAt(prevLook);
+        heroTurntable.rotation.copy(prevRot);
+        heroTurntable.position.y = prevY;
+        renderer.render(scene, camera);
+
+        return out.toDataURL('image/png');
+      }
+
+      // Аккуратное золотое 3D-сердечко от создателя точно в точку на груди пряника
+      async function addCreatorSignatureAndFinish() {
+        heroTurntable.rotation.set(0, 0, 0);
+        renderer.render(scene, camera);
+
+        if (!STATE.creatorHeartDone) {
+          STATE.creatorHeartDone = true;
+          const heartLocal = new THREE.Vector3(0.19, 0.15, FRONT_Z + 0.016);
+          const heartWorld = heroCookie.localToWorld(heartLocal.clone());
+          const scr = worldToScreen(heartWorld);
+
+          await moveStylus(scr.x, scr.y, 520);
+          const heartMat = new THREE.MeshStandardMaterial({
+            color: 0xf4c452,
+            roughness: 0.2,
+            metalness: 0.45
+          });
+          const heart = new THREE.Mesh(properHeartGeo, heartMat);
+          heart.position.copy(heartLocal);
+          heroCookie.add(heart);
+          SFX.sparkle();
+          showToast('создатель добавил золотое сердечко');
+          await new Promise((res) => setTimeout(res, 560));
+          hideStylus();
+        }
+
+        STATE.act = 'showcase';
+        $('panelAct3').classList.remove('show');
+        $('hudTitle').textContent = '14 декабря · готов к выходу';
+        SFX.bells();
+        vib([20, 20, 45]);
+
+        STATE.postcardDataUrl = captureCenteredPostcard();
+
+        applyCameraSpec({
+          lx: STUDIO_X, ly: 1.40, lz: 0,
+          needW: 2.6, needH: 3.1,
+          elevRad: 0.10,
+          yBias: 0
         });
 
-        if (act3.sealDone) {
-          const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, 48);
-          g.addColorStop(0, '#fff7e2');
-          g.addColorStop(0.5, 'rgba(255, 209, 102, 0.65)');
-          g.addColorStop(1, 'rgba(255, 209, 102, 0)');
-          ctx.fillStyle = g;
-          ctx.beginPath(); ctx.arc(cx, cy, 48, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.restore();
+        setTimeout(() => startFinale(), 2400);
       }
 
-      /* ======================================================================
-         8. ОБРАБОТКА КАСАНИЙ (POINTER EVENTS)
-         ====================================================================== */
-      canvas.addEventListener('pointerdown', (e) => {
-        if ($('dialogBox').classList.contains('show')) return;
-        const x = e.clientX, y = e.clientY;
-
-        if (STATE.phase === 'act1' && !act1.completed) {
-          // Тап по провалу в уровне 3 сразу зовет Марко
-          if (act1.level === 3 && !act1.lv3Fixed && act1.obstacles[0]) {
-            const ob = act1.obstacles[0];
-            if (x > ob.x && x < ob.x + ob.w && y > ob.y && y < ob.y + ob.h) {
-              triggerAct1Lv3Intervention();
-              return;
-            }
-          }
-          let best = null, bestD = 62;
-          act1.mirrors.forEach((m) => {
-            const d = Math.hypot(x - m.x, y - m.y);
-            if (d < bestD) { bestD = d; best = m; }
-          });
-          if (best) {
-            act1.draggingMirror = best;
-            act1.lastDragAngle = Math.atan2(y - best.y, x - best.x);
-            SFX.crystal();
-          }
-        } else if (STATE.phase === 'act2' && !act2.paused) {
-          act2.targetX = x;
-        } else if (STATE.phase === 'act3' && !act3.opened) {
-          const cx = W * 0.5, cy = H * 0.54;
-          const d = Math.hypot(x - cx, y - cy);
-          let bestIdx = -1, bestDiff = 22;
-          act3.rings.forEach((rg, i) => {
-            if (!rg.locked && Math.abs(d - rg.r) < bestDiff) {
-              bestDiff = Math.abs(d - rg.r);
-              bestIdx = i;
-            }
-          });
-          if (bestIdx >= 0) {
-            act3.draggingIdx = bestIdx;
-            act3.lastAng = Math.atan2(y - cy, x - cx);
-          }
-        }
+      $('btnDone3D').addEventListener('click', () => {
+        if (STATE.act !== 'act3') return;
+        addCreatorSignatureAndFinish();
       });
 
-      canvas.addEventListener('pointermove', (e) => {
-        if ($('dialogBox').classList.contains('show')) return;
-        const x = e.clientX, y = e.clientY;
-
-        if (STATE.phase === 'act1' && act1.draggingMirror) {
-          const m = act1.draggingMirror;
-          const a = Math.atan2(y - m.y, x - m.x);
-          let da = a - act1.lastDragAngle;
-          if (da > Math.PI) da -= Math.PI * 2;
-          if (da < -Math.PI) da += Math.PI * 2;
-          m.angle += da;
-          act1.lastDragAngle = a;
-        } else if (STATE.phase === 'act2' && !act2.paused) {
-          act2.targetX = x;
-        } else if (STATE.phase === 'act3' && act3.draggingIdx >= 0) {
-          const cx = W * 0.5, cy = H * 0.54;
-          const rg = act3.rings[act3.draggingIdx];
-          const a = Math.atan2(y - cy, x - cx);
-          let da = a - act3.lastAng;
-          if (da > Math.PI) da -= Math.PI * 2;
-          if (da < -Math.PI) da += Math.PI * 2;
-          rg.angle += da;
-          act3.lastAng = a;
-
-          const diff = Math.abs(Math.atan2(Math.sin(rg.angle + Math.PI / 2), Math.cos(rg.angle + Math.PI / 2)));
-          if (diff < 0.14) {
-            rg.angle = -Math.PI / 2;
-            rg.locked = true;
-            act3.draggingIdx = -1;
-            SFX.harp(2);
-            vib(18);
-            addBurst(cx, cy - rg.r, '#ffd166', 18, 140);
-            checkAct3Complete();
-          }
-        }
-      });
-
-      function onPointerEnd() {
-        act1.draggingMirror = null;
-        act3.draggingIdx = -1;
-      }
-      canvas.addEventListener('pointerup', onPointerEnd);
-      canvas.addEventListener('pointercancel', onPointerEnd);
-
-      /* ======================================================================
-         9. ФИНАЛ, LOCALSTORAGE И КОЛЛЕКЦИОННЫЙ ПОСТЕР 1080x1420
-         ====================================================================== */
       function saveProgress() {
-        try {
-          let prev = {};
-          const raw = localStorage.getItem('nika_ny_franchise');
-          if (raw) prev = JSON.parse(raw) || {};
-          localStorage.setItem('nika_ny_franchise', JSON.stringify({
-            ...prev,
-            day14_done: true,
-            ep2Score: STATE.score,
-            ep3Choice: STATE.ep3Choice,
-            completedDay14At: Date.now()
-          }));
-        } catch (e) {}
-
         try {
           const days = [9, 10, 11, 12, 13, 14];
           ['nika_advent_opened', 'advent_opened'].forEach((key) => {
@@ -1941,258 +2158,392 @@
             localStorage.setItem(key, JSON.stringify(merged));
           });
         } catch (e) {}
-      }
 
-      let posterCanvas = null;
-      function buildPoster() {
-        const PW = 1080, PH = 1420;
-        const c = document.createElement('canvas');
-        c.width = PW; c.height = PH;
-        const g = c.getContext('2d');
-
-        const bg = g.createLinearGradient(0, 0, 0, PH);
-        bg.addColorStop(0, '#050916');
-        bg.addColorStop(0.5, '#0f1b3a');
-        bg.addColorStop(1, '#080c1a');
-        g.fillStyle = bg;
-        g.fillRect(0, 0, PW, PH);
-
-        // Северное сияние
-        for (let b = 0; b < 3; b++) {
-          const ag = g.createLinearGradient(0, 140 + b * 65, PW, 420 + b * 55);
-          ag.addColorStop(0, 'rgba(94, 242, 255, 0)');
-          ag.addColorStop(0.5, b === 0 ? 'rgba(64, 249, 178, 0.24)' : (b === 1 ? 'rgba(94, 242, 255, 0.20)' : 'rgba(255, 110, 199, 0.16)'));
-          ag.addColorStop(1, 'rgba(94, 242, 255, 0)');
-          g.fillStyle = ag;
-          g.beginPath();
-          g.moveTo(0, 260 + b * 60);
-          for (let x = 0; x <= PW; x += 30) {
-            g.lineTo(x, 240 + b * 60 + Math.sin(x * 0.008 + b) * 52);
-          }
-          g.lineTo(PW, 530 + b * 50); g.lineTo(0, 530 + b * 50);
-          g.closePath(); g.fill();
-        }
-
-        // Звезды
-        for (let i = 0; i < 85; i++) {
-          g.fillStyle = `rgba(255, 247, 226, ${0.25 + (i % 5) * 0.14})`;
-          g.beginPath();
-          g.arc(((i * 197) % (PW - 140)) + 70, ((i * 251) % 620) + 70, (i % 3) + 1.2, 0, Math.PI * 2);
-          g.fill();
-        }
-
-        // Силуэт сосен
-        g.fillStyle = '#070b18';
-        g.beginPath();
-        g.moveTo(0, PH);
-        for (let i = 0; i <= 18; i++) {
-          const px = (PW / 18) * i;
-          const ph = 110 + (i % 2 === 0 ? 74 : 26) + Math.sin(i * 1.9) * 26;
-          g.lineTo(px, PH - ph);
-        }
-        g.lineTo(PW, PH); g.closePath(); g.fill();
-
-        // Титаново-золотая рамка
-        const rim = g.createLinearGradient(0, 0, PW, PH);
-        rim.addColorStop(0, '#c8d0dc'); rim.addColorStop(0.5, '#687182'); rim.addColorStop(1, '#c8d0dc');
-        g.strokeStyle = rim; g.lineWidth = 8;
-        g.beginPath(); g.roundRect(38, 38, PW - 76, PH - 76, 48); g.stroke();
-        g.strokeStyle = 'rgba(255, 209, 102, 0.72)'; g.lineWidth = 2.5;
-        g.beginPath(); g.roundRect(58, 58, PW - 116, PH - 116, 36); g.stroke();
-
-        // Заголовки
-        g.textAlign = 'center';
-        g.fillStyle = '#5ef2ff';
-        g.font = '600 26px -apple-system, sans-serif';
-        g.fillText('14 дек · новогодний мультсериал', PW / 2, 138);
-
-        g.fillStyle = '#fff7e2';
-        g.font = '700 54px -apple-system, sans-serif';
-        g.fillText('серия 02 · недорисованный декабрь', PW / 2, 218);
-
-        // Центральная призма с преломлением лучей
-        const pcx = PW / 2, pcy = 485;
-        g.strokeStyle = 'rgba(255, 209, 102, 0.65)'; g.lineWidth = 6;
-        g.beginPath(); g.moveTo(140, pcy + 30); g.lineTo(pcx, pcy); g.stroke();
-        g.strokeStyle = 'rgba(94, 242, 255, 0.7)'; g.lineWidth = 5;
-        g.beginPath(); g.moveTo(pcx, pcy); g.lineTo(940, pcy - 70); g.stroke();
-        g.strokeStyle = 'rgba(255, 110, 199, 0.7)'; g.lineWidth = 5;
-        g.beginPath(); g.moveTo(pcx, pcy); g.lineTo(940, pcy + 70); g.stroke();
-
-        g.fillStyle = 'rgba(94, 242, 255, 0.16)';
-        g.strokeStyle = '#ffd166'; g.lineWidth = 4;
-        g.beginPath();
-        g.moveTo(pcx, pcy - 125); g.lineTo(pcx + 120, pcy + 85); g.lineTo(pcx - 120, pcy + 85);
-        g.closePath(); g.fill(); g.stroke();
-
-        // Карточка статистики
-        g.fillStyle = 'rgba(18, 22, 34, 0.80)';
-        g.strokeStyle = 'rgba(255, 209, 102, 0.38)';
-        g.lineWidth = 2;
-        g.beginPath(); g.roundRect(98, 700, PW - 196, 336, 30); g.fill(); g.stroke();
-
-        const rows = [
-          ['артефакт из серии 01', STATE.artifact],
-          ['очки магии', String(STATE.score)],
-          ['маяков зажжено', '4 из 4'],
-          ['локация на 15 дек', STATE.ep3Choice]
-        ];
-        rows.forEach(([k, v], i) => {
-          const y = 774 + i * 74;
-          g.textAlign = 'left';
-          g.fillStyle = '#96a0b2';
-          g.font = '500 24px -apple-system, sans-serif';
-          g.fillText(k, 142, y);
-          g.textAlign = 'right';
-          g.fillStyle = '#ffd166';
-          g.font = '700 26px -apple-system, sans-serif';
-          g.fillText(v, PW - 142, y);
-        });
-
-        g.textAlign = 'center';
-        g.fillStyle = '#f0f4fc';
-        g.font = '600 25px -apple-system, sans-serif';
-        g.fillText('даже в недорисованном мире с тобой всегда тепло', PW / 2, 1165);
-        g.fillStyle = '#ffd166';
-        g.font = '600 25px -apple-system, sans-serif';
-        g.fillText('продолжение откроется 15 декабря', PW / 2, 1225);
-
-        return c;
-      }
-
-      function finishEpisode2(choice) {
-        STATE.ep3Choice = choice;
-        saveProgress();
-        posterCanvas = buildPoster();
-        $('posterImg').src = posterCanvas.toDataURL('image/png');
-        $('posterSheet').classList.add('show');
-        STATE.phase = 'poster';
-      }
-
-      $('btnSavePoster').addEventListener('click', () => {
-        if (!posterCanvas) posterCanvas = buildPoster();
         try {
-          posterCanvas.toBlob(async (blob) => {
-            if (!blob) return;
-            const file = new File([blob], 'series02-unfinished-december.png', { type: 'image/png' });
-            if (navigator.canShare && navigator.canShare({ files: [file] })) {
-              try {
-                await navigator.share({ files: [file], title: 'серия 02 · недорисованный декабрь' });
-                return;
-              } catch (err) {
-                if (err && err.name === 'AbortError') return;
-              }
-            }
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'series02-unfinished-december.png';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(url), 4000);
-          }, 'image/png');
+          let prev = {};
+          const raw = localStorage.getItem('nika_ny_franchise');
+          if (raw) prev = JSON.parse(raw) || {};
+          localStorage.setItem('nika_ny_franchise', JSON.stringify({
+            ...prev,
+            day14_completed: true,
+            gingerbreadDone: true
+          }));
         } catch (e) {}
+      }
+
+      function startFinale() {
+        STATE.act = 'finale';
+        saveProgress();
+        $('finaleImg').src = STATE.postcardDataUrl;
+        $('finaleOverlay').classList.add('show');
+        STATE.finaleStep = 1;
+        $('fLine1').classList.add('show');
+      }
+
+      $('btnFinaleNext').addEventListener('click', () => {
+        SFX.tap();
+        STATE.finaleStep++;
+        if (STATE.finaleStep === 2) {
+          $('fLine2').classList.add('show');
+        } else if (STATE.finaleStep === 3) {
+          $('fLine3').classList.add('show');
+          $('btnFinaleNext').style.display = 'none';
+          $('finaleBtns').classList.add('show');
+        }
       });
 
-      $('btnReplay').addEventListener('click', () => window.location.reload());
-      $('btnHome').addEventListener('click', () => { window.location.href = 'index.html'; });
+      $('btnSaveCard').addEventListener('click', () => {
+        SFX.tap();
+        const pc = document.createElement('canvas');
+        pc.width = 1080; pc.height = 1420;
+        const pCtx = pc.getContext('2d');
+
+        const gr = pCtx.createRadialGradient(540, 420, 60, 540, 710, 960);
+        gr.addColorStop(0, '#3a2011');
+        gr.addColorStop(0.65, '#1d0f08');
+        gr.addColorStop(1, '#120804');
+        pCtx.fillStyle = gr;
+        pCtx.fillRect(0, 0, 1080, 1420);
+
+        pCtx.strokeStyle = 'rgba(244, 184, 96, 0.55)';
+        pCtx.lineWidth = 4;
+        drawRoundRect(pCtx, 48, 48, 984, 1324, 44);
+        pCtx.stroke();
+
+        pCtx.fillStyle = '#f4b860';
+        pCtx.font = '700 34px -apple-system, BlinkMacSystemFont, sans-serif';
+        pCtx.textAlign = 'center';
+        pCtx.fillText('14 декабря · пряничная мастерская', 540, 136);
+
+        const img = new Image();
+        img.onload = () => {
+          pCtx.save();
+          drawRoundRect(pCtx, 140, 200, 800, 800, 40);
+          pCtx.clip();
+          pCtx.drawImage(img, 0, 0, img.width, img.height, 140, 200, 800, 800);
+          pCtx.restore();
+
+          pCtx.strokeStyle = 'rgba(244, 184, 96, 0.4)';
+          pCtx.lineWidth = 3;
+          drawRoundRect(pCtx, 140, 200, 800, 800, 40);
+          pCtx.stroke();
+
+          pCtx.fillStyle = '#fff7ec';
+          pCtx.font = '700 38px -apple-system, BlinkMacSystemFont, sans-serif';
+          pCtx.fillText('испечено с теплом · 170 °C', 540, 1130);
+          pCtx.fillStyle = '#c8ae96';
+          pCtx.font = '500 28px -apple-system, BlinkMacSystemFont, sans-serif';
+          pCtx.fillText('14 декабря', 540, 1192);
+
+          const link = document.createElement('a');
+          link.download = 'nika_gingerbread_14dec.png';
+          link.href = pc.toDataURL('image/png');
+          link.click();
+          showToast('открытка сохранена');
+        };
+        img.src = STATE.postcardDataUrl;
+      });
 
       /* ======================================================================
-         10. ГЛАВНЫЙ ЦИКЛ 120Hz
+         11. POINTER EVENTS (ОТЗЫВЧИВЫЙ ЗАМЕС + ПЛАВНЫЙ 3D RAYCASTER ГЛАЗУРИ)
          ====================================================================== */
-      function resize() {
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        W = window.innerWidth;
-        H = window.innerHeight;
-        canvas.width = Math.round(W * dpr);
-        canvas.height = Math.round(H * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const raycaster = new THREE.Raycaster();
+      const pointerNDC = new THREE.Vector2();
+      let pointerDown = false;
+      let prevX = 0, prevY = 0;
+      let lastStirAngle = 0;
+
+      function addIcingDropAt(localPt) {
+        const drop = new THREE.Mesh(sharedIcingDropGeo, getIcingMaterial(STATE.icingColor));
+        drop.position.copy(localPt);
+        heroCookie.add(drop);
+        if (STATE.curStrokeMeshes) STATE.curStrokeMeshes.push(drop);
       }
 
-      let lastTime = performance.now();
-      function frame(now) {
-        const dt = Math.min((now - lastTime) / 1000, 0.033);
-        lastTime = now;
-        const t = now * 0.001;
-        auroraBoost = Math.max(0, auroraBoost - dt * 0.45);
+      function tryPaint3DIcing(clientX, clientY) {
+        pointerNDC.x = (clientX / window.innerWidth) * 2 - 1;
+        pointerNDC.y = -(clientY / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(pointerNDC, camera);
+        const hits = raycaster.intersectObject(heroCookie, false);
+        if (hits.length > 0) {
+          const localPt = heroCookie.worldToLocal(hits[0].point.clone());
+          if (hits[0].face) {
+            localPt.addScaledVector(hits[0].face.normal, 0.006);
+          }
 
-        ctx.save();
-        if (shakeTime > 0) {
-          shakeTime -= dt;
-          ctx.translate((Math.random() - 0.5) * shakeMag, (Math.random() - 0.5) * shakeMag);
+          if (!STATE.lastHitPos) {
+            addIcingDropAt(localPt);
+            STATE.lastHitPos = localPt;
+            SFX.icingPop();
+            return;
+          }
+
+          const dist = localPt.distanceTo(STATE.lastHitPos);
+          if (dist < 0.030) return;
+
+          // Интерполяция для сплошной ровной линии глазури без разрывов
+          const steps = Math.min(8, Math.ceil(dist / 0.032));
+          for (let s = 1; s <= steps; s++) {
+            const p = new THREE.Vector3().lerpVectors(STATE.lastHitPos, localPt, s / steps);
+            addIcingDropAt(p);
+          }
+          STATE.lastHitPos = localPt;
+          if (Math.random() < 0.30) SFX.icingPop();
         }
-
-        const sky = ctx.createLinearGradient(0, 0, 0, H);
-        sky.addColorStop(0, '#060a14');
-        sky.addColorStop(1, '#0f1930');
-        ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, W, H);
-
-        drawAurora(t, auroraBoost);
-
-        for (const s of stars) {
-          s.p += dt * 1.4;
-          ctx.fillStyle = `rgba(255, 247, 226, ${0.2 + (Math.sin(s.p) * 0.5 + 0.5) * 0.65})`;
-          ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2); ctx.fill();
-        }
-        for (const f of snow) {
-          f.p += dt * 1.1;
-          f.y += 0.025 * f.z * dt;
-          f.x += Math.sin(f.p) * 0.01 * f.z * dt;
-          if (f.y > 1.03) { f.y = -0.03; f.x = Math.random(); }
-          ctx.fillStyle = `rgba(232, 242, 255, ${0.18 + f.z * 0.25})`;
-          ctx.beginPath(); ctx.arc(f.x * W, f.y * H, f.r, 0, Math.PI * 2); ctx.fill();
-        }
-
-        if (STATE.phase === 'intro') drawIntro(t);
-        else if (STATE.phase === 'act1') updateAndDrawAct1(dt, t);
-        else if (STATE.phase === 'act2') updateAndDrawAct2(dt, t);
-        else if (STATE.phase === 'act3') drawAct3(t);
-
-        for (let i = waves.length - 1; i >= 0; i--) {
-          const w = waves[i];
-          w.r += dt * 520;
-          w.alpha -= dt * 1.1;
-          if (w.alpha <= 0) { waves.splice(i, 1); continue; }
-          ctx.save();
-          ctx.strokeStyle = w.col; ctx.globalAlpha = w.alpha; ctx.lineWidth = 6;
-          ctx.beginPath(); ctx.arc(w.x, w.y, w.r, 0, Math.PI * 2); ctx.stroke();
-          ctx.restore();
-        }
-
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        for (let i = particles.length - 1; i >= 0; i--) {
-          const p = particles[i];
-          p.life -= dt;
-          if (p.life <= 0) { particles.splice(i, 1); continue; }
-          p.x += p.vx * dt; p.y += p.vy * dt;
-          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-          ctx.fillStyle = p.col;
-          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.restore();
-
-        stylus.update(dt);
-        stylus.draw(ctx);
-
-        if (flashAlpha > 0) {
-          flashAlpha = Math.max(0, flashAlpha - dt * 1.4);
-          ctx.fillStyle = `rgba(255, 247, 226, ${flashAlpha})`;
-          ctx.fillRect(0, 0, W, H);
-        }
-
-        ctx.restore();
-        requestAnimationFrame(frame);
       }
 
-      window.addEventListener('resize', resize);
-      window.onload = () => {
-        resize();
-        startIntroAnimation();
-        requestAnimationFrame(frame);
+      canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        SFX.unlock();
+        if ($('dialogBox').classList.contains('show')) return;
+        pointerDown = true;
+        prevX = e.clientX; prevY = e.clientY;
+
+        if (STATE.act === 'act1' && STATE.act1Stage === 'stir') {
+          const bowlScr = worldToScreen(new THREE.Vector3(0, 0.7, 0.2));
+          lastStirAngle = Math.atan2(e.clientY - bowlScr.y, e.clientX - bowlScr.x);
+        } else if (STATE.act === 'act3' && STATE.studioMode === 'draw') {
+          STATE.curStrokeMeshes = [];
+          STATE.lastHitPos = null;
+          tryPaint3DIcing(e.clientX, e.clientY);
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!pointerDown) return;
+        e.preventDefault();
+        const dx = e.clientX - prevX;
+        const dy = e.clientY - prevY;
+        prevX = e.clientX; prevY = e.clientY;
+
+        if (STATE.act === 'act1' && STATE.act1Stage === 'stir' && !STATE.act1Busy) {
+          const bowlScr = worldToScreen(new THREE.Vector3(0, 0.7, 0.2));
+          const a = Math.atan2(e.clientY - bowlScr.y, e.clientX - bowlScr.x);
+          let da = a - lastStirAngle;
+          if (da > Math.PI) da -= Math.PI * 2;
+          if (da < -Math.PI) da += Math.PI * 2;
+          lastStirAngle = a;
+
+          spoonPivot.rotation.y = -a;
+          const moveBoost = Math.hypot(dx, dy) * 0.045;
+          STATE.act1Swirl += da * 1.35 + (dx > 0 ? 0.02 : -0.02);
+          STATE.act1Stir = Math.min(100, STATE.act1Stir + Math.abs(da) * 5.8 + moveBoost);
+          updateDoughTexture(STATE.act1Stir, STATE.act1Swirl, STATE.act1Added);
+
+          if (Math.random() < 0.22) {
+            SFX.stir();
+            spawn3DParticles(new THREE.Vector3((Math.random() - 0.5) * 0.8, 0.95, 0.2), 0xfff6e8, 1, 0.5, true);
+          }
+
+          $('meterVal').textContent = `${Math.round(STATE.act1Stir)}%`;
+          $('meterFill').style.width = `${STATE.act1Stir}%`;
+
+          if (STATE.act1Stir >= 55 && !STATE.act1WarmthDone) {
+            STATE.act1WarmthDone = true;
+            STATE.act1Busy = true;
+            pointerDown = false;
+            showDialog([
+              'тесто уже почти готово · добавлю щепотку тепла, чтобы оно стало мягким и ароматным'
+            ], async () => {
+              const scr = worldToScreen(new THREE.Vector3(0, 1.05, 0.2));
+              await moveStylus(scr.x, scr.y, 500);
+              SFX.sparkle();
+              spawn3DParticles(new THREE.Vector3(0, 1.25, 0.2), 0xffe0a3, 30, 2.2, false);
+              STATE.act1Stir = Math.min(100, STATE.act1Stir + 15);
+              updateDoughTexture(STATE.act1Stir, STATE.act1Swirl, STATE.act1Added);
+              $('meterVal').textContent = `${Math.round(STATE.act1Stir)}%`;
+              $('meterFill').style.width = `${STATE.act1Stir}%`;
+              showToast('щепотка тепла добавлена');
+              await new Promise((res) => setTimeout(res, 420));
+              hideStylus();
+              STATE.act1Busy = false;
+            }, 'дальше');
+          } else if (STATE.act1Stir >= 100 && STATE.act1Stage !== 'done') {
+            STATE.act1Stage = 'done';
+            pointerDown = false;
+            SFX.bells();
+            vib([20, 20, 40]);
+            setTimeout(() => {
+              showDialog([
+                'идеально · тесто готово и уже на противне · переходим к печи на 170 °C'
+              ], () => startAct2(), 'к печи');
+            }, 420);
+          }
+        } else if (STATE.act === 'act3') {
+          if (STATE.studioMode === 'draw') {
+            tryPaint3DIcing(e.clientX, e.clientY);
+          } else {
+            heroTurntable.rotation.y += dx * 0.012;
+            heroTurntable.rotation.x = Math.max(-0.5, Math.min(0.5, heroTurntable.rotation.x + dy * 0.008));
+          }
+        }
+      });
+
+      const finishPointer = () => {
+        pointerDown = false;
+        if (STATE.curStrokeMeshes && STATE.curStrokeMeshes.length > 0) {
+          STATE.icingStrokes.push(STATE.curStrokeMeshes);
+        }
+        STATE.curStrokeMeshes = null;
+        STATE.lastHitPos = null;
       };
+      window.addEventListener('pointerup', finishPointer);
+      window.addEventListener('pointercancel', finishPointer);
+
+      /* ======================================================================
+         12. ГЛАВНЫЙ 3D-ЦИКЛ АНИМАЦИИ
+         ====================================================================== */
+      let lastT = performance.now();
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = Math.min((now - lastT) / 1000, 0.04);
+        lastT = now;
+        const t = now * 0.001;
+
+        candleLight.intensity = 1.65 + Math.sin(t * 7.5) * 0.16 + Math.cos(t * 13) * 0.07;
+        garlandLights.forEach((g) => {
+          g.bulb.position.y = g.baseY + Math.sin(t * 1.4 + g.phase) * 0.05;
+        });
+
+        const posArr = snowGeo.attributes.position.array;
+        for (let i = 0; i < snowCount; i++) {
+          posArr[i * 3 + 1] -= dt * 0.55;
+          posArr[i * 3] += Math.sin(t + i) * dt * 0.1;
+          if (posArr[i * 3 + 1] < 2.0) posArr[i * 3 + 1] = 7.2;
+        }
+        snowGeo.attributes.position.needsUpdate = true;
+
+        if (STATE.bowlBounce > 0) {
+          STATE.bowlBounce = Math.max(0, STATE.bowlBounce - dt * 3.8);
+          const s = 1 + Math.sin(STATE.bowlBounce * Math.PI) * 0.07;
+          act1Group.scale.set(s, 1 / s, s);
+        }
+
+        if (STATE.act === 'act2') {
+          if (STATE.ovenPhase === 'load') {
+            if (trayGroup.position.z > 0.05) {
+              trayGroup.position.z = Math.max(0, trayGroup.position.z - dt * 2.4);
+            } else if (STATE.doorAngle > 0.02) {
+              STATE.doorAngle = Math.max(0, STATE.doorAngle - dt * 2.6);
+            } else {
+              STATE.doorAngle = 0;
+              STATE.ovenPhase = 'bake';
+              SFX.latch();
+            }
+          } else if (STATE.ovenPhase === 'bake' && !STATE.ovenBusy && !STATE.ovenDone) {
+            const targetTemp = 100 + STATE.ovenSlider * 100;
+            STATE.ovenTemp += (targetTemp - STATE.ovenTemp) * Math.min(1, dt * 4.8);
+            const inZone = STATE.ovenTemp >= 160 && STATE.ovenTemp <= 176;
+            if (inZone) {
+              STATE.ovenBake = Math.min(100, STATE.ovenBake + dt * 9.5);
+            }
+
+            updateOvenDisplay(STATE.ovenTemp);
+            $('ovenTempPill').textContent = `${Math.round(STATE.ovenTemp)} °C`;
+            $('ovenTempPill').classList.toggle('good', inZone);
+            $('ovenTempPill').classList.toggle('hot', STATE.ovenTemp > 180);
+            $('meterVal').textContent = `${Math.round(STATE.ovenBake)}%`;
+            $('meterFill').style.width = `${STATE.ovenBake}%`;
+
+            const bp = STATE.ovenBake / 100;
+            bakeMat.color.lerpColors(new THREE.Color(0xf2d9b8), new THREE.Color(0xc26e2b), bp);
+            ovenCookies.forEach((c) => {
+              c.scale.set(0.48 + bp * 0.03, 0.48 + bp * 0.03, 0.48 + bp * 0.24);
+            });
+            ovenLight.color.setHex(STATE.ovenTemp > 180 ? 0xff4b38 : 0xff8e36);
+
+            if (STATE.ovenBake >= 60 && !STATE.ovenOverheatDone) {
+              STATE.ovenOverheatDone = true;
+              STATE.ovenBusy = true;
+              ovenDragging = false;
+              STATE.ovenTemp = 192;
+              updateOvenDisplay(192);
+              $('ovenTempPill').textContent = '192 °C';
+              $('ovenTempPill').classList.remove('good');
+              $('ovenTempPill').classList.add('hot');
+
+              showDialog([
+                'жар резко подскочил · сейчас сброшу клапан пара, чтобы пряники не подгорели'
+              ], async () => {
+                const r = $('ovenSlider').getBoundingClientRect();
+                await moveStylus(r.left + r.width * 0.67, r.top + r.height * 0.5, 500);
+                SFX.steam();
+                spawn3DParticles(new THREE.Vector3(OVEN_X, 2.35, 0.8), 0xfff5e8, 18, 1.4, true);
+                STATE.ovenSlider = 0.67;
+                STATE.ovenTemp = 167;
+                updateOvenDisplay(167);
+                $('ovenKnob').style.left = '67%';
+                $('ovenTempPill').textContent = '167 °C';
+                $('ovenTempPill').classList.remove('hot');
+                $('ovenTempPill').classList.add('good');
+                showToast('клапан пара сброшен · 167 °C');
+                await new Promise((res) => setTimeout(res, 420));
+                hideStylus();
+                STATE.ovenBusy = false;
+              }, 'дальше');
+            } else if (STATE.ovenBake >= 100 && !STATE.ovenDone) {
+              STATE.ovenDone = true;
+              STATE.ovenPhase = 'unload';
+              SFX.ovenDing();
+              vib([25, 25, 45]);
+              spawn3DParticles(new THREE.Vector3(OVEN_X, 1.35, 1.3), 0xfff5e8, 18, 1.8, true);
+              setTimeout(() => {
+                showDialog([
+                  'динь · пряники идеально подрумянились · теперь распишем твой 3D-пряник глазурью'
+                ], () => startAct3(), 'к росписи');
+              }, 1050);
+            }
+          } else if (STATE.ovenPhase === 'unload') {
+            if (STATE.doorAngle < 1.42) {
+              STATE.doorAngle = Math.min(1.42, STATE.doorAngle + dt * 2.6);
+            } else if (trayGroup.position.z < 1.55) {
+              trayGroup.position.z = Math.min(1.55, trayGroup.position.z + dt * 2.2);
+            }
+          }
+          doorPivot.rotation.x = STATE.doorAngle;
+        }
+
+        if (STATE.act === 'showcase' || STATE.act === 'finale') {
+          heroTurntable.rotation.y += dt * 1.1;
+          heroTurntable.position.y = 1.38 + Math.sin(t * 2.6) * 0.05;
+        }
+
+        for (let i = particles3D.length - 1; i >= 0; i--) {
+          const p = particles3D[i];
+          p.life -= dt;
+          if (p.life <= 0) {
+            scene.remove(p.mesh);
+            p.mesh.material.dispose();
+            particles3D.splice(i, 1);
+            continue;
+          }
+          p.mesh.position.x += p.vx * dt;
+          p.mesh.position.y += p.vy * dt;
+          p.mesh.position.z += p.vz * dt;
+          if (!p.isSteam) p.vy -= dt * 2.2;
+          p.mesh.material.opacity = (p.life / p.maxLife) * (p.isSteam ? 0.34 : 0.85);
+        }
+
+        camera.position.lerp(camPosTarget, Math.min(1, dt * 3.4));
+        camLookCurrent.lerp(camLookTarget, Math.min(1, dt * 3.4));
+        camera.lookAt(camLookCurrent);
+
+        renderer.render(scene, camera);
+      }
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        applyCameraSpec(activeCamSpec, false);
+      });
+
+      function boot() {
+        requestAnimationFrame(animate);
+        startIntro();
+      }
+      if (document.readyState === 'complete') boot();
+      else window.addEventListener('load', boot);
     })();
   </script>
 </body>
