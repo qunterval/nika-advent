@@ -20724,17 +20724,25 @@ document.addEventListener('click', function (e) {
 
     let day = null;
 
-    if (/^0?(12|13|14)$/.test(dataDay)) {
+    if (/^0?(12|13|14|15|16|17)$/.test(dataDay)) {
       day = dataDay.replace(/^0/, '');
     } else if (text.length <= 25 && !text.includes(':')) {
-      const m = text.match(/(?:^|[^\d])0?(12|13|14)(?:[^\d]|$)/);
+      const m = text.match(/(?:^|[^\d])0?(12|13|14|15|16|17)(?:[^\d]|$)/);
       if (m) day = m[1];
     }
 
     if (day) {
       e.preventDefault();
       e.stopImmediatePropagation();
-      window.location.href = (day === '14') ? 'day14.html' : 'day12_13.html';
+      const map = {
+        '12': 'day12_13.html',
+        '13': 'day12_13.html',
+        '14': 'day14.html',
+        '15': 'day15.html',
+        '16': 'day16.html',
+        '17': 'day17.html'
+      };
+      window.location.href = map[day];
       return;
     }
   }
