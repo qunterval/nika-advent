@@ -1,0 +1,3184 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>15 декабря · наш полароид</title>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <style>
+    :root {
+      --bg-night: #120b08;
+      --glass-bg: rgba(24, 15, 11, 0.82);
+      --glass-strong: rgba(21, 12, 9, 0.94);
+      --glass-border: rgba(244, 188, 108, 0.30);
+      --gold: #f4b860;
+      --gold-bright: #ffe4b0;
+      --amber: #ff9c47;
+      --coral: #e65245;
+      --mint: #7ad69e;
+      --cream: #fff6ea;
+      --text-main: #fff5ea;
+      --text-muted: #cbb49f;
+      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+      --font-serif: Georgia, 'Times New Roman', serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg-night);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      touch-action: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #webgl {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      display: block;
+      z-index: 1;
+      touch-action: none;
+    }
+
+    /* ВСТУПИТЕЛЬНАЯ ЦИТАТА */
+    .quote-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 26px 20px;
+      background: radial-gradient(circle at 50% 35%, rgba(44, 24, 15, 0.86) 0%, rgba(14, 8, 6, 0.97) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+    .quote-screen.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .quote-card {
+      width: 100%;
+      max-width: 382px;
+      padding: 28px 22px 24px;
+      border-radius: 26px;
+      background: rgba(24, 14, 10, 0.84);
+      border: 1px solid rgba(244, 188, 108, 0.34);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 245, 232, 0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+      animation: fadeUp 0.65s ease;
+    }
+
+    .quote-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .quote-line {
+      width: 38px;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    .quote-body {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 17px;
+      line-height: 1.62;
+      color: var(--cream);
+    }
+
+    .quote-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* ВЕРХНИЙ HUD */
+    .hud-top {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      padding: max(12px, env(safe-area-inset-top)) 14px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .hud-icon-btn {
+      pointer-events: auto;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: none;
+      flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 245, 232, 0.1);
+      transition: transform 0.14s ease;
+    }
+    .hud-icon-btn:active { transform: scale(0.92); }
+
+    .hud-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 38px;
+      max-width: calc(100% - 96px);
+      padding: 0 15px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 245, 232, 0.1);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 10px var(--amber);
+      flex-shrink: 0;
+    }
+
+    /* ПРОГРЕСС-БАР И ШАГИ */
+    .top-meter-wrap {
+      position: fixed;
+      top: max(60px, calc(env(safe-area-inset-top) + 50px));
+      left: 14px;
+      right: 14px;
+      z-index: 32;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .meter-card {
+      width: 100%;
+      max-width: 392px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .meter-card.show { display: flex; }
+
+    .meter-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .meter-val {
+      color: var(--gold-bright);
+      font-variant-numeric: tabular-nums;
+    }
+    .meter-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 246, 234, 0.1);
+      overflow: hidden;
+    }
+    .meter-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #d97a36, var(--amber), var(--gold-bright));
+      box-shadow: 0 0 12px rgba(255, 156, 71, 0.65);
+      transition: width 0.15s ease-out;
+    }
+
+    /* ДАЛЬНОМЕРНЫЙ ВИДОИСКАТЕЛЬ (ЭТАП 2 — БЕЗ СПОЙЛЕРА ФОТО!) */
+    .viewfinder-hud {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      pointer-events: none;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 110px;
+    }
+    .viewfinder-hud.show { display: flex; }
+
+    .vf-frame {
+      position: relative;
+      width: min(74vw, 270px);
+      aspect-ratio: 1 / 1;
+      border-radius: 22px;
+      border: 1.5px solid rgba(255, 228, 176, 0.45);
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.35), inset 0 0 36px rgba(255, 156, 71, 0.14);
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 50%, rgba(255, 168, 86, 0.12) 0%, rgba(16, 10, 8, 0.48) 100%);
+      backdrop-filter: blur(2px);
+    }
+    .vf-corner {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-color: var(--gold-bright);
+      border-style: solid;
+    }
+    .vf-tl { top: 10px; left: 10px; border-width: 2.5px 0 0 2.5px; border-radius: 4px 0 0 0; }
+    .vf-tr { top: 10px; right: 10px; border-width: 2.5px 2.5px 0 0; border-radius: 0 4px 0 0; }
+    .vf-bl { bottom: 10px; left: 10px; border-width: 0 0 2.5px 2.5px; border-radius: 0 0 0 4px; }
+    .vf-br { bottom: 10px; right: 10px; border-width: 0 2.5px 2.5px 0; border-radius: 0 0 4px 0; }
+
+    .vf-ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      border: 2px solid rgba(255, 228, 176, 0.85);
+      box-shadow: 0 0 16px rgba(255, 176, 86, 0.4);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .vf-ring.ghost {
+      border-style: dashed;
+      border-color: rgba(255, 156, 71, 0.85);
+    }
+    .vf-ring.locked {
+      border-color: #9bf2ba;
+      box-shadow: 0 0 22px rgba(122, 214, 158, 0.75);
+    }
+    .vf-cross {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 16px;
+      height: 16px;
+      transform: translate(-50%, -50%);
+      opacity: 0.7;
+    }
+    .vf-cross::before, .vf-cross::after {
+      content: '';
+      position: absolute;
+      background: var(--gold-bright);
+    }
+    .vf-cross::before { left: 7px; top: 0; width: 2px; height: 16px; }
+    .vf-cross::after { top: 7px; left: 0; height: 2px; width: 16px; }
+
+    .vf-bokeh {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 198, 114, 0.55) 0%, rgba(255, 132, 54, 0) 70%);
+      filter: blur(4px);
+    }
+    .vf-label {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--gold-bright);
+      background: rgba(20, 11, 8, 0.72);
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* ТОЧКИ СОГРЕВАНИЯ ТЕПЛОМ ЛАДОНИ (ЭТАП 4A) */
+    .warm-spots-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      pointer-events: none;
+      display: none;
+    }
+    .warm-spots-layer.show { display: block; }
+
+    .warm-spot {
+      position: absolute;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, rgba(255, 186, 94, 0.35) 0%, rgba(255, 140, 62, 0.08) 65%, transparent 100%);
+      border: 2px solid rgba(255, 224, 168, 0.75);
+      box-shadow: 0 0 22px rgba(255, 156, 71, 0.45);
+      touch-action: none;
+      transition: transform 0.16s ease, opacity 0.35s ease;
+      animation: pulseSpot 1.8s ease-in-out infinite;
+    }
+    .warm-spot.holding {
+      transform: translate(-50%, -50%) scale(1.18);
+      border-color: #fff6e6;
+      box-shadow: 0 0 34px rgba(255, 186, 94, 0.9);
+      animation: none;
+    }
+    .warm-spot.done {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(1.5);
+    }
+    .warm-spot svg {
+      width: 58px;
+      height: 58px;
+      transform: rotate(-90deg);
+    }
+    .warm-spot circle.bg {
+      fill: none;
+      stroke: rgba(255, 245, 230, 0.18);
+      stroke-width: 4;
+    }
+    .warm-spot circle.fg {
+      fill: none;
+      stroke: #ffe4b0;
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      stroke-dasharray: 157;
+      stroke-dashoffset: 157;
+    }
+    .warm-spot-txt {
+      position: absolute;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--cream);
+      text-shadow: 0 1px 6px rgba(0,0,0,0.8);
+    }
+    @keyframes pulseSpot {
+      0%, 100% { transform: translate(-50%, -50%) scale(0.96); }
+      50% { transform: translate(-50%, -50%) scale(1.06); }
+    }
+
+    /* ОБЩИЕ КНОПКИ */
+    .btn-gold {
+      min-height: 44px;
+      padding: 10px 20px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 244, 224, 0.56);
+      background: linear-gradient(135deg, #ffe4ae 0%, #f4b860 55%, #cf792a 100%);
+      color: #210e05;
+      font-family: var(--font-ui);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 24px rgba(207, 121, 42, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      transition: transform 0.14s ease, filter 0.14s ease, opacity 0.2s ease;
+    }
+    .btn-gold:active { transform: scale(0.96); }
+    .btn-gold:disabled { opacity: 0.4; pointer-events: none; }
+
+    .btn-red {
+      min-height: 46px;
+      padding: 10px 20px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 210, 200, 0.5);
+      background: linear-gradient(135deg, #ff7a6b 0%, #e04638 60%, #a8291e 100%);
+      color: #fff8f2;
+      font-family: var(--font-ui);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 24px rgba(224, 70, 56, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.14s ease, opacity 0.2s ease;
+    }
+    .btn-red:active { transform: scale(0.95); }
+    .btn-red:disabled { opacity: 0.35; pointer-events: none; }
+
+    .btn-cocoa {
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: 14px;
+      border: 1px solid var(--glass-border);
+      background: rgba(36, 20, 14, 0.9);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+    .btn-cocoa:active { transform: scale(0.96); }
+
+    /* НИЖНИЕ ПАНЕЛИ АКТОВ */
+    .bottom-dock {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: max(14px, calc(env(safe-area-inset-bottom) + 8px));
+      z-index: 35;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .dock-panel {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 402px;
+      padding: 13px 15px;
+      border-radius: 22px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 246, 234, 0.1);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .dock-panel.show { display: flex; }
+
+    .dock-hint {
+      font-size: 12.2px;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.4;
+      font-weight: 500;
+    }
+
+    /* ЭТАП 1: 4 ШАГА ЗАРЯДКИ КАМЕРЫ */
+    .step-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .step-btn {
+      height: 58px;
+      border-radius: 13px;
+      border: 1px solid rgba(244, 188, 108, 0.34);
+      background: rgba(255, 245, 232, 0.06);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      font-size: 10.5px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px 3px;
+      transition: transform 0.14s ease, opacity 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .step-btn:active { transform: scale(0.94); }
+    .step-btn.active {
+      border-color: var(--gold-bright);
+      background: rgba(244, 184, 96, 0.2);
+      box-shadow: 0 0 16px rgba(244, 184, 96, 0.25);
+    }
+    .step-btn.locked {
+      opacity: 0.32;
+      pointer-events: none;
+    }
+    .step-btn.done {
+      opacity: 0.45;
+      pointer-events: none;
+      border-color: rgba(122, 214, 158, 0.5);
+      color: #b7f5ce;
+    }
+    .step-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(244, 184, 96, 0.22);
+      border: 1px solid rgba(244, 184, 96, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+    .step-btn.done .step-num {
+      background: rgba(122, 214, 158, 0.28);
+      border-color: #9bf2ba;
+      color: #d4fce2;
+    }
+
+    /* ЭТАП 2: НАСТРОЙКА ОПТИКИ (2 ПОЛЗУНКА + КНОПКА ЗАТВОРА) */
+    .ctrl-block {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .ctrl-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .ctrl-badge {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(255, 156, 71, 0.16);
+      border: 1px solid rgba(255, 156, 71, 0.42);
+      color: var(--gold-bright);
+    }
+    .ctrl-badge.ok {
+      background: rgba(84, 184, 118, 0.24);
+      border-color: rgba(132, 230, 164, 0.65);
+      color: #ccf9da;
+    }
+
+    .custom-slider {
+      position: relative;
+      width: 100%;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      touch-action: none;
+    }
+    .slider-rail {
+      position: relative;
+      width: 100%;
+      height: 11px;
+      border-radius: 999px;
+      background: rgba(255, 245, 232, 0.12);
+      border: 1px solid rgba(244, 184, 96, 0.28);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.55);
+    }
+    .slider-rail.warm {
+      background: linear-gradient(90deg, #3c5d85 0%, #8e7b70 38%, #f4a448 68%, #ff6b35 100%);
+    }
+    .slider-target-zone {
+      position: absolute;
+      top: -3px;
+      bottom: -3px;
+      border-radius: 999px;
+      border: 1.5px solid #a6f2c2;
+      background: rgba(122, 214, 158, 0.24);
+      pointer-events: none;
+    }
+    .slider-thumb {
+      position: absolute;
+      top: 50%;
+      left: 16%;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff8ee 0%, #f4b860 65%, #9c5318 100%);
+      border: 2px solid #fff8ee;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.65);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    /* ЭТАП 3: 3 ФЛАКОНЧИКА ЭЛИКСИРА */
+    .vial-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .vial-btn {
+      height: 54px;
+      border-radius: 13px;
+      border: 1px solid rgba(244, 188, 108, 0.36);
+      background: rgba(255, 245, 232, 0.06);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: transform 0.14s ease, opacity 0.2s ease;
+    }
+    .vial-btn:active { transform: scale(0.94); }
+    .vial-btn.used { opacity: 0.28; pointer-events: none; border-color: transparent; }
+    .vial-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      box-shadow: 0 0 10px currentColor;
+    }
+
+    /* ДИАЛОГ СОЗДАТЕЛЯ */
+    .dialog-wrap {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: max(16px, calc(env(safe-area-inset-bottom) + 8px));
+      z-index: 55;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .dialog-box {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 396px;
+      padding: 16px 18px;
+      border-radius: 22px;
+      background: var(--glass-strong);
+      border: 1px solid rgba(244, 184, 96, 0.45);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 246, 234, 0.12);
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      animation: fadeUp 0.28s ease;
+    }
+    .dialog-box.show { display: flex; }
+
+    .dialog-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .creator-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .creator-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold);
+    }
+    .dialog-text {
+      font-size: 14px;
+      line-height: 1.56;
+      color: var(--cream);
+    }
+    .dialog-foot {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* ВСПЫШКА */
+    .flash-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      background: #fff8ea;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.55s ease;
+    }
+    .flash-overlay.pop {
+      opacity: 0.92;
+      transition: opacity 0.04s ease;
+    }
+
+    /* ФИНАЛ */
+    .finale-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-y: auto;
+      padding: max(62px, calc(env(safe-area-inset-top) + 50px)) 16px max(24px, env(safe-area-inset-bottom));
+      background: radial-gradient(circle at 50% 40%, rgba(42, 22, 13, 0.62) 0%, rgba(14, 8, 6, 0.94) 100%);
+      backdrop-filter: blur(11px);
+      -webkit-backdrop-filter: blur(11px);
+      opacity: 0;
+      transition: opacity 0.7s ease;
+    }
+    .finale-overlay.show { display: flex; opacity: 1; }
+
+    .finale-card {
+      width: 100%;
+      max-width: 382px;
+      padding: 20px 18px;
+      border-radius: 26px;
+      background: rgba(26, 15, 10, 0.95);
+      border: 1px solid rgba(244, 184, 96, 0.45);
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.78), 0 0 40px rgba(255, 156, 71, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      margin: auto 0;
+    }
+
+    .finale-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+    }
+
+    .finale-img {
+      width: 100%;
+      max-width: 214px;
+      aspect-ratio: 4 / 5;
+      border-radius: 14px;
+      border: 1px solid rgba(244, 184, 96, 0.4);
+      object-fit: cover;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6);
+      background: #f5ede0;
+    }
+
+    .finale-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+      min-height: 76px;
+      justify-content: center;
+    }
+    .f-line {
+      font-size: 13.8px;
+      line-height: 1.5;
+      color: var(--cream);
+      display: none;
+      animation: fadeUp 0.5s ease forwards;
+    }
+    .f-line.show { display: block; }
+    .f-line.gold { color: var(--gold-bright); font-weight: 700; font-size: 14.2px; }
+
+    .finale-btns {
+      width: 100%;
+      display: none;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .finale-btns.show { display: grid; }
+
+    /* СТИЛУС СОЗДАТЕЛЯ */
+    .creator-stylus {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 65;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(-100px, -100px, 0);
+      transition: opacity 0.25s ease;
+    }
+    .creator-stylus.show { opacity: 1; }
+    .stylus-svg { filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65)); }
+    .stylus-tag {
+      position: absolute;
+      left: 20px;
+      top: 18px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ffe3ab 0%, #e59840 100%);
+      color: #211006;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+    }
+
+    /* ТОСТ */
+    .toast {
+      position: fixed;
+      top: max(118px, calc(env(safe-area-inset-top) + 108px));
+      left: 50%;
+      transform: translateX(-50%) translateY(-6px);
+      z-index: 70;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(34, 18, 10, 0.94);
+      border: 1px solid rgba(244, 184, 96, 0.55);
+      color: var(--gold-bright);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="webgl"></canvas>
+  <div class="flash-overlay" id="flashOverlay"></div>
+
+  <!-- ВСТУПИТЕЛЬНАЯ ЦИТАТА -->
+  <section class="quote-screen" id="quoteScreen">
+    <div class="quote-card">
+      <div class="quote-kicker">15 декабря · история одного кадра</div>
+      <div class="quote-line"></div>
+      <div class="quote-body">
+        «Некоторые секунды слишком дороги, чтобы просто раствориться в зиме — поэтому люди придумали плёнку, тёплый свет и память, чтобы оставлять их рядом навсегда.»
+      </div>
+      <div class="quote-sub">часть 1 из 3 · наш винтажный полароид</div>
+      <button class="btn-gold" id="btnStartStory" type="button" style="width:100%;">подойти к столу</button>
+    </div>
+  </section>
+
+  <!-- ВЕРХНИЙ HUD -->
+  <header class="hud-top">
+    <a class="hud-icon-btn" href="index.html" aria-label="в календарь">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </a>
+
+    <div class="hud-pill">
+      <span class="hud-dot"></span>
+      <span id="hudTitle">15 декабря · наш полароид</span>
+    </div>
+
+    <button class="hud-icon-btn" id="btnSound" type="button" aria-label="звук">
+      <svg id="icoOn" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+      </svg>
+      <svg id="icoOff" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+    </button>
+  </header>
+
+  <!-- ПРОГРЕСС-БАР -->
+  <div class="top-meter-wrap">
+    <div class="meter-card" id="meterCard">
+      <div class="meter-row">
+        <span id="meterLabel">подготовка камеры</span>
+        <span class="meter-val" id="meterVal">0 из 4</span>
+      </div>
+      <div class="meter-track"><div class="meter-fill" id="meterFill"></div></div>
+    </div>
+  </div>
+
+  <!-- ДАЛЬНОМЕРНЫЙ ВИДОИСКАТЕЛЬ (ЭТАП 2 — ПОЛНАЯ ИНТРИГА, ФОТО НЕ ВИДНО!) -->
+  <div class="viewfinder-hud" id="viewfinderHud">
+    <div class="vf-frame" id="vfFrame">
+      <div class="vf-bokeh" style="width:90px;height:90px;top:16%;left:18%;"></div>
+      <div class="vf-bokeh" style="width:120px;height:120px;top:38%;right:12%;"></div>
+      <div class="vf-bokeh" style="width:74px;height:74px;bottom:20%;left:32%;"></div>
+      <div class="vf-corner vf-tl"></div>
+      <div class="vf-corner vf-tr"></div>
+      <div class="vf-corner vf-bl"></div>
+      <div class="vf-corner vf-br"></div>
+      <div class="vf-ring" id="vfMainRing"></div>
+      <div class="vf-ring ghost" id="vfGhostRing"></div>
+      <div class="vf-cross"></div>
+      <div class="vf-label" id="vfLabel">совмести круги фокуса</div>
+    </div>
+  </div>
+
+  <!-- ТОЧКИ СОГРЕВАНИЯ ТЕПЛОМ (ЭТАП 4A) -->
+  <div class="warm-spots-layer" id="warmSpotsLayer">
+    <div class="warm-spot" id="spot0" data-idx="0">
+      <svg viewBox="0 0 60 60"><circle class="bg" cx="30" cy="30" r="25"></circle><circle class="fg" cx="30" cy="30" r="25"></circle></svg>
+      <span class="warm-spot-txt">держи</span>
+    </div>
+    <div class="warm-spot" id="spot1" data-idx="1">
+      <svg viewBox="0 0 60 60"><circle class="bg" cx="30" cy="30" r="25"></circle><circle class="fg" cx="30" cy="30" r="25"></circle></svg>
+      <span class="warm-spot-txt">держи</span>
+    </div>
+    <div class="warm-spot" id="spot2" data-idx="2">
+      <svg viewBox="0 0 60 60"><circle class="bg" cx="30" cy="30" r="25"></circle><circle class="fg" cx="30" cy="30" r="25"></circle></svg>
+      <span class="warm-spot-txt">держи</span>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- НИЖНИЕ ПАНЕЛИ ЭТАПОВ -->
+  <div class="bottom-dock">
+    <!-- ЭТАП 1: СБОРКА И ЗАРЯДКА POLAROID -->
+    <div class="dock-panel" id="panelAct1">
+      <div class="step-grid">
+        <button class="step-btn active" id="btnStepOpen" type="button">
+          <span class="step-num">1</span>
+          <span>открыть</span>
+        </button>
+        <button class="step-btn locked" id="btnStepFilm" type="button">
+          <span class="step-num">2</span>
+          <span>кассета</span>
+        </button>
+        <button class="step-btn locked" id="btnStepClose" type="button">
+          <span class="step-num">3</span>
+          <span>закрыть</span>
+        </button>
+        <button class="step-btn locked" id="btnStepFlash" type="button">
+          <span class="step-num">4</span>
+          <span>вспышка</span>
+        </button>
+      </div>
+      <div class="dock-hint" id="act1Hint">нажми «открыть», чтобы откинуть отсек плёнки у камеры</div>
+    </div>
+
+    <!-- ЭТАП 2: НАСТРОЙКА ОПТИКИ + КНОПКА ЗАТВОРА -->
+    <div class="dock-panel" id="panelAct2">
+      <div class="ctrl-block">
+        <div class="ctrl-head">
+          <span>дальномер · совмести два круга</span>
+          <span class="ctrl-badge" id="badgeFocus">не в фокусе</span>
+        </div>
+        <div class="custom-slider" id="sliderFocus">
+          <div class="slider-rail">
+            <div class="slider-target-zone" style="left:65%;width:12%;"></div>
+            <div class="slider-thumb" id="thumbFocus" style="left:16%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ctrl-block">
+        <div class="ctrl-head">
+          <span>баланс света · поймай тёплый закат</span>
+          <span class="ctrl-badge" id="badgeWarm">холодно</span>
+        </div>
+        <div class="custom-slider" id="sliderWarm">
+          <div class="slider-rail warm">
+            <div class="slider-target-zone" style="left:62%;width:16%;"></div>
+            <div class="slider-thumb" id="thumbWarm" style="left:22%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-red" id="btnShutter" type="button" disabled>настроить камеру перед спуском</button>
+    </div>
+
+    <!-- ЭТАП 3: ТЁПЛАЯ ВАННОЧКА ПРОБУЖДЕНИЯ (3 ФЛАКОНА + ВОЛНЫ) -->
+    <div class="dock-panel" id="panelAct3">
+      <div class="vial-grid" id="vialGrid">
+        <button class="vial-btn" data-vial="свет" data-col="#ffbe55" type="button">
+          <span class="vial-dot" style="background:#ffbe55;color:#ffbe55;"></span>
+          <span>капля света</span>
+        </button>
+        <button class="vial-btn" data-vial="тепло" data-col="#ff7b47" type="button">
+          <span class="vial-dot" style="background:#ff7b47;color:#ff7b47;"></span>
+          <span>капля тепла</span>
+        </button>
+        <button class="vial-btn" data-vial="память" data-col="#8ad6ff" type="button">
+          <span class="vial-dot" style="background:#8ad6ff;color:#8ad6ff;"></span>
+          <span>капля памяти</span>
+        </button>
+      </div>
+      <div class="dock-hint" id="act3Hint">добавь 3 капли из флакончиков в тёплую воду, чтобы разбудить плёнку</div>
+    </div>
+
+    <!-- ЭТАП 4: СОГРЕВАНИЕ + ВСТРЯХИВАНИЕ POLAROID (ТОЛЬКО ЗДЕСЬ ПРОЯВЛЯЕТСЯ ФОТО!) -->
+    <div class="dock-panel" id="panelAct4">
+      <div class="dock-hint" id="act4Hint">удерживай палец на каждой из 3 тёплых точек — согрей снимок теплом рук</div>
+    </div>
+
+    <!-- ЭТАП 5: СТИРАЕМЫЙ ЗОЛОТОЙ СЛОЙ -->
+    <div class="dock-panel" id="panelAct5">
+      <div class="dock-hint">сотри пальцем золотую полоску внизу белой рамки, чтобы открыть тайную подпись</div>
+    </div>
+  </div>
+
+  <!-- ДИАЛОГ СОЗДАТЕЛЯ -->
+  <div class="dialog-wrap">
+    <div class="dialog-box" id="dialogBox">
+      <div class="dialog-head">
+        <span class="creator-badge"><span class="creator-dot"></span><span>создатель</span></span>
+        <span id="dialogCounter" style="color:var(--text-muted);font-weight:500;"></span>
+      </div>
+      <div class="dialog-text" id="dialogText"></div>
+      <div class="dialog-foot">
+        <button class="btn-gold" id="dialogNext" type="button" style="min-height:40px;padding:8px 22px;">дальше</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ФИНАЛЬНЫЙ ЭКРАН -->
+  <section class="finale-overlay" id="finaleOverlay">
+    <div class="finale-card">
+      <div class="finale-kicker">15 декабря · первый кадр готов</div>
+      <img id="finaleImg" class="finale-img" alt="наш полароид" />
+      <div class="finale-lines">
+        <div class="f-line" id="fLine1">ну вот мой маленький следопытик наш секретный кадр наконец-то полностью ожил</div>
+        <div class="f-line" id="fLine2">такую же настоящую мини-фотку 3×4 я подарю тебе в реальности уже совсем скоро</div>
+        <div class="f-line gold" id="fLine3">а завтра 16 декабря перевернём этот снимок и вспомним весь наш день в дубовке</div>
+      </div>
+      <button class="btn-gold" id="btnFinaleNext" type="button" style="width:100%;">дальше</button>
+      <div class="finale-btns" id="finaleBtns">
+        <button class="btn-gold" id="btnSaveCard" type="button">сохранить полароид</button>
+        <a class="btn-cocoa" href="index.html">в календарь</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- СТИЛУС СОЗДАТЕЛЯ -->
+  <div class="creator-stylus" id="creatorStylus">
+    <svg class="stylus-svg" width="44" height="44" viewBox="0 0 44 44" fill="none">
+      <path d="M4 40 L14 34 L36 12 C38 10 38 7 36 5 C34 3 31 3 29 5 L7 27 L4 40 Z" fill="url(#sg)" stroke="#fff7ec" stroke-width="1.2"/>
+      <path d="M4 40 L11 36 L8 33 Z" fill="#fff7ec"/>
+      <defs>
+        <linearGradient id="sg" x1="4" y1="40" x2="36" y2="5" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#f4b860"/>
+          <stop offset="50%" stop-color="#ffe0a3"/>
+          <stop offset="100%" stop-color="#a85c1d"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <div class="stylus-tag">создатель</div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+      const $ = (id) => document.getElementById(id);
+
+      /* ======================================================================
+         1. ПРОЦЕДУРНЫЙ WEB AUDIO API (МОТОРЧИК POLAROID, ЗАТВОР, ВСПЫШКА, ВОДА)
+         ====================================================================== */
+      const SFX = (() => {
+        let ctx = null;
+        let muted = false;
+
+        function ac() {
+          if (muted) return null;
+          try {
+            if (!ctx) {
+              const C = window.AudioContext || window.webkitAudioContext;
+              if (C) ctx = new C();
+            }
+            if (ctx && ctx.state === 'suspended') ctx.resume();
+          } catch (e) { return null; }
+          return ctx;
+        }
+
+        function tone(freq, dur, vol, type = 'sine', slide = null, delay = 0) {
+          const c = ac();
+          if (!c) return;
+          try {
+            const o = c.createOscillator();
+            const g = c.createGain();
+            o.type = type;
+            o.frequency.setValueAtTime(freq, c.currentTime + delay);
+            if (slide) o.frequency.exponentialRampToValueAtTime(slide, c.currentTime + delay + dur);
+            g.gain.setValueAtTime(0.0001, c.currentTime + delay);
+            g.gain.exponentialRampToValueAtTime(vol, c.currentTime + delay + 0.012);
+            g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + delay + dur);
+            o.connect(g); g.connect(c.destination);
+            o.start(c.currentTime + delay);
+            o.stop(c.currentTime + delay + dur + 0.04);
+          } catch (e) {}
+        }
+
+        function noise(dur, vol, freq, q = 1.6, delay = 0) {
+          const c = ac();
+          if (!c) return;
+          try {
+            const len = Math.max(1, Math.floor(c.sampleRate * dur));
+            const buf = c.createBuffer(1, len, c.sampleRate);
+            const d = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.7);
+            const src = c.createBufferSource();
+            src.buffer = buf;
+            const f = c.createBiquadFilter();
+            f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+            const g = c.createGain(); g.gain.value = vol;
+            src.connect(f); f.connect(g); g.connect(c.destination);
+            src.start(c.currentTime + delay);
+          } catch (e) {}
+        }
+
+        return {
+          unlock() { ac(); },
+          toggle() {
+            muted = !muted;
+            $('icoOn').style.display = muted ? 'none' : 'block';
+            $('icoOff').style.display = muted ? 'block' : 'none';
+            if (!muted) this.tap();
+          },
+          tap() { tone(420, 0.045, 0.03, 'triangle', 220); },
+          latch() {
+            tone(240, 0.06, 0.04, 'triangle', 125);
+            noise(0.045, 0.025, 1600, 1.3);
+          },
+          cartridge() {
+            tone(310, 0.09, 0.035, 'triangle', 480);
+            tone(580, 0.08, 0.03, 'sine', 660, 0.09);
+          },
+          motorWhir() {
+            // Реалистичный звук выезжания карточки из Polaroid
+            tone(135, 0.72, 0.032, 'sawtooth', 162);
+            noise(0.70, 0.026, 900, 1.8);
+          },
+          flashCharge(p) {
+            tone(520 + p * 1450, 0.08, 0.015, 'sine');
+          },
+          flashReady() {
+            tone(1174, 0.25, 0.035, 'sine', 1568);
+          },
+          tick() { tone(660, 0.022, 0.015, 'triangle', 420); },
+          shutter() {
+            noise(0.065, 0.075, 2000, 1.0);
+            tone(175, 0.08, 0.055, 'triangle', 85);
+            tone(640, 0.07, 0.03, 'sine', 300, 0.05);
+          },
+          drop(i = 0) {
+            const notes = [440, 523.25, 659.25];
+            const f = notes[i % notes.length];
+            tone(f, 0.26, 0.04, 'sine', f * 1.22);
+            noise(0.08, 0.022, 900, 2.2);
+          },
+          water() {
+            noise(0.10, 0.022, 740 + Math.random() * 280, 2.2);
+            tone(300 + Math.random() * 140, 0.07, 0.013, 'sine', 440);
+          },
+          warmPulse() { tone(330, 0.14, 0.02, 'sine', 392); },
+          swish() { noise(0.07, 0.02, 1200 + Math.random() * 350, 1.4); },
+          scratch() { noise(0.05, 0.025, 2900 + Math.random() * 500, 2.0); },
+          sparkle() {
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.45, 0.028, 'sine', null, i * 0.06));
+          },
+          bells() {
+            [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, 1.35, 0.03, 'sine', null, i * 0.09));
+          }
+        };
+      })();
+
+      $('btnSound').addEventListener('click', () => SFX.toggle());
+      function vib(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+
+      /* ======================================================================
+         2. УТИЛИТЫ UI, ROUNDRECT, ДИАЛОГИ И СТИЛУС СОЗДАТЕЛЯ
+         ====================================================================== */
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+      }
+
+      function drawRoundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function showDialog(lines, onDone, lastBtn = 'дальше') {
+        const box = $('dialogBox');
+        const txt = $('dialogText');
+        const cnt = $('dialogCounter');
+        const btn = $('dialogNext');
+        let idx = 0;
+
+        function render() {
+          txt.textContent = lines[idx];
+          cnt.textContent = lines.length > 1 ? `${idx + 1} из ${lines.length}` : '';
+          btn.textContent = idx === lines.length - 1 ? lastBtn : 'дальше';
+        }
+
+        function advance() {
+          SFX.unlock();
+          SFX.tap();
+          idx++;
+          if (idx >= lines.length) {
+            btn.removeEventListener('click', advance);
+            box.classList.remove('show');
+            if (onDone) onDone();
+          } else {
+            render();
+          }
+        }
+        btn.addEventListener('click', advance);
+        render();
+        box.classList.add('show');
+      }
+
+      const stylusEl = $('creatorStylus');
+      function moveStylus(x, y, dur = 520) {
+        return new Promise((resolve) => {
+          const tx = Math.max(8, Math.min(window.innerWidth - 60, x - 4));
+          const ty = Math.max(8, Math.min(window.innerHeight - 50, y - 40));
+          stylusEl.classList.add('show');
+          stylusEl.style.transition = `transform ${dur}ms cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease`;
+          stylusEl.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+          setTimeout(resolve, dur + 30);
+        });
+      }
+      function hideStylus() { stylusEl.classList.remove('show'); }
+
+      /* ======================================================================
+         3. ЗАГРУЗКА ВАШЕГО ФОТО (photo15.jpg) — СКРЫТО ДО 4-ГО ЭТАПА!
+         ====================================================================== */
+      const PHOTO_SIZE = 512;
+      const sourcePhotoCanvas = document.createElement('canvas');
+      sourcePhotoCanvas.width = PHOTO_SIZE;
+      sourcePhotoCanvas.height = PHOTO_SIZE;
+      const sourcePhotoCtx = sourcePhotoCanvas.getContext('2d');
+      let loadedPhotoPath = 'photo15.jpg';
+
+      function drawFallbackDubovkaPhoto(ctx, w, h) {
+        const sky = ctx.createLinearGradient(0, 0, 0, h * 0.65);
+        sky.addColorStop(0, '#5a8eb2');
+        sky.addColorStop(0.45, '#e8b96a');
+        sky.addColorStop(0.85, '#ff8f32');
+        sky.addColorStop(1, '#d96a2b');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h);
+
+        const sun = ctx.createRadialGradient(w * 0.42, h * 0.46, 10, w * 0.42, h * 0.46, w * 0.45);
+        sun.addColorStop(0, 'rgba(255, 244, 196, 0.95)');
+        sun.addColorStop(0.4, 'rgba(255, 165, 64, 0.5)');
+        sun.addColorStop(1, 'rgba(255, 140, 40, 0)');
+        ctx.fillStyle = sun;
+        ctx.fillRect(0, 0, w, h);
+
+        const snow = ctx.createLinearGradient(0, h * 0.52, 0, h);
+        snow.addColorStop(0, '#8ba8c4');
+        snow.addColorStop(1, '#d8e6f2');
+        ctx.fillStyle = snow;
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.62);
+        ctx.quadraticCurveTo(w * 0.5, h * 0.52, w, h * 0.66);
+        ctx.lineTo(w, h);
+        ctx.lineTo(0, h);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#2d3b2b';
+        for (let i = 0; i < 14; i++) {
+          const tx = (i / 13) * w;
+          const th = 70 + (i % 3) * 32;
+          ctx.beginPath();
+          ctx.moveTo(tx, h * 0.6 - th);
+          ctx.lineTo(tx - 24, h * 0.62);
+          ctx.lineTo(tx + 24, h * 0.62);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        ctx.fillStyle = '#1b2028';
+        ctx.beginPath(); ctx.ellipse(w * 0.54, h * 0.85, 118, 148, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(w * 0.51, h * 0.45, 76, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#232832';
+        ctx.beginPath(); ctx.ellipse(w * 0.34, h * 0.88, 96, 118, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(w * 0.34, h * 0.57, 58, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#5a6d82';
+        drawRoundRect(ctx, w * 0.21, h * 0.61, w * 0.27, 54, 24);
+        ctx.fill();
+      }
+      drawFallbackDubovkaPhoto(sourcePhotoCtx, PHOTO_SIZE, PHOTO_SIZE);
+
+      function loadUserPhoto() {
+        const candidates = ['photo15.jpg', 'photo15.jpeg', 'photo15.png', '22134.jpg'];
+        let idx = 0;
+        function tryNext() {
+          if (idx >= candidates.length) return;
+          const src = candidates[idx++];
+          const img = new Image();
+          img.onload = () => {
+            loadedPhotoPath = src;
+            const s = Math.min(img.width, img.height);
+            const sx = (img.width - s) * 0.5;
+            const sy = Math.max(0, (img.height - s) * 0.24);
+            sourcePhotoCtx.clearRect(0, 0, PHOTO_SIZE, PHOTO_SIZE);
+            sourcePhotoCtx.drawImage(img, sx, sy, s, s, 0, 0, PHOTO_SIZE, PHOTO_SIZE);
+            if (STATE.act === 'act4_warm' || STATE.act === 'act4_shake' || STATE.act === 'act5') {
+              renderHeroPolaroidTexture();
+            }
+          };
+          img.onerror = () => tryNext();
+          img.src = src;
+        }
+        tryNext();
+      }
+
+      /* ======================================================================
+         4. ДИНАМИЧЕСКИЕ ТЕКСТУРЫ (ЗАГАДОЧНАЯ ВАННОЧКА + POLAROID С ТУМАНОМ)
+         ====================================================================== */
+      // 4A. Текстура снимка в ванночке (ЭТАП 3) — НИКАКОГО СПОЙЛЕРА ЛИЦ!
+      // Проявляется только таинственный оранжево-золотой свет заката сквозь глубокую дымку
+      const bathCanvas = document.createElement('canvas');
+      bathCanvas.width = 512; bathCanvas.height = 612;
+      const bathCtx = bathCanvas.getContext('2d');
+      const bathTex = new THREE.CanvasTexture(bathCanvas);
+
+      function updateBathTexture(progress01) {
+        const ctx = bathCtx;
+        ctx.fillStyle = '#f4ecde';
+        ctx.fillRect(0, 0, 512, 612);
+
+        // Тёмная глянцевая эмульсия
+        const p = Math.max(0, Math.min(1, progress01));
+        ctx.fillStyle = '#0e1318';
+        ctx.fillRect(34, 34, 444, 444);
+
+        // Едва проступающий таинственный отблеск оранжевого заката и звёздной пыли (без спойлера фото!)
+        if (p > 0.02) {
+          const glow = ctx.createRadialGradient(256, 200, 12, 256, 240, 240);
+          glow.addColorStop(0, `rgba(255, 168, 76, ${(p * 0.62).toFixed(3)})`);
+          glow.addColorStop(0.45, `rgba(196, 94, 42, ${(p * 0.38).toFixed(3)})`);
+          glow.addColorStop(0.85, `rgba(38, 62, 88, ${(p * 0.35).toFixed(3)})`);
+          glow.addColorStop(1, 'rgba(14, 19, 24, 0.92)');
+          ctx.fillStyle = glow;
+          ctx.fillRect(34, 34, 444, 444);
+
+          // Лёгкий мягкий туман в нижней половине
+          const mist = ctx.createLinearGradient(0, 280, 0, 478);
+          mist.addColorStop(0, 'rgba(18, 24, 32, 0)');
+          mist.addColorStop(1, `rgba(120, 162, 196, ${(p * 0.28).toFixed(3)})`);
+          ctx.fillStyle = mist;
+          ctx.fillRect(34, 280, 444, 198);
+        }
+
+        // Тонкий текст-штамп проявки
+        ctx.fillStyle = `rgba(92, 62, 42, ${(0.25 + p * 0.55).toFixed(2)})`;
+        ctx.font = '600 22px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(p < 0.9 ? 'эмульсия пробуждается...' : 'готово к согреванию', 256, 548);
+        bathTex.needsUpdate = true;
+      }
+      updateBathTexture(0);
+
+      // 4B. Главный 3D Polaroid (ЭТАП 4A — согревание, ЭТАП 4B — проявка цветов, ЭТАП 5 — скретч)
+      const polaroidCanvas = document.createElement('canvas');
+      polaroidCanvas.width = 640; polaroidCanvas.height = 780;
+      const polaroidCtx = polaroidCanvas.getContext('2d');
+      const polaroidTex = new THREE.CanvasTexture(polaroidCanvas);
+      polaroidTex.anisotropy = 4;
+
+      const scratchCanvas = document.createElement('canvas');
+      scratchCanvas.width = 520; scratchCanvas.height = 92;
+      const scratchCtx = scratchCanvas.getContext('2d');
+
+      function initScratchFoil() {
+        const g = scratchCtx.createLinearGradient(0, 0, 520, 92);
+        g.addColorStop(0, '#c88b35');
+        g.addColorStop(0.28, '#fce09b');
+        g.addColorStop(0.52, '#d49538');
+        g.addColorStop(0.76, '#ffe7ad');
+        g.addColorStop(1, '#b87728');
+        scratchCtx.globalCompositeOperation = 'source-over';
+        scratchCtx.fillStyle = g;
+        drawRoundRect(scratchCtx, 0, 0, 520, 92, 16);
+        scratchCtx.fill();
+
+        scratchCtx.strokeStyle = 'rgba(255, 250, 235, 0.26)';
+        scratchCtx.lineWidth = 2;
+        for (let x = -80; x < 600; x += 16) {
+          scratchCtx.beginPath();
+          scratchCtx.moveTo(x, 0);
+          scratchCtx.lineTo(x + 90, 92);
+          scratchCtx.stroke();
+        }
+        scratchCtx.fillStyle = 'rgba(48, 24, 8, 0.72)';
+        scratchCtx.font = '700 22px -apple-system, BlinkMacSystemFont, sans-serif';
+        scratchCtx.textAlign = 'center';
+        scratchCtx.textBaseline = 'middle';
+        scratchCtx.fillText('сотри золотой слой пальцем', 260, 46);
+      }
+      initScratchFoil();
+
+      function renderHeroPolaroidTexture() {
+        const ctx = polaroidCtx;
+        const bg = ctx.createLinearGradient(0, 0, 640, 780);
+        bg.addColorStop(0, '#fbf5ea');
+        bg.addColorStop(1, '#ede1cd');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, 640, 780);
+
+        ctx.fillStyle = '#15191e';
+        ctx.fillRect(42, 42, 556, 556);
+
+        // warmPhase: 0..1 (от 3 согретых точек — дымка тает, но снимок ещё тёмный и размытый)
+        // shakePhase: 0..1 (от встряхивания — резкость, свет и живые цвета ПОЛНОСТЬЮ раскрываются!)
+        const wP = STATE.warmTotal; // 0..1
+        const sP = STATE.shakeProgress / 100; // 0..1
+
+        // Пока warmTotal == 0, фото не видно вообще!
+        if (wP > 0.01 || sP > 0.01) {
+          const blurPx = Math.max(0, (1 - sP) * (16 - wP * 8));
+          const bri = 0.22 + wP * 0.28 + sP * 0.53;
+          const sat = 0.20 + wP * 0.15 + sP * 0.75;
+          const gray = Math.round((1 - sP) * 75);
+
+          ctx.save();
+          try {
+            ctx.filter = `blur(${blurPx.toFixed(1)}px) grayscale(${gray}%) saturate(${sat.toFixed(2)}) brightness(${bri.toFixed(2)})`;
+          } catch (e) {}
+          ctx.drawImage(sourcePhotoCanvas, 46, 46, 548, 548);
+          ctx.restore();
+        }
+
+        // Тёмно-янтарная дымка проявки, которая полностью уходит только при встряхивании!
+        const veilAlpha = Math.max(0, 0.94 - wP * 0.36 - sP * 0.62);
+        if (veilAlpha > 0.01) {
+          const vGrad = ctx.createRadialGradient(320, 260, 20, 320, 320, 360);
+          vGrad.addColorStop(0, `rgba(255, 160, 72, ${(veilAlpha * 0.32).toFixed(3)})`);
+          vGrad.addColorStop(0.55, `rgba(24, 28, 34, ${(veilAlpha * 0.88).toFixed(3)})`);
+          vGrad.addColorStop(1, `rgba(14, 18, 24, ${veilAlpha.toFixed(3)})`);
+          ctx.fillStyle = vGrad;
+          ctx.fillRect(46, 46, 548, 548);
+        }
+
+        // Тонкий плёночный блик
+        const shine = ctx.createLinearGradient(46, 46, 594, 594);
+        shine.addColorStop(0, 'rgba(255, 246, 228, 0.15)');
+        shine.addColorStop(0.45, 'rgba(255, 246, 228, 0)');
+        shine.addColorStop(1, 'rgba(255, 196, 118, 0.08)');
+        ctx.fillStyle = shine;
+        ctx.fillRect(46, 46, 548, 548);
+
+        // Тайная подпись появляется только начиная с этапа 5 (под золотым скретчем)
+        if (STATE.act === 'act5' || STATE.act === 'showcase' || STATE.act === 'finale') {
+          ctx.fillStyle = '#3c2415';
+          ctx.font = 'italic 600 28px Georgia, serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('16.12 · дубовка · скоро в твоих руках 3×4', 320, 686);
+
+          if (STATE.creatorSigned) {
+            ctx.fillStyle = '#d98829';
+            ctx.font = '700 32px -apple-system, sans-serif';
+            ctx.fillText('✦ ♥', 558, 740);
+          }
+
+          if (STATE.act === 'act5' && !STATE.scratchDone) {
+            ctx.drawImage(scratchCanvas, 60, 640);
+          }
+        }
+
+        polaroidTex.needsUpdate = true;
+      }
+
+      /* ======================================================================
+         5. ПРОЦЕДУРНЫЕ ТЕКСТУРЫ УЮТНОЙ КОМНАТЫ (ОКНО, ДУБ, КАССЕТА, СВЕТ)
+         ====================================================================== */
+      function createOakTexture() {
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 512;
+        const x = c.getContext('2d');
+        x.fillStyle = '#472a18';
+        x.fillRect(0, 0, 512, 512);
+        for (let i = 0; i < 150; i++) {
+          x.strokeStyle = i % 2 === 0 ? 'rgba(26, 13, 6, 0.28)' : 'rgba(130, 82, 46, 0.18)';
+          x.lineWidth = 1 + Math.random() * 4;
+          x.beginPath();
+          const y = Math.random() * 512;
+          x.moveTo(0, y);
+          x.bezierCurveTo(170, y + (Math.random() - 0.5) * 14, 340, y + (Math.random() - 0.5) * 14, 512, y);
+          x.stroke();
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(6, 3);
+        return tex;
+      }
+
+      function createNightSkyTexture() {
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 512;
+        const x = c.getContext('2d');
+        const gr = x.createLinearGradient(0, 0, 0, 512);
+        gr.addColorStop(0, '#071329');
+        gr.addColorStop(0.55, '#10254a');
+        gr.addColorStop(1, '#203d6e');
+        x.fillStyle = gr;
+        x.fillRect(0, 0, 512, 512);
+        for (let i = 0; i < 160; i++) {
+          x.fillStyle = `rgba(255, 248, 224, ${0.35 + Math.random() * 0.65})`;
+          x.beginPath();
+          x.arc(Math.random() * 512, Math.random() * 440, 0.7 + Math.random() * 1.8, 0, Math.PI * 2);
+          x.fill();
+        }
+        return new THREE.CanvasTexture(c);
+      }
+
+      function createGlowSprite(r, g, b) {
+        const c = document.createElement('canvas');
+        c.width = 64; c.height = 64;
+        const x = c.getContext('2d');
+        const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+        gr.addColorStop(0, `rgba(${r},${g},${b},1)`);
+        gr.addColorStop(0.35, `rgba(${r},${g},${b},0.42)`);
+        gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
+        x.fillStyle = gr;
+        x.fillRect(0, 0, 64, 64);
+        return new THREE.CanvasTexture(c);
+      }
+
+      function createCartridgeLabelTex() {
+        const c = document.createElement('canvas');
+        c.width = 256; c.height = 256;
+        const x = c.getContext('2d');
+        x.fillStyle = '#1b1a1d';
+        x.fillRect(0, 0, 256, 256);
+        const colors = ['#e5483b', '#f28b30', '#f7c948', '#52b87a', '#3c8ce7'];
+        colors.forEach((col, i) => {
+          x.fillStyle = col;
+          x.fillRect(22, 30 + i * 11, 212, 9);
+        });
+        x.fillStyle = '#fff5e6';
+        x.font = '700 26px -apple-system, sans-serif';
+        x.textAlign = 'center';
+        x.fillText('FILM · 16.12', 128, 145);
+        x.fillStyle = '#f4b860';
+        x.font = '600 18px monospace';
+        x.fillText('SECRET MEMORY', 128, 185);
+        return new THREE.CanvasTexture(c);
+      }
+
+      /* ======================================================================
+         6. THREE.JS СЦЕНА: УЮТНЫЙ ЗИМНИЙ СТОЛ С ЗАСНЕЖЕННЫМ ОКНОМ И ГИРЛЯНДОЙ
+         ====================================================================== */
+      const canvas = $('webgl');
+      const renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: true,
+        preserveDrawingBuffer: true
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.16;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x160c08);
+
+      const FOV = 40;
+      const camera = new THREE.PerspectiveCamera(FOV, window.innerWidth / window.innerHeight, 0.1, 100);
+      const camPosTarget = new THREE.Vector3(0, 3.2, 7.6);
+      const camLookCurrent = new THREE.Vector3(0, 1.4, 0);
+      const camLookTarget = new THREE.Vector3(0, 1.4, 0);
+
+      let activeCamSpec = { lx: 0, ly: 1.5, lz: 0, needW: 4.2, needH: 4.6, elevRad: 0.24, yBias: -0.15 };
+
+      function applyCameraSpec(spec, instant = false) {
+        activeCamSpec = { ...spec };
+        const aspect = Math.max(0.42, window.innerWidth / window.innerHeight);
+        const vFactor = 2 * Math.tan(THREE.MathUtils.degToRad(FOV * 0.5));
+        const dH = spec.needH / vFactor;
+        const dW = spec.needW / (vFactor * aspect);
+        const dist = Math.max(dH, dW);
+
+        const lookY = spec.ly + (spec.yBias || 0);
+        const dy = Math.sin(spec.elevRad) * dist;
+        const dz = Math.cos(spec.elevRad) * dist;
+
+        camPosTarget.set(spec.lx, lookY + dy, spec.lz + dz);
+        camLookTarget.set(spec.lx, lookY, spec.lz);
+
+        if (instant) {
+          camera.position.copy(camPosTarget);
+          camLookCurrent.copy(camLookTarget);
+          camera.lookAt(camLookCurrent);
+        }
+      }
+
+      function worldToScreen(vec3) {
+        const v = vec3.clone().project(camera);
+        return {
+          x: (v.x * 0.5 + 0.5) * window.innerWidth,
+          y: (-v.y * 0.5 + 0.5) * window.innerHeight
+        };
+      }
+
+      // Премиальное тёплое освещение (как в 14-м дне!)
+      scene.add(new THREE.HemisphereLight(0xffe8cb, 0x381d0f, 0.92));
+
+      const keyLight = new THREE.DirectionalLight(0xffe5c2, 1.28);
+      keyLight.position.set(5, 10, 8);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(1024, 1024);
+      keyLight.shadow.bias = -0.001;
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0x9bc4ff, 0.45);
+      rimLight.position.set(-6, 6, -5);
+      scene.add(rimLight);
+
+      const candleLight = new THREE.PointLight(0xff9b3d, 1.8, 15);
+      candleLight.position.set(-2.4, 1.8, 1.0);
+      scene.add(candleLight);
+
+      const bathSpot = new THREE.PointLight(0xffb566, 1.5, 14);
+      bathSpot.position.set(14, 4.4, 1.6);
+      scene.add(bathSpot);
+
+      const studioFill = new THREE.PointLight(0xfff0dc, 1.4, 14);
+      studioFill.position.set(-13.5, 3.6, 3.6);
+      scene.add(studioFill);
+
+      const oakTex = createOakTexture();
+      const warmGlowTex = createGlowSprite(255, 206, 122);
+      const snowTex = createGlowSprite(255, 250, 245);
+
+      const brassMat = new THREE.MeshStandardMaterial({ color: 0xdca754, roughness: 0.25, metalness: 0.80 });
+      const creamMat = new THREE.MeshStandardMaterial({ color: 0xf4ebdc, roughness: 0.28, metalness: 0.06 });
+      const darkLeatherMat = new THREE.MeshStandardMaterial({ color: 0x2a1c16, roughness: 0.72, metalness: 0.08 });
+      const blackMetalMat = new THREE.MeshStandardMaterial({ color: 0x1b1918, roughness: 0.36, metalness: 0.55 });
+
+      // 1) Широкая глубокая дубовая столешница
+      const table = new THREE.Mesh(
+        new THREE.BoxGeometry(62, 0.5, 24),
+        new THREE.MeshStandardMaterial({ map: oakTex, roughness: 0.68, metalness: 0.05 })
+      );
+      table.position.set(0, -0.25, 5.5);
+      table.receiveShadow = true;
+      scene.add(table);
+
+      // 2) Уютная задняя стена с панелями и зимним окном
+      const wallPlasterMat = new THREE.MeshStandardMaterial({ color: 0x4f301e, roughness: 0.9 });
+      const wainscotMat = new THREE.MeshStandardMaterial({ color: 0x2f190e, roughness: 0.76 });
+      const trimMat = new THREE.MeshStandardMaterial({ color: 0x462616, roughness: 0.65 });
+
+      const wainscot = new THREE.Mesh(new THREE.BoxGeometry(62, 2.4, 0.25), wainscotMat);
+      wainscot.position.set(0, 1.2, -4.6);
+      scene.add(wainscot);
+
+      const chairRail = new THREE.Mesh(new THREE.BoxGeometry(62, 0.16, 0.34), trimMat);
+      chairRail.position.set(0, 2.42, -4.56);
+      scene.add(chairRail);
+
+      const upperL = new THREE.Mesh(new THREE.BoxGeometry(28, 8.5, 0.25), wallPlasterMat);
+      upperL.position.set(-16.9, 6.6, -4.6);
+      scene.add(upperL);
+
+      const upperR = new THREE.Mesh(new THREE.BoxGeometry(28, 8.5, 0.25), wallPlasterMat);
+      upperR.position.set(16.9, 6.6, -4.6);
+      scene.add(upperR);
+
+      const upperTop = new THREE.Mesh(new THREE.BoxGeometry(6.0, 4.0, 0.25), wallPlasterMat);
+      upperTop.position.set(0, 8.8, -4.6);
+      scene.add(upperTop);
+
+      // Заснеженное ночное окно
+      const nightSky = new THREE.Mesh(
+        new THREE.PlaneGeometry(6.4, 5.2),
+        new THREE.MeshBasicMaterial({ map: createNightSkyTexture() })
+      );
+      nightSky.position.set(0, 4.6, -6.2);
+      scene.add(nightSky);
+
+      const snowCount = 130;
+      const snowGeo = new THREE.BufferGeometry();
+      const snowPos = new Float32Array(snowCount * 3);
+      for (let i = 0; i < snowCount; i++) {
+        snowPos[i * 3] = (Math.random() - 0.5) * 6.2;
+        snowPos[i * 3 + 1] = 2.0 + Math.random() * 5.2;
+        snowPos[i * 3 + 2] = -5.1 - Math.random() * 0.9;
+      }
+      snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+      const snowPoints = new THREE.Points(
+        snowGeo,
+        new THREE.PointsMaterial({ map: snowTex, size: 0.17, transparent: true, opacity: 0.85, depthWrite: false })
+      );
+      scene.add(snowPoints);
+
+      const winFrameMat = new THREE.MeshStandardMaterial({ color: 0xf4e4cc, roughness: 0.55 });
+      [
+        { s: [5.9, 0.22, 0.3], p: [0, 2.5, -4.52] },
+        { s: [5.9, 0.22, 0.3], p: [0, 6.8, -4.52] },
+        { s: [0.22, 4.5, 0.3], p: [-2.85, 4.65, -4.52] },
+        { s: [0.22, 4.5, 0.3], p: [2.85, 4.65, -4.52] },
+        { s: [0.12, 4.3, 0.18], p: [0, 4.65, -4.52] },
+        { s: [5.6, 0.12, 0.18], p: [0, 4.65, -4.52] }
+      ].forEach((wp) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(...wp.s), winFrameMat);
+        m.position.set(...wp.p);
+        scene.add(m);
+      });
+
+      // Тёплая новогодняя гирлянда вдоль всей стены
+      const garlandLights = [];
+      for (let i = 0; i < 37; i++) {
+        const t = i / 36;
+        const gx = -21.0 + t * 42.0;
+        const gy = 6.35 - Math.abs(Math.sin(t * Math.PI * 6)) * 0.50;
+        const col = i % 2 === 0 ? 0xffb347 : 0xffe4a8;
+        const bulb = new THREE.Mesh(
+          new THREE.SphereGeometry(0.085, 10, 10),
+          new THREE.MeshBasicMaterial({ color: col })
+        );
+        bulb.position.set(gx, gy, -4.22);
+        const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: warmGlowTex, color: col, transparent: true, opacity: 0.74, blending: THREE.AdditiveBlending
+        }));
+        halo.scale.set(0.95, 0.95, 1);
+        bulb.add(halo);
+        scene.add(bulb);
+        garlandLights.push({ bulb, baseY: gy, phase: i * 0.55 });
+      }
+
+      // Свеча и мини-ёлочки для уюта
+      function createMiniTree(x, z) {
+        const tg = new THREE.Group();
+        tg.position.set(x, 0, z);
+        const pot = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.26, 0.20, 0.36, 16),
+          new THREE.MeshStandardMaterial({ color: 0x8f3a2b, roughness: 0.65 })
+        );
+        pot.position.y = 0.18;
+        tg.add(pot);
+        const pineMat = new THREE.MeshStandardMaterial({ color: 0x1f5233, roughness: 0.8 });
+        [
+          { y: 0.72, r: 0.62, h: 0.86 },
+          { y: 1.24, r: 0.46, h: 0.74 },
+          { y: 1.68, r: 0.28, h: 0.58 }
+        ].forEach((c) => {
+          const cone = new THREE.Mesh(new THREE.ConeGeometry(c.r, c.h, 16), pineMat);
+          cone.position.y = c.y;
+          cone.castShadow = true;
+          tg.add(cone);
+        });
+        const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.12), new THREE.MeshBasicMaterial({ color: 0xffe299 }));
+        star.position.y = 2.08;
+        tg.add(star);
+        scene.add(tg);
+      }
+      createMiniTree(2.6, -2.0);
+      createMiniTree(16.8, -2.0);
+      createMiniTree(-11.2, -2.1);
+
+      const candleG = new THREE.Group();
+      candleG.position.set(-2.3, 0, 0.8);
+      const wax = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.19, 0.21, 0.68, 20),
+        new THREE.MeshStandardMaterial({ color: 0xfff3de, roughness: 0.45 })
+      );
+      wax.position.y = 0.34;
+      candleG.add(wax);
+      const flame = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: warmGlowTex, color: 0xffb347, blending: THREE.AdditiveBlending
+      }));
+      flame.position.y = 0.80;
+      flame.scale.set(0.42, 0.60, 1);
+      candleG.add(flame);
+      scene.add(candleG);
+
+      /* ======================================================================
+         7. ЗОНА 1 (x = 0): ДЕТАЛИЗИРОВАННЫЙ 3D ВИНТАЖНЫЙ POLAROID ФОТОАППАРАТ
+         ====================================================================== */
+      function createRoundedBoxGeo(w, h, d, r = 0.14) {
+        const s = new THREE.Shape();
+        const hw = w / 2, hh = h / 2;
+        s.moveTo(-hw + r, -hh);
+        s.lineTo(hw - r, -hh);
+        s.quadraticCurveTo(hw, -hh, hw, -hh + r);
+        s.lineTo(hw, hh - r);
+        s.quadraticCurveTo(hw, hh, hw - r, hh);
+        s.lineTo(-hw + r, hh);
+        s.quadraticCurveTo(-hw, hh, -hw, hh - r);
+        s.lineTo(-hw, -hh + r);
+        s.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
+        const geo = new THREE.ExtrudeGeometry(s, {
+          depth: d,
+          bevelEnabled: true,
+          bevelThickness: 0.05,
+          bevelSize: 0.045,
+          bevelSegments: 5,
+          curveSegments: 14
+        });
+        geo.center();
+        return geo;
+      }
+
+      const cameraZone = new THREE.Group();
+      cameraZone.position.set(0, 0, 0.2);
+      scene.add(cameraZone);
+
+      const polaroidCam = new THREE.Group();
+      polaroidCam.position.set(0, 1.05, 0);
+      cameraZone.add(polaroidCam);
+
+      // Основной скруглённый кремовый корпус
+      const camBodyMain = new THREE.Mesh(createRoundedBoxGeo(2.35, 1.88, 1.48, 0.18), creamMat);
+      camBodyMain.castShadow = true;
+      camBodyMain.receiveShadow = true;
+      polaroidCam.add(camBodyMain);
+
+      // Нижняя кожаная основа камеры
+      const camBaseWrap = new THREE.Mesh(createRoundedBoxGeo(2.40, 0.56, 1.54, 0.14), darkLeatherMat);
+      camBaseWrap.position.set(0, -0.72, 0.06);
+      camBaseWrap.castShadow = true;
+      polaroidCam.add(camBaseWrap);
+
+      // Верхняя крышка-козырёк для видоискателя и вспышки
+      const camTopHat = new THREE.Mesh(createRoundedBoxGeo(2.26, 0.52, 1.15, 0.16), creamMat);
+      camTopHat.position.set(0, 1.04, -0.10);
+      camTopHat.castShadow = true;
+      polaroidCam.add(camTopHat);
+
+      // Фирменная винтажная 5-цветная радужная полоса по центру передней панели
+      const stripeCols = [0xe5483b, 0xf28b30, 0xf7c948, 0x52b87a, 0x3c8ce7];
+      stripeCols.forEach((col, idx) => {
+        const st = new THREE.Mesh(
+          new THREE.BoxGeometry(0.065, 1.18, 0.03),
+          new THREE.MeshStandardMaterial({ color: col, roughness: 0.35 })
+        );
+        st.position.set(-0.14 + idx * 0.07, -0.02, 0.79);
+        polaroidCam.add(st);
+      });
+
+      // Многослойный стеклянный 3D-объектив с вращающимся латунным кольцом фокуса
+      const lensGroup = new THREE.Group();
+      lensGroup.position.set(0, 0.12, 0.80);
+      polaroidCam.add(lensGroup);
+
+      const lensMount = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.62, 0.24, 36), blackMetalMat);
+      lensMount.rotation.x = Math.PI / 2;
+      lensMount.position.z = 0.08;
+      lensGroup.add(lensMount);
+
+      const lensFocusRing = new THREE.Group();
+      lensFocusRing.position.z = 0.24;
+      lensGroup.add(lensFocusRing);
+
+      const ringCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.50, 0.50, 0.20, 36), brassMat);
+      ringCyl.rotation.x = Math.PI / 2;
+      lensFocusRing.add(ringCyl);
+      for (let i = 0; i < 20; i++) {
+        const a = (i / 20) * Math.PI * 2;
+        const grip = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 0.16), blackMetalMat);
+        grip.position.set(Math.cos(a) * 0.505, Math.sin(a) * 0.505, 0);
+        grip.rotation.z = a;
+        lensFocusRing.add(grip);
+      }
+
+      const innerBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.42, 0.16, 32), blackMetalMat);
+      innerBarrel.rotation.x = Math.PI / 2;
+      innerBarrel.position.z = 0.32;
+      lensGroup.add(innerBarrel);
+
+      const glassLens = new THREE.Mesh(
+        new THREE.SphereGeometry(0.34, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.42),
+        new THREE.MeshStandardMaterial({
+          color: 0x1a2a42,
+          roughness: 0.06,
+          metalness: 0.88,
+          emissive: 0x1d3557,
+          emissiveIntensity: 0.25
+        })
+      );
+      glassLens.rotation.x = Math.PI / 2;
+      glassLens.position.z = 0.24;
+      lensGroup.add(glassLens);
+
+      // Окошко видоискателя (слева сверху)
+      const vfBox = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.34, 0.16), blackMetalMat);
+      vfBox.position.set(-0.74, 0.98, 0.50);
+      polaroidCam.add(vfBox);
+      const vfGlass = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.32, 0.24),
+        new THREE.MeshStandardMaterial({ color: 0x7cb8ff, roughness: 0.08, metalness: 0.7 })
+      );
+      vfGlass.position.set(-0.74, 0.98, 0.59);
+      polaroidCam.add(vfGlass);
+
+      // Встроенная вспышка (справа сверху) с заряжаемым свечением
+      const flashFrame = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.36, 0.18), blackMetalMat);
+      flashFrame.position.set(0.64, 0.98, 0.50);
+      polaroidCam.add(flashFrame);
+
+      const flashLampMat = new THREE.MeshStandardMaterial({
+        color: 0xe6dfd5,
+        emissive: 0xffc66e,
+        emissiveIntensity: 0.0,
+        roughness: 0.15
+      });
+      const flashLamp = new THREE.Mesh(new THREE.PlaneGeometry(0.58, 0.26), flashLampMat);
+      flashLamp.position.set(0.64, 0.98, 0.60);
+      polaroidCam.add(flashLamp);
+
+      // Индикатор готовности вспышки (лампочка рядом со вспышкой)
+      const flashLedMat = new THREE.MeshBasicMaterial({ color: 0x452820 });
+      const flashLed = new THREE.Mesh(new THREE.SphereGeometry(0.048, 12, 12), flashLedMat);
+      flashLed.position.set(0.20, 0.98, 0.56);
+      polaroidCam.add(flashLed);
+
+      // Большая красная кнопка спуска затвора (справа спереди)
+      const shutterHousing = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.12, 24), brassMat);
+      shutterHousing.rotation.x = Math.PI / 2;
+      shutterHousing.position.set(0.84, 0.18, 0.80);
+      polaroidCam.add(shutterHousing);
+
+      const shutterBtnMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.17, 0.18, 0.16, 24),
+        new THREE.MeshStandardMaterial({ color: 0xe04638, roughness: 0.28, metalness: 0.1 })
+      );
+      shutterBtnMesh.rotation.x = Math.PI / 2;
+      shutterBtnMesh.position.set(0.84, 0.18, 0.86);
+      polaroidCam.add(shutterBtnMesh);
+
+      // Нижняя откидная дверца кассетного отсека
+      const filmDoorPivot = new THREE.Group();
+      filmDoorPivot.position.set(0, -0.96, 0.82);
+      polaroidCam.add(filmDoorPivot);
+
+      const filmDoor = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.44, 0.14), darkLeatherMat);
+      filmDoor.position.set(0, 0.22, 0);
+      filmDoorPivot.add(filmDoor);
+
+      const slotLip = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.08, 0.06), blackMetalMat);
+      slotLip.position.set(0, 0.34, 0.07);
+      filmDoorPivot.add(slotLip);
+
+      // Секретная 3D-кассета с плёнкой «16.12» (лежит на столе перед камерой, потом заезжает внутрь!)
+      const cartridgeMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(1.56, 0.22, 1.72),
+        [
+          blackMetalMat, blackMetalMat,
+          new THREE.MeshStandardMaterial({ map: createCartridgeLabelTex(), roughness: 0.35 }),
+          blackMetalMat, blackMetalMat, blackMetalMat
+        ]
+      );
+      cartridgeMesh.position.set(0, 0.12, 2.35);
+      cartridgeMesh.rotation.y = 0.16;
+      cartridgeMesh.castShadow = true;
+      cameraZone.add(cartridgeMesh);
+
+      // Выезжающая тёмная (непроявленная!) карточка Polaroid из щели камеры
+      const ejectCard = new THREE.Mesh(
+        new THREE.BoxGeometry(1.64, 0.025, 1.98),
+        [
+          creamMat, creamMat,
+          new THREE.MeshStandardMaterial({ color: 0xf4ecde, roughness: 0.3 }),
+          darkLeatherMat, creamMat, creamMat
+        ]
+      );
+      const ejectDarkSquare = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.42, 1.42),
+        new THREE.MeshStandardMaterial({ color: 0x0c1116, roughness: 0.14, metalness: 0.2 })
+      );
+      ejectDarkSquare.rotation.x = -Math.PI / 2;
+      ejectDarkSquare.position.set(0, 0.015, -0.14);
+      ejectCard.add(ejectDarkSquare);
+      ejectCard.position.set(0, 0.42, 0.25);
+      ejectCard.visible = false;
+      cameraZone.add(ejectCard);
+
+      /* ======================================================================
+         8. ЗОНА 2 (x = 14): КРАСИВАЯ СТЕКЛЯННО-ЛАТУННАЯ ВАННОЧКА ПРОБУЖДЕНИЯ
+         ====================================================================== */
+      const BATH_X = 14.0;
+      const bathZone = new THREE.Group();
+      bathZone.position.set(BATH_X, 0, 0.1);
+      scene.add(bathZone);
+
+      // Деревянный поднос под ванночку
+      const trayStand = new THREE.Mesh(
+        new THREE.BoxGeometry(3.65, 0.14, 3.85),
+        new THREE.MeshStandardMaterial({ map: oakTex, roughness: 0.55 })
+      );
+      trayStand.position.y = 0.07;
+      trayStand.receiveShadow = true;
+      bathZone.add(trayStand);
+
+      // Эстетичная кювета с кремовым дном и латунной окантовкой
+      const tW = 3.15, tD = 3.35, wH = 0.42, wT = 0.12;
+      const bathFloor = new THREE.Mesh(new THREE.BoxGeometry(tW, 0.08, tD), creamMat);
+      bathFloor.position.y = 0.18;
+      bathZone.add(bathFloor);
+
+      [
+        { s: [tW, wH, wT], p: [0, 0.14 + wH / 2, -tD / 2 + wT / 2] },
+        { s: [tW, wH, wT], p: [0, 0.14 + wH / 2, tD / 2 - wT / 2] },
+        { s: [wT, wH, tD - wT * 2], p: [-tW / 2 + wT / 2, 0.14 + wH / 2, 0] },
+        { s: [wT, wH, tD - wT * 2], p: [tW / 2 - wT / 2, 0.14 + wH / 2, 0] }
+      ].forEach((b) => {
+        const wall = new THREE.Mesh(new THREE.BoxGeometry(...b.s), creamMat);
+        wall.position.set(...b.p);
+        wall.castShadow = true;
+        bathZone.add(wall);
+      });
+
+      // Золотая латунная окантовка по верхнему бортику
+      [
+        { s: [tW + 0.04, 0.045, wT + 0.04], p: [0, 0.57, -tD / 2 + wT / 2] },
+        { s: [tW + 0.04, 0.045, wT + 0.04], p: [0, 0.57, tD / 2 - wT / 2] },
+        { s: [wT + 0.04, 0.045, tD], p: [-tW / 2 + wT / 2, 0.57, 0] },
+        { s: [wT + 0.04, 0.045, tD], p: [tW / 2 - wT / 2, 0.57, 0] }
+      ].forEach((r) => {
+        const rim = new THREE.Mesh(new THREE.BoxGeometry(...r.s), brassMat);
+        rim.position.set(...r.p);
+        bathZone.add(rim);
+      });
+
+      // Карточка Polaroid на дне ванночки (БЕЗ спойлера лиц — только таинственное сияние!)
+      const bathCard = new THREE.Mesh(
+        new THREE.BoxGeometry(1.98, 0.03, 2.38),
+        [
+          creamMat, creamMat,
+          new THREE.MeshStandardMaterial({ map: bathTex, roughness: 0.3 }),
+          creamMat, creamMat, creamMat
+        ]
+      );
+      bathCard.position.set(0, 0.24, 0);
+      bathZone.add(bathCard);
+
+      // Живая 3D-вода с волнами
+      const waterGeo = new THREE.PlaneGeometry(tW - 0.24, tD - 0.24, 42, 42);
+      waterGeo.rotateX(-Math.PI / 2);
+      const waterMat = new THREE.MeshStandardMaterial({
+        color: 0xdceeff,
+        transparent: true,
+        opacity: 0.34,
+        roughness: 0.06,
+        metalness: 0.22
+      });
+      const waterMesh = new THREE.Mesh(waterGeo, waterMat);
+      waterMesh.position.set(0, 0.42, 0);
+      bathZone.add(waterMesh);
+
+      const ripples = [];
+      function addRipple(lx, lz, str = 0.05) {
+        ripples.push({ x: lx, z: lz, age: 0, str });
+        if (ripples.length > 10) ripples.shift();
+      }
+
+      // 3 аптекарских флакончика рядом с ванночкой
+      function createVialMesh(x, z, liquidCol) {
+        const g = new THREE.Group();
+        g.position.set(x, 0, z);
+        const bottle = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.18, 0.20, 0.54, 18),
+          new THREE.MeshStandardMaterial({ color: liquidCol, roughness: 0.18, metalness: 0.1, transparent: true, opacity: 0.88 })
+        );
+        bottle.position.y = 0.27;
+        g.add(bottle);
+        const cork = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.11, 0.14, 14), brassMat);
+        cork.position.y = 0.60;
+        g.add(cork);
+        bathZone.add(g);
+        return g;
+      }
+      createVialMesh(-1.2, -2.15, 0xffbe55);
+      createVialMesh(0, -2.25, 0xff7b47);
+      createVialMesh(1.2, -2.15, 0x8ad6ff);
+
+      /* ======================================================================
+         9. ЗОНА 3 (x = -14): ОБЪЁМНЫЙ 3D POLAROID НА ДУБОВОЙ ПОДСТАВКЕ
+         ====================================================================== */
+      const STUDIO_X = -14.0;
+      const studioZone = new THREE.Group();
+      studioZone.position.set(STUDIO_X, 0, 0);
+      scene.add(studioZone);
+
+      const woodStand = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.72, 1.84, 0.16, 44),
+        new THREE.MeshStandardMaterial({ map: oakTex, roughness: 0.55 })
+      );
+      woodStand.position.y = 0.08;
+      woodStand.receiveShadow = true;
+      studioZone.add(woodStand);
+
+      const standRing = new THREE.Mesh(new THREE.TorusGeometry(1.74, 0.032, 12, 48), brassMat);
+      standRing.rotation.x = Math.PI / 2;
+      standRing.position.y = 0.16;
+      studioZone.add(standRing);
+
+      const polaroidHolder = new THREE.Group();
+      polaroidHolder.position.set(0, 1.54, 0);
+      studioZone.add(polaroidHolder);
+
+      const pW = 2.02, pH = 2.46, pT = 0.065;
+      const pEdgeMat = new THREE.MeshStandardMaterial({ color: 0xe6d9c4, roughness: 0.5 });
+      const pFrontMat = new THREE.MeshStandardMaterial({ map: polaroidTex, roughness: 0.22, metalness: 0.04 });
+      const pBackMat = new THREE.MeshStandardMaterial({ color: 0x352218, roughness: 0.78 });
+
+      const heroPolaroid = new THREE.Mesh(
+        new THREE.BoxGeometry(pW, pH, pT),
+        [pEdgeMat, pEdgeMat, pEdgeMat, pEdgeMat, pFrontMat, pBackMat]
+      );
+      heroPolaroid.castShadow = true;
+      polaroidHolder.add(heroPolaroid);
+
+      /* ======================================================================
+         10. 3D-ЧАСТИЦЫ
+         ====================================================================== */
+      const particles3D = [];
+      function spawnParticles(pos, colorHex, count = 16, speed = 1.6) {
+        for (let i = 0; i < count; i++) {
+          const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+            map: warmGlowTex,
+            color: colorHex,
+            transparent: true,
+            opacity: 0.9,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending
+          }));
+          sp.position.copy(pos);
+          const sc = 0.14 + Math.random() * 0.22;
+          sp.scale.set(sc, sc, 1);
+          scene.add(sp);
+          particles3D.push({
+            mesh: sp,
+            vx: (Math.random() - 0.5) * speed,
+            vy: 0.45 + Math.random() * speed,
+            vz: (Math.random() - 0.5) * speed,
+            life: 0.75 + Math.random() * 0.35,
+            maxLife: 1.1
+          });
+        }
+      }
+
+      /* ======================================================================
+         11. СОСТОЯНИЕ И 6 НАСЫЩЕННЫХ ЭТАПОВ
+         ====================================================================== */
+      const STATE = {
+        act: 'quote', // quote | intro | act1 | act2 | act3 | act4_warm | act4_shake | act5 | showcase | finale
+
+        // Этап 1: сборка Polaroid
+        doorTarget: 0,
+        doorAngle: 0,
+        cartridgePhase: 'table', // table | inserting | inside
+        cartridgeT: 0,
+        flashCharge: 0,
+        flashHolding: false,
+        flashReady: false,
+
+        // Этап 2: оптика + спуск
+        focusVal: 0.16,
+        focusTarget: 0.71,
+        warmVal: 0.22,
+        warmTarget: 0.70,
+        shutterPressed: false,
+        ejecting: false,
+        ejectT: 0,
+
+        // Этап 3: 3 капли + волны
+        vialsAdded: 0,
+        bathWaveProgress: 0,
+        bathCreatorDone: false,
+        bathBusy: false,
+        bathDone: false,
+
+        // Этап 4A: 3 точки согревания
+        spotsProgress: [0, 0, 0],
+        spotsDone: [false, false, false],
+        activeSpot: -1,
+        warmTotal: 0,
+
+        // Этап 4B: встряхивание (РЕАЛЬНАЯ ПРОЯВКА ФОТО!)
+        shakeProgress: 0,
+        shakeDone: false,
+        tiltX: 0, tiltY: 0, tiltVelX: 0, tiltVelY: 0,
+
+        // Этап 5: скретч + подпись
+        scratchProgress: 0,
+        scratchDone: false,
+        creatorSigned: false,
+
+        postcardDataUrl: '',
+        finaleStep: 0
+      };
+
+      /* ---- ВСТУПЛЕНИЕ ---- */
+      $('btnStartStory').addEventListener('click', () => {
+        SFX.unlock();
+        SFX.tap();
+        $('quoteScreen').classList.add('hide');
+        startIntro();
+      });
+
+      function startIntro() {
+        STATE.act = 'intro';
+        applyCameraSpec({
+          lx: 0, ly: 1.45, lz: 0.2,
+          needW: 4.1, needH: 4.6,
+          elevRad: 0.26,
+          yBias: -0.15
+        }, true);
+
+        setTimeout(() => {
+          showDialog([
+            'привет мой маленький следопытик я тут опять кое что новое и особенное придумал для нашего адвента правда мне так нравится все это делать для тебя',
+            'на столе стоит наш винтажный полароид и рядом лежит секретная кассета с одним очень дорогим моментом · но что именно на ней — ты узнаешь только в самом конце',
+            'давай сейчас сами зарядим камеру поймаем правильный тёплый свет и шаг за шагом проявим наш кадр погнали моя хорошая'
+          ], () => startAct1(), 'зарядить камеру');
+        }, 480);
+      }
+
+      /* ---- ЭТАП 1: ЗАРЯДКА 3D POLAROID (4 ШАГА) ---- */
+      function startAct1() {
+        STATE.act = 'act1';
+        $('hudTitle').textContent = 'шаг 1 · сборка полароида';
+        $('meterCard').classList.add('show');
+        $('meterLabel').textContent = 'подготовка камеры';
+        $('meterVal').textContent = '0 из 4';
+        $('meterFill').style.width = '0%';
+        $('panelAct1').classList.add('show');
+
+        applyCameraSpec({
+          lx: 0, ly: 1.15, lz: 0.55,
+          needW: 3.55, needH: 3.9,
+          elevRad: 0.34,
+          yBias: -0.18
+        });
+      }
+
+      function markStepDone(btnId, nextBtnId, count, hint) {
+        const cur = $(btnId);
+        cur.classList.remove('active');
+        cur.classList.add('done');
+        if (nextBtnId) {
+          const nxt = $(nextBtnId);
+          nxt.classList.remove('locked');
+          nxt.classList.add('active');
+        }
+        $('meterVal').textContent = `${count} из 4`;
+        $('meterFill').style.width = `${(count / 4) * 100}%`;
+        $('act1Hint').textContent = hint;
+      }
+
+      $('btnStepOpen').addEventListener('click', () => {
+        SFX.unlock();
+        if (STATE.act !== 'act1') return;
+        SFX.latch();
+        vib(16);
+        STATE.doorTarget = 1.48;
+        markStepDone('btnStepOpen', 'btnStepFilm', 1, 'теперь вставь секретную кассету «16.12» в открытый отсек');
+      });
+
+      $('btnStepFilm').addEventListener('click', () => {
+        SFX.unlock();
+        if (STATE.act !== 'act1' || STATE.cartridgePhase !== 'table') return;
+        SFX.cartridge();
+        vib(18);
+        STATE.cartridgePhase = 'inserting';
+        STATE.cartridgeT = 0;
+        markStepDone('btnStepFilm', 'btnStepClose', 2, 'кассета на месте · закрой дверцу отсека до щелчка');
+      });
+
+      $('btnStepClose').addEventListener('click', () => {
+        SFX.unlock();
+        if (STATE.act !== 'act1') return;
+        SFX.latch();
+        setTimeout(() => SFX.motorWhir(), 160);
+        vib([15, 25, 25]);
+        STATE.doorTarget = 0;
+        markStepDone('btnStepClose', 'btnStepFlash', 3, 'удерживай кнопку «вспышка», пока лампа не зарядится до 100%');
+      });
+
+      // Удержание кнопки зарядки вспышки (тактильный долгий жест!)
+      const btnFlash = $('btnStepFlash');
+      const startHoldFlash = (e) => {
+        e.preventDefault();
+        SFX.unlock();
+        if (STATE.act !== 'act1' || STATE.flashReady || btnFlash.classList.contains('locked')) return;
+        STATE.flashHolding = true;
+      };
+      const endHoldFlash = () => { STATE.flashHolding = false; };
+      btnFlash.addEventListener('pointerdown', startHoldFlash);
+      window.addEventListener('pointerup', endHoldFlash);
+      window.addEventListener('pointercancel', endHoldFlash);
+
+      /* ---- ЭТАП 2: ДАЛЬНОМЕР + БАЛАНС ТЕПЛОТЫ + КРАСНАЯ КНОПКА ЗАТВОРА ---- */
+      function startAct2() {
+        STATE.act = 'act2';
+        $('panelAct1').classList.remove('show');
+        $('panelAct2').classList.add('show');
+        $('viewfinderHud').classList.add('show');
+        $('hudTitle').textContent = 'шаг 2 · оптика и кадр';
+        $('meterLabel').textContent = 'настройка оптики';
+        $('meterVal').textContent = '0%';
+        $('meterFill').style.width = '0%';
+
+        applyCameraSpec({
+          lx: 0, ly: 1.25, lz: 0.4,
+          needW: 3.1, needH: 3.6,
+          elevRad: 0.14,
+          yBias: -0.22
+        });
+        updateOpticsUI();
+      }
+
+      let lastOptTick = -1;
+      function updateOpticsUI() {
+        $('thumbFocus').style.left = (STATE.focusVal * 100) + '%';
+        $('thumbWarm').style.left = (STATE.warmVal * 100) + '%';
+
+        // Вращаем реальное латунное кольцо объектива на 3D-камере
+        lensFocusRing.rotation.z = STATE.focusVal * Math.PI * 2.2;
+
+        // Смещаем «призрачный» круг дальномера — чем ближе к цели, тем точнее совпадение кругов
+        const fDiff = STATE.focusVal - STATE.focusTarget;
+        const wDiff = STATE.warmVal - STATE.warmTarget;
+        const fOk = Math.abs(fDiff) < 0.055;
+        const wOk = Math.abs(wDiff) < 0.075;
+
+        const ghostOffset = fDiff * 135;
+        $('vfGhostRing').style.transform = `translate(calc(-50% + ${ghostOffset.toFixed(1)}px), -50%)`;
+        $('vfMainRing').classList.toggle('locked', fOk);
+        $('vfGhostRing').classList.toggle('locked', fOk);
+
+        // Теплота видоискателя (меняем только цвет мягкого света, фото по-прежнему ТАЙНА!)
+        const warmthHue = Math.round(210 - STATE.warmVal * 185);
+        $('vfFrame').style.background = `radial-gradient(circle at 50% 45%, hsla(${warmthHue}, 85%, 60%, 0.24) 0%, rgba(16, 10, 8, 0.56) 100%)`;
+
+        const bf = $('badgeFocus');
+        bf.textContent = fOk ? 'фокус пойман ✓' : 'не в фокусе';
+        bf.classList.toggle('ok', fOk);
+
+        const bw = $('badgeWarm');
+        bw.textContent = wOk ? 'тёплый закат ✓' : (STATE.warmVal < STATE.warmTarget ? 'холодно' : 'пересвет');
+        bw.classList.toggle('ok', wOk);
+
+        const fScore = Math.max(0, 1 - Math.abs(fDiff) / 0.55);
+        const wScore = Math.max(0, 1 - Math.abs(wDiff) / 0.55);
+        const pct = Math.round(((fScore + wScore) / 2) * 100);
+        $('meterVal').textContent = `${pct}%`;
+        $('meterFill').style.width = `${pct}%`;
+
+        const ready = fOk && wOk;
+        $('vfLabel').textContent = ready ? 'готово · жми затвор!' : (fOk ? 'поймай тёплый закат' : 'совмести круги фокуса');
+
+        const sBtn = $('btnShutter');
+        sBtn.disabled = !ready || STATE.shutterPressed;
+        sBtn.textContent = ready ? 'сделать снимок · щёлк!' : 'настрой фокус и теплоту света';
+      }
+
+      function bindSlider(elId, onChange) {
+        const el = $(elId);
+        let drag = false;
+        const update = (cx) => {
+          const r = el.getBoundingClientRect();
+          const p = Math.max(0, Math.min(1, (cx - r.left) / r.width));
+          const step = Math.round(p * 26);
+          if (step !== lastOptTick) { lastOptTick = step; SFX.tick(); }
+          onChange(p);
+        };
+        el.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          SFX.unlock();
+          if (STATE.shutterPressed) return;
+          drag = true;
+          try { el.setPointerCapture(e.pointerId); } catch (err) {}
+          update(e.clientX);
+        });
+        el.addEventListener('pointermove', (e) => { if (drag && !STATE.shutterPressed) update(e.clientX); });
+        const stop = () => { drag = false; };
+        el.addEventListener('pointerup', stop);
+        el.addEventListener('pointercancel', stop);
+      }
+
+      bindSlider('sliderFocus', (p) => { STATE.focusVal = p; updateOpticsUI(); });
+      bindSlider('sliderWarm', (p) => { STATE.warmVal = p; updateOpticsUI(); });
+
+      $('btnShutter').addEventListener('click', () => {
+        if (STATE.act !== 'act2' || STATE.shutterPressed) return;
+        STATE.shutterPressed = true;
+        $('btnShutter').disabled = true;
+        $('viewfinderHud').classList.remove('show');
+        $('panelAct2').classList.remove('show');
+
+        // Анимация нажатия красной кнопки + вспышка + выезжание чёрного снимка!
+        shutterBtnMesh.position.z = 0.80;
+        setTimeout(() => { shutterBtnMesh.position.z = 0.86; }, 160);
+
+        SFX.shutter();
+        vib([25, 30, 40]);
+        const fl = $('flashOverlay');
+        fl.classList.add('pop');
+        setTimeout(() => fl.classList.remove('pop'), 120);
+
+        // Отодвигаем камеру чуть назад, чтобы красиво видеть выезжающий снимок
+        applyCameraSpec({
+          lx: 0, ly: 1.05, lz: 0.9,
+          needW: 3.6, needH: 4.0,
+          elevRad: 0.36,
+          yBias: -0.10
+        });
+
+        setTimeout(() => {
+          ejectCard.visible = true;
+          STATE.ejecting = true;
+          STATE.ejectT = 0;
+          SFX.motorWhir();
+        }, 320);
+
+        setTimeout(() => {
+          showDialog([
+            'вот он выехал · смотри пока он совсем тёмный и ничего не видно вооть',
+            'чтобы кадр ожил аккуратно перенесём его в тёплую ванночку и разбудим плёнку тремя каплями'
+          ], () => startAct3(), 'к ванночке');
+        }, 1650);
+      });
+
+      /* ---- ЭТАП 3: ВАННОЧКА ПРОБУЖДЕНИЯ (3 ФЛАКОНА + ВОЛНЫ БЕЗ СПОЙЛЕРА) ---- */
+      function startAct3() {
+        STATE.act = 'act3';
+        $('panelAct3').classList.add('show');
+        $('hudTitle').textContent = 'шаг 3 · пробуждение плёнки';
+        $('meterLabel').textContent = 'капли в воде';
+        $('meterVal').textContent = '0 из 3';
+        $('meterFill').style.width = '0%';
+        updateBathTexture(0);
+
+        applyCameraSpec({
+          lx: BATH_X, ly: 0.35, lz: 0.05,
+          needW: 3.7, needH: 4.1,
+          elevRad: 0.86,
+          yBias: -0.12
+        });
+      }
+
+      document.querySelectorAll('.vial-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          SFX.unlock();
+          if (STATE.act !== 'act3' || STATE.vialsAdded >= 3) return;
+          btn.classList.add('used');
+          const col = new THREE.Color(btn.dataset.col);
+          STATE.vialsAdded++;
+          SFX.drop(STATE.vialsAdded - 1);
+          vib(16);
+
+          addRipple((STATE.vialsAdded - 2) * 0.45, 0, 0.075);
+          spawnParticles(new THREE.Vector3(BATH_X, 0.55, 0.1), col.getHex(), 20, 1.7);
+          waterMat.color.lerp(col, 0.25);
+
+          $('meterVal').textContent = `${STATE.vialsAdded} из 3`;
+          $('meterFill').style.width = `${(STATE.vialsAdded / 3) * 100}%`;
+
+          if (STATE.vialsAdded >= 3) {
+            $('vialGrid').style.display = 'none';
+            $('act3Hint').textContent = 'води пальцем по воде — мягкие волны разбудят свет внутри плёнки';
+            $('meterLabel').textContent = 'пробуждение эмульсии';
+            $('meterVal').textContent = '0%';
+            $('meterFill').style.width = '0%';
+          }
+        });
+      });
+
+      function boostBathWaves(lx, lz) {
+        if (STATE.act !== 'act3' || STATE.vialsAdded < 3 || STATE.bathBusy || STATE.bathDone) return;
+        addRipple(lx, lz, 0.045);
+        STATE.bathWaveProgress = Math.min(100, STATE.bathWaveProgress + 1.15);
+        updateBathTexture(STATE.bathWaveProgress / 100);
+
+        $('meterVal').textContent = `${Math.round(STATE.bathWaveProgress)}%`;
+        $('meterFill').style.width = `${STATE.bathWaveProgress}%`;
+        if (Math.random() < 0.2) SFX.water();
+
+        if (STATE.bathWaveProgress >= 52 && !STATE.bathCreatorDone) {
+          STATE.bathCreatorDone = true;
+          STATE.bathBusy = true;
+          pointerDown = false;
+          showDialog([
+            'ого смотри там уже просыпается какой то тёплый оранжевый свет · добавлю каплю закрепителя чтобы этот момент навсегда остался ярким'
+          ], async () => {
+            const scr = worldToScreen(new THREE.Vector3(BATH_X, 0.42, 0.1));
+            await moveStylus(scr.x, scr.y, 500);
+            SFX.sparkle();
+            addRipple(0, 0, 0.09);
+            spawnParticles(new THREE.Vector3(BATH_X, 0.55, 0.1), 0xffe4a8, 28, 2.1);
+            STATE.bathWaveProgress = Math.min(100, STATE.bathWaveProgress + 16);
+            updateBathTexture(STATE.bathWaveProgress / 100);
+            $('meterVal').textContent = `${Math.round(STATE.bathWaveProgress)}%`;
+            $('meterFill').style.width = `${STATE.bathWaveProgress}%`;
+            showToast('золотой закрепитель добавлен');
+            await new Promise((res) => setTimeout(res, 450));
+            hideStylus();
+            STATE.bathBusy = false;
+          }, 'дальше');
+        } else if (STATE.bathWaveProgress >= 100 && !STATE.bathDone) {
+          STATE.bathDone = true;
+          pointerDown = false;
+          SFX.bells();
+          vib([20, 20, 35]);
+          setTimeout(() => {
+            showDialog([
+              'плёнка проснулась · но картинка всё ещё прячется под зимней дымкой · бери карточку в руки и согрей её теплом пальцев'
+            ], () => startAct4Warm(), 'согреть снимок');
+          }, 520);
+        }
+      }
+
+      /* ---- ЭТАП 4A: СОГРЕВАНИЕ 3 ТОЧЕК ТЕПЛОМ ЛАДОНИ ---- */
+      const spotLocalCoords = [
+        new THREE.Vector3(-0.42, 0.46, 0.04),
+        new THREE.Vector3(0.42, 0.28, 0.04),
+        new THREE.Vector3(0.0, -0.22, 0.04)
+      ];
+
+      function positionWarmSpots() {
+        if (STATE.act !== 'act4_warm') return;
+        spotLocalCoords.forEach((lp, i) => {
+          const wp = heroPolaroid.localToWorld(lp.clone());
+          const scr = worldToScreen(wp);
+          const el = $(`spot${i}`);
+          el.style.left = `${scr.x}px`;
+          el.style.top = `${scr.y}px`;
+        });
+      }
+
+      function startAct4Warm() {
+        STATE.act = 'act4_warm';
+        $('panelAct3').classList.remove('show');
+        $('panelAct4').classList.add('show');
+        $('warmSpotsLayer').classList.add('show');
+        $('hudTitle').textContent = 'шаг 4 · согрей кадр';
+        $('meterLabel').textContent = 'тепло ладоней';
+        $('meterVal').textContent = '0 из 3';
+        $('meterFill').style.width = '0%';
+
+        renderHeroPolaroidTexture();
+
+        applyCameraSpec({
+          lx: STUDIO_X, ly: 1.54, lz: 0,
+          needW: 2.50, needH: 3.60,
+          elevRad: 0.06,
+          yBias: -0.18
+        });
+      }
+
+      [0, 1, 2].forEach((idx) => {
+        const el = $(`spot${idx}`);
+        el.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          SFX.unlock();
+          if (STATE.act !== 'act4_warm' || STATE.spotsDone[idx]) return;
+          STATE.activeSpot = idx;
+          el.classList.add('holding');
+          SFX.warmPulse();
+          vib(15);
+        });
+      });
+      const stopWarmHold = () => {
+        if (STATE.activeSpot !== -1) {
+          $(`spot${STATE.activeSpot}`).classList.remove('holding');
+          STATE.activeSpot = -1;
+        }
+      };
+      window.addEventListener('pointerup', stopWarmHold);
+      window.addEventListener('pointercancel', stopWarmHold);
+
+      /* ---- ЭТАП 4B: ВСТРЯХИВАНИЕ POLAROID (ЗДЕСЬ ПРОЯВЛЯЕТСЯ САМО ФОТО!) ---- */
+      function startAct4Shake() {
+        STATE.act = 'act4_shake';
+        $('warmSpotsLayer').classList.remove('show');
+        $('hudTitle').textContent = 'шаг 5 · проявка цветов';
+        $('meterLabel').textContent = 'проявление фотографии';
+        $('meterVal').textContent = '0%';
+        $('meterFill').style.width = '0%';
+        $('act4Hint').textContent = 'потряси телефон или быстро покачай снимок пальцем — прямо сейчас проявится наше фото!';
+
+        try {
+          if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission !== 'function') {
+            window.addEventListener('devicemotion', onShakeMotion, { passive: true });
+          }
+        } catch (e) {}
+      }
+
+      function boostShake(amount, dx = 0, dy = 0) {
+        if (STATE.act !== 'act4_shake' || STATE.shakeDone) return;
+        STATE.shakeProgress = Math.min(100, STATE.shakeProgress + amount);
+        STATE.tiltVelY += dx * 0.015;
+        STATE.tiltVelX += dy * 0.009;
+        renderHeroPolaroidTexture();
+
+        $('meterVal').textContent = `${Math.round(STATE.shakeProgress)}%`;
+        $('meterFill').style.width = `${STATE.shakeProgress}%`;
+
+        if (Math.random() < 0.24) {
+          SFX.swish();
+          spawnParticles(new THREE.Vector3(STUDIO_X + (Math.random() - 0.5) * 1.4, 1.54 + (Math.random() - 0.5) * 1.6, 0.2), 0xffcf7a, 2, 1.3);
+        }
+
+        if (STATE.shakeProgress >= 100 && !STATE.shakeDone) {
+          STATE.shakeDone = true;
+          window.removeEventListener('devicemotion', onShakeMotion);
+          renderHeroPolaroidTexture();
+          SFX.sparkle();
+          vib([25, 25, 45]);
+          spawnParticles(new THREE.Vector3(STUDIO_X, 1.65, 0.3), 0xffe4a8, 32, 2.3);
+          setTimeout(() => {
+            showDialog([
+              'вот она наша фотка из дубовки · тот самый день два года назад когда мы полезли в гору и поймали этот невероятный оранжевый закат',
+              'но это ещё не всё · я спрятал маленькую записку внизу на белой рамке · сотри золотой слой пальцем моя хорошая'
+            ], () => startAct5(), 'стереть полоску');
+          }, 700);
+        }
+      }
+
+      let lastShakeAt = 0;
+      function onShakeMotion(e) {
+        if (STATE.act !== 'act4_shake' || STATE.shakeDone) return;
+        const a = e.accelerationIncludingGravity || e.acceleration;
+        if (!a) return;
+        const mag = Math.hypot(a.x || 0, a.y || 0, a.z || 0);
+        const now = performance.now();
+        if (mag > 16.5 && now - lastShakeAt > 95) {
+          lastShakeAt = now;
+          boostShake(6.5, (a.x || 0) * 1.4, (a.y || 0) * 0.8);
+        }
+      }
+
+      /* ---- ЭТАП 5: СТИРАЕМЫЙ ЗОЛОТОЙ СЛОЙ + ПОДПИСЬ СОЗДАТЕЛЯ ---- */
+      function startAct5() {
+        STATE.act = 'act5';
+        $('panelAct4').classList.remove('show');
+        $('panelAct5').classList.add('show');
+        $('hudTitle').textContent = 'шаг 6 · тайная подпись';
+        $('meterLabel').textContent = 'золотая фольга';
+        $('meterVal').textContent = '0%';
+        $('meterFill').style.width = '0%';
+
+        initScratchFoil();
+        renderHeroPolaroidTexture();
+
+        applyCameraSpec({
+          lx: STUDIO_X, ly: 1.46, lz: 0,
+          needW: 2.36, needH: 3.42,
+          elevRad: 0.05,
+          yBias: -0.24
+        });
+      }
+
+      function computeScratchPct() {
+        const d = scratchCtx.getImageData(0, 0, 520, 92).data;
+        let cleared = 0;
+        for (let i = 3; i < d.length; i += 4) if (d[i] < 40) cleared++;
+        return Math.min(100, (cleared / (520 * 92)) * 145);
+      }
+
+      function scratchUV(u, v, worldPt) {
+        if (STATE.scratchDone) return;
+        const sx = u * 640 - 60;
+        const sy = (1 - v) * 780 - 640;
+        if (sx < -36 || sx > 556 || sy < -36 || sy > 128) return;
+
+        scratchCtx.globalCompositeOperation = 'destination-out';
+        scratchCtx.beginPath();
+        scratchCtx.arc(sx, sy, 34, 0, Math.PI * 2);
+        scratchCtx.fill();
+        scratchCtx.globalCompositeOperation = 'source-over';
+
+        renderHeroPolaroidTexture();
+        if (Math.random() < 0.35) {
+          SFX.scratch();
+          spawnParticles(worldPt.clone().add(new THREE.Vector3(0, 0, 0.08)), 0xffdc85, 3, 1.3);
+        }
+
+        STATE.scratchProgress = computeScratchPct();
+        $('meterVal').textContent = `${Math.round(STATE.scratchProgress)}%`;
+        $('meterFill').style.width = `${STATE.scratchProgress}%`;
+
+        if (STATE.scratchProgress >= 72 && !STATE.scratchDone) {
+          STATE.scratchDone = true;
+          pointerDown = false;
+          scratchCtx.clearRect(0, 0, 520, 92);
+          renderHeroPolaroidTexture();
+          $('meterVal').textContent = '100%';
+          $('meterFill').style.width = '100%';
+          finishWithCreatorSignature();
+        }
+      }
+
+      async function finishWithCreatorSignature() {
+        $('panelAct5').classList.remove('show');
+        $('meterCard').classList.remove('show');
+
+        const signWorld = heroPolaroid.localToWorld(new THREE.Vector3(0.75, -1.04, 0.06));
+        const scr = worldToScreen(signWorld);
+        await moveStylus(scr.x, scr.y, 520);
+
+        STATE.creatorSigned = true;
+        renderHeroPolaroidTexture();
+        SFX.sparkle();
+        spawnParticles(signWorld, 0xffe4a8, 24, 1.8);
+        showToast('создатель оставил золотую метку');
+        await new Promise((res) => setTimeout(res, 560));
+        hideStylus();
+
+        STATE.act = 'showcase';
+        $('hudTitle').textContent = '15 декабря · наш кадр готов';
+        SFX.bells();
+        vib([20, 20, 45]);
+
+        try {
+          STATE.postcardDataUrl = polaroidCanvas.toDataURL('image/png');
+        } catch (e) {
+          renderer.render(scene, camera);
+          try { STATE.postcardDataUrl = canvas.toDataURL('image/png'); } catch (err) {}
+        }
+
+        applyCameraSpec({
+          lx: STUDIO_X, ly: 1.54, lz: 0,
+          needW: 2.6, needH: 3.3,
+          elevRad: 0.08,
+          yBias: 0
+        });
+
+        setTimeout(() => startFinale(), 2200);
+      }
+
+      function saveProgress() {
+        try {
+          ['nika_advent_opened', 'advent_opened'].forEach((key) => {
+            let arr = [];
+            try {
+              const raw = localStorage.getItem(key);
+              if (raw) {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) arr = parsed.map(Number);
+              }
+            } catch (err) {}
+            const merged = Array.from(new Set([...arr, 15])).sort((a, b) => a - b);
+            localStorage.setItem(key, JSON.stringify(merged));
+          });
+        } catch (e) {}
+
+        try {
+          let prev = {};
+          const raw = localStorage.getItem('nika_ny_franchise');
+          if (raw) prev = JSON.parse(raw) || {};
+          localStorage.setItem('nika_ny_franchise', JSON.stringify({
+            ...prev,
+            day15_completed: true,
+            photoDeveloped: true,
+            photoPath: loadedPhotoPath,
+            polaroidCaption: '16.12 · дубовка · скоро в твоих руках 3×4'
+          }));
+        } catch (e) {}
+      }
+
+      function startFinale() {
+        STATE.act = 'finale';
+        saveProgress();
+        if (STATE.postcardDataUrl) $('finaleImg').src = STATE.postcardDataUrl;
+        $('finaleOverlay').classList.add('show');
+        STATE.finaleStep = 1;
+        $('fLine1').classList.add('show');
+      }
+
+      $('btnFinaleNext').addEventListener('click', () => {
+        SFX.tap();
+        STATE.finaleStep++;
+        if (STATE.finaleStep === 2) {
+          $('fLine2').classList.add('show');
+        } else if (STATE.finaleStep === 3) {
+          $('fLine3').classList.add('show');
+          $('btnFinaleNext').style.display = 'none';
+          $('finaleBtns').classList.add('show');
+        }
+      });
+
+      $('btnSaveCard').addEventListener('click', () => {
+        SFX.tap();
+        const pc = document.createElement('canvas');
+        pc.width = 1080; pc.height = 1420;
+        const pCtx = pc.getContext('2d');
+
+        const gr = pCtx.createRadialGradient(540, 420, 60, 540, 710, 960);
+        gr.addColorStop(0, '#3a2012');
+        gr.addColorStop(0.65, '#1c0f09');
+        gr.addColorStop(1, '#100805');
+        pCtx.fillStyle = gr;
+        pCtx.fillRect(0, 0, 1080, 1420);
+
+        pCtx.strokeStyle = 'rgba(244, 184, 96, 0.55)';
+        pCtx.lineWidth = 4;
+        drawRoundRect(pCtx, 48, 48, 984, 1324, 44);
+        pCtx.stroke();
+
+        pCtx.fillStyle = '#f4b860';
+        pCtx.font = '700 34px -apple-system, BlinkMacSystemFont, sans-serif';
+        pCtx.textAlign = 'center';
+        pCtx.fillText('15 декабря · наш полароид', 540, 134);
+
+        try {
+          pCtx.save();
+          pCtx.shadowColor = 'rgba(0,0,0,0.55)';
+          pCtx.shadowBlur = 40;
+          pCtx.shadowOffsetY = 16;
+          drawRoundRect(pCtx, 180, 195, 720, 878, 22);
+          pCtx.fillStyle = '#f8f0e3';
+          pCtx.fill();
+          pCtx.restore();
+
+          pCtx.save();
+          drawRoundRect(pCtx, 180, 195, 720, 878, 22);
+          pCtx.clip();
+          pCtx.drawImage(polaroidCanvas, 0, 0, 640, 780, 180, 195, 720, 878);
+          pCtx.restore();
+
+          pCtx.fillStyle = '#fff6ea';
+          pCtx.font = 'italic 600 34px Georgia, serif';
+          pCtx.fillText('дубовка · тот самый оранжевый закат', 540, 1175);
+          pCtx.fillStyle = '#c8ae96';
+          pCtx.font = '500 26px -apple-system, BlinkMacSystemFont, sans-serif';
+          pCtx.fillText('история одного кадра · часть 1 из 3', 540, 1234);
+
+          const link = document.createElement('a');
+          link.download = 'nika_polaroid_15dec.png';
+          link.href = pc.toDataURL('image/png');
+          link.click();
+          showToast('полароид сохранён');
+        } catch (e) {
+          showToast('открой страницу на сайте для сохранения');
+        }
+      });
+
+      /* ======================================================================
+         12. POINTER EVENTS (ВОДА, ВСТРЯХИВАНИЕ, СТИРАНИЕ ФОЛЬГИ)
+         ====================================================================== */
+      const raycaster = new THREE.Raycaster();
+      const pointerNDC = new THREE.Vector2();
+      let pointerDown = false;
+      let prevX = 0, prevY = 0;
+
+      function handleBathPtr(cx, cy) {
+        if (STATE.act !== 'act3' || STATE.vialsAdded < 3 || STATE.bathBusy || STATE.bathDone) return;
+        pointerNDC.x = (cx / window.innerWidth) * 2 - 1;
+        pointerNDC.y = -(cy / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(pointerNDC, camera);
+        const hits = raycaster.intersectObject(waterMesh, false);
+        if (hits.length > 0) {
+          const lp = bathZone.worldToLocal(hits[0].point.clone());
+          boostBathWaves(lp.x, lp.z);
+        }
+      }
+
+      function handleScratchPtr(cx, cy) {
+        if (STATE.act !== 'act5' || STATE.scratchDone) return;
+        pointerNDC.x = (cx / window.innerWidth) * 2 - 1;
+        pointerNDC.y = -(cy / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(pointerNDC, camera);
+        const hits = raycaster.intersectObject(heroPolaroid, false);
+        if (hits.length > 0 && hits[0].uv) {
+          scratchUV(hits[0].uv.x, hits[0].uv.y, hits[0].point);
+        }
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        SFX.unlock();
+        if ($('dialogBox').classList.contains('show')) return;
+        pointerDown = true;
+        prevX = e.clientX; prevY = e.clientY;
+
+        if (STATE.act === 'act3') handleBathPtr(e.clientX, e.clientY);
+        else if (STATE.act === 'act5') handleScratchPtr(e.clientX, e.clientY);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!pointerDown) return;
+        e.preventDefault();
+        const dx = e.clientX - prevX;
+        const dy = e.clientY - prevY;
+        prevX = e.clientX; prevY = e.clientY;
+
+        if (STATE.act === 'act3') {
+          handleBathPtr(e.clientX, e.clientY);
+        } else if (STATE.act === 'act4_shake') {
+          const dist = Math.hypot(dx, dy);
+          if (dist > 2) boostShake(dist * 0.055, dx, dy);
+        } else if (STATE.act === 'act5') {
+          handleScratchPtr(e.clientX, e.clientY);
+        }
+      });
+
+      const stopCanvasPtr = () => { pointerDown = false; };
+      window.addEventListener('pointerup', stopCanvasPtr);
+      window.addEventListener('pointercancel', stopCanvasPtr);
+
+      /* ======================================================================
+         13. ГЛАВНЫЙ 3D-ЦИКЛ АНИМАЦИИ
+         ====================================================================== */
+      let lastT = performance.now();
+      let flashSoundTimer = 0;
+
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = Math.min((now - lastT) / 1000, 0.04);
+        lastT = now;
+        const t = now * 0.001;
+
+        // Тёплое мерцание свечи, гирлянды и падающий снег за окном
+        candleLight.intensity = 1.65 + Math.sin(t * 7.2) * 0.15 + Math.cos(t * 13) * 0.06;
+        garlandLights.forEach((g) => {
+          g.bulb.position.y = g.baseY + Math.sin(t * 1.4 + g.phase) * 0.045;
+        });
+
+        const sArr = snowGeo.attributes.position.array;
+        for (let i = 0; i < snowCount; i++) {
+          sArr[i * 3 + 1] -= dt * 0.55;
+          sArr[i * 3] += Math.sin(t + i) * dt * 0.09;
+          if (sArr[i * 3 + 1] < 2.0) sArr[i * 3 + 1] = 7.2;
+        }
+        snowGeo.attributes.position.needsUpdate = true;
+
+        // Этап 1: плавная механика дверцы, вставка кассеты, зарядка вспышки
+        STATE.doorAngle += (STATE.doorTarget - STATE.doorAngle) * Math.min(1, dt * 7);
+        filmDoorPivot.rotation.x = STATE.doorAngle;
+
+        if (STATE.cartridgePhase === 'inserting') {
+          STATE.cartridgeT = Math.min(1, STATE.cartridgeT + dt * 1.7);
+          const ease = 1 - Math.pow(1 - STATE.cartridgeT, 3);
+          cartridgeMesh.position.set(0, 0.12 + ease * 0.30, 2.35 - ease * 2.25);
+          cartridgeMesh.rotation.y = 0.16 * (1 - ease);
+          if (STATE.cartridgeT >= 1) {
+            STATE.cartridgePhase = 'inside';
+            cartridgeMesh.visible = false;
+          }
+        }
+
+        if (STATE.act === 'act1' && !STATE.flashReady) {
+          if (STATE.flashHolding) {
+            STATE.flashCharge = Math.min(1, STATE.flashCharge + dt * 0.72);
+            flashSoundTimer += dt;
+            if (flashSoundTimer > 0.09) {
+              flashSoundTimer = 0;
+              SFX.flashCharge(STATE.flashCharge);
+            }
+            $('meterLabel').textContent = 'заряд вспышки';
+            $('meterVal').textContent = `${Math.round(STATE.flashCharge * 100)}%`;
+            $('meterFill').style.width = `${STATE.flashCharge * 100}%`;
+
+            if (STATE.flashCharge >= 1) {
+              STATE.flashReady = true;
+              STATE.flashHolding = false;
+              SFX.flashReady();
+              vib([18, 22, 35]);
+              flashLedMat.color.setHex(0x69f09c);
+              markStepDone('btnStepFlash', null, 4, 'вспышка заряжена на 100%!');
+              spawnParticles(new THREE.Vector3(0.64, 2.02, 0.9), 0xffe4a8, 22, 1.8);
+              setTimeout(() => {
+                showDialog([
+                  'камера готова и вспышка горит зелёным · теперь наведём дальномер и поймаем тот самый тёплый свет заката'
+                ], () => startAct2(), 'настроить оптику');
+              }, 480);
+            }
+          } else if (STATE.flashCharge > 0) {
+            STATE.flashCharge = Math.max(0, STATE.flashCharge - dt * 0.45);
+          }
+          flashLampMat.emissiveIntensity = STATE.flashCharge * 1.45;
+          if (!STATE.flashReady && STATE.flashCharge > 0.05) {
+            flashLedMat.color.setHex(0xff9f43);
+          }
+        }
+
+        // Лёгкое живое покачивание камеры на 1 этапе
+        if (STATE.act === 'intro' || STATE.act === 'act1') {
+          polaroidCam.rotation.y = Math.sin(t * 0.75) * 0.10;
+        } else if (STATE.act === 'act2') {
+          polaroidCam.rotation.y += (0 - polaroidCam.rotation.y) * Math.min(1, dt * 5);
+        }
+
+        // Выезжание чёрного Polaroid из щели камеры
+        if (STATE.ejecting) {
+          STATE.ejectT = Math.min(1, STATE.ejectT + dt * 1.25);
+          const ease = 1 - Math.pow(1 - STATE.ejectT, 2.5);
+          ejectCard.position.set(0, 0.40 - ease * 0.08, 0.25 + ease * 2.05);
+          ejectCard.rotation.x = ease * 0.14;
+          if (STATE.ejectT >= 1) STATE.ejecting = false;
+        }
+
+        // Этап 3: живые 3D-волны в ванночке
+        if (STATE.act === 'act3') {
+          for (let i = ripples.length - 1; i >= 0; i--) {
+            ripples[i].age += dt;
+            if (ripples[i].age > 2.2) ripples.splice(i, 1);
+          }
+          const pos = waterGeo.attributes.position;
+          for (let i = 0; i < pos.count; i++) {
+            const vx = pos.getX(i);
+            const vz = pos.getZ(i);
+            let h = Math.sin(vx * 2.3 + t * 2.0) * 0.007 + Math.cos(vz * 2.1 - t * 1.8) * 0.007;
+            for (let r = 0; r < ripples.length; r++) {
+              const rp = ripples[r];
+              const d = Math.hypot(vx - rp.x, vz - rp.z);
+              h += Math.sin(d * 10 - rp.age * 9) * Math.exp(-d * 1.5) * Math.exp(-rp.age * 1.7) * rp.str;
+            }
+            pos.setY(i, h);
+          }
+          pos.needsUpdate = true;
+          waterGeo.computeVertexNormals();
+        }
+
+        // Этап 4A: прогресс удержания тёплых точек
+        if (STATE.act === 'act4_warm') {
+          positionWarmSpots();
+          if (STATE.activeSpot !== -1 && !STATE.spotsDone[STATE.activeSpot]) {
+            const idx = STATE.activeSpot;
+            STATE.spotsProgress[idx] = Math.min(1, STATE.spotsProgress[idx] + dt * 0.92);
+            const fg = $(`spot${idx}`).querySelector('circle.fg');
+            fg.style.strokeDashoffset = (157 * (1 - STATE.spotsProgress[idx])).toFixed(1);
+
+            STATE.warmTotal = (STATE.spotsProgress[0] + STATE.spotsProgress[1] + STATE.spotsProgress[2]) / 3;
+            renderHeroPolaroidTexture();
+
+            if (STATE.spotsProgress[idx] >= 1) {
+              STATE.spotsDone[idx] = true;
+              $(`spot${idx}`).classList.remove('holding');
+              $(`spot${idx}`).classList.add('done');
+              STATE.activeSpot = -1;
+              SFX.sparkle();
+              vib(22);
+
+              const wp = heroPolaroid.localToWorld(spotLocalCoords[idx].clone());
+              spawnParticles(wp, 0xffd785, 22, 1.8);
+
+              const doneCount = STATE.spotsDone.filter(Boolean).length;
+              $('meterVal').textContent = `${doneCount} из 3`;
+              $('meterFill').style.width = `${(doneCount / 3) * 100}%`;
+
+              if (doneCount === 3) {
+                setTimeout(() => startAct4Shake(), 450);
+              }
+            }
+          }
+        }
+
+        // Этап 4B / 5 / финал: пружинная 3D-физика Polaroid
+        if (STATE.act === 'act4_shake') {
+          STATE.tiltX += STATE.tiltVelX;
+          STATE.tiltY += STATE.tiltVelY;
+          STATE.tiltVelX = (STATE.tiltVelX - STATE.tiltX * 0.14) * 0.84;
+          STATE.tiltVelY = (STATE.tiltVelY - STATE.tiltY * 0.14) * 0.84;
+          polaroidHolder.rotation.x = Math.max(-0.35, Math.min(0.35, STATE.tiltX));
+          polaroidHolder.rotation.y = Math.max(-0.45, Math.min(0.45, STATE.tiltY));
+          polaroidHolder.position.y = 1.54 + Math.sin(t * 2.4) * 0.035;
+        } else if (STATE.act === 'act4_warm' || STATE.act === 'act5') {
+          polaroidHolder.rotation.x += (0 - polaroidHolder.rotation.x) * Math.min(1, dt * 6);
+          polaroidHolder.rotation.y += (Math.sin(t * 1.1) * 0.035 - polaroidHolder.rotation.y) * Math.min(1, dt * 5);
+          polaroidHolder.position.y = 1.54 + Math.sin(t * 2.0) * 0.018;
+        } else if (STATE.act === 'showcase' || STATE.act === 'finale') {
+          polaroidHolder.rotation.y = Math.sin(t * 1.05) * 0.34;
+          polaroidHolder.rotation.x = Math.cos(t * 0.85) * 0.08;
+          polaroidHolder.position.y = 1.54 + Math.sin(t * 2.4) * 0.045;
+        }
+
+        // 3D-частицы
+        for (let i = particles3D.length - 1; i >= 0; i--) {
+          const p = particles3D[i];
+          p.life -= dt;
+          if (p.life <= 0) {
+            scene.remove(p.mesh);
+            p.mesh.material.dispose();
+            particles3D.splice(i, 1);
+            continue;
+          }
+          p.mesh.position.x += p.vx * dt;
+          p.mesh.position.y += p.vy * dt;
+          p.mesh.position.z += p.vz * dt;
+          p.vy -= dt * 1.8;
+          p.mesh.material.opacity = (p.life / p.maxLife) * 0.9;
+        }
+
+        camera.position.lerp(camPosTarget, Math.min(1, dt * 3.5));
+        camLookCurrent.lerp(camLookTarget, Math.min(1, dt * 3.5));
+        camera.lookAt(camLookCurrent);
+
+        renderer.render(scene, camera);
+      }
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        applyCameraSpec(activeCamSpec, false);
+      });
+
+      function boot() {
+        renderHeroPolaroidTexture();
+        loadUserPhoto();
+        applyCameraSpec(activeCamSpec, true);
+        requestAnimationFrame(animate);
+      }
+      if (document.readyState === 'complete') boot();
+      else window.addEventListener('load', boot);
+    })();
+  </script>
+</body>
+</html>
