@@ -20750,13 +20750,27 @@ document.addEventListener('click', function (e) {
 </script>
 <script>
 (() => {
-  // 1. Закрываем все недостающие дни с 1 по 27 в памяти Safari
+  // 1. Закрываем все дни с 1 по 27 в памяти браузера
   const all = Array.from({ length: 27 }, (_, i) => i + 1);
   ['nika_advent_opened', 'advent_opened'].forEach((k) => {
     try { localStorage.setItem(k, JSON.stringify(all)); } catch (e) {}
   });
 
-  // 2. Добавляем кнопку-домик для перехода в Великий Устюг (17–26 дек)
+  // 2. Перехватываем клики по окошкам 17–26 и ведём на days17_26.html
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('a, button, [data-day], [onclick]');
+    if (!el) return;
+    const href = (el.getAttribute('href') || '') + ' ' + (el.getAttribute('onclick') || '');
+    const dayAttr = Number(el.dataset.day);
+    const isTargetDay = (dayAttr >= 17 && dayAttr <= 26) || /day(1[7-9]|2[0-6])(\.html)?/i.test(href);
+    if (isTargetDay) {
+      e.preventDefault();
+      e.stopPropagation();
+      window.location.href = 'days17_26.html';
+    }
+  }, true);
+
+  // 3. Кнопка-домик внизу экрана
   const btn = document.createElement('a');
   btn.href = 'days17_26.html';
   btn.textContent = '🏠 Домик в Устюге (17–26 дек) →';
