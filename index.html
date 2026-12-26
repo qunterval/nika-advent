@@ -20748,5 +20748,36 @@ document.addEventListener('click', function (e) {
   }
 }, true);
 </script>
+<script>
+(() => {
+  // 1. Закрываем все недостающие дни с 1 по 27 в памяти Safari
+  const all = Array.from({ length: 27 }, (_, i) => i + 1);
+  ['nika_advent_opened', 'advent_opened'].forEach((k) => {
+    try { localStorage.setItem(k, JSON.stringify(all)); } catch (e) {}
+  });
+
+  // 2. Добавляем кнопку-домик для перехода в Великий Устюг (17–26 дек)
+  const btn = document.createElement('a');
+  btn.href = 'days17_26.html';
+  btn.textContent = '🏠 Домик в Устюге (17–26 дек) →';
+  btn.style.cssText = [
+    'position:fixed',
+    'left:50%',
+    'bottom:max(14px, env(safe-area-inset-bottom))',
+    'transform:translateX(-50%)',
+    'z-index:9999',
+    'padding:12px 18px',
+    'border-radius:999px',
+    'background:linear-gradient(135deg,#fff0c2 0%,#e4b866 55%,#c78632 100%)',
+    'color:#211408',
+    'font:800 13.5px/1 -apple-system,BlinkMacSystemFont,sans-serif',
+    'text-decoration:none',
+    'white-space:nowrap',
+    'border:1.5px solid rgba(255,244,210,0.8)',
+    'box-shadow:0 10px 26px rgba(0,0,0,0.55)'
+  ].join(';');
+  document.body.appendChild(btn);
+})();
+</script>
 </body>
 </html>
