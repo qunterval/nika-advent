@@ -20826,6 +20826,13 @@ ${
     }, delay);
   }, true);
 
+  // Автоматически отмечаем дни 1–26 как уже открытые (сохраняя прогресс по 27–31)
+  (function preopenPastDays() {
+    const opened = readOpened();
+    for (let d = 1; d <= 26; d++) opened.add(d);
+    writeOpened(opened);
+  })();
+
   // Синхронизируем счётчик при загрузке и при возврате кнопкой «Назад» на iPhone
   syncOpenedUI();
   window.addEventListener('pageshow', () => {
