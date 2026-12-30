@@ -20768,8 +20768,18 @@ document.addEventListener('click', function (e) {
       e.stopPropagation();
       window.location.href = 'days17_26.html';
     }
+    // Дни 27–31 -> отдельные файлы day27.html ... day31.html
+    let newDay = (dayAttr >= 27 && dayAttr <= 31) ? dayAttr : 0;
+    if (!newDay) {
+      const m = href.match(/day(2[7-9]|3[0-1])(\.html)?/i);
+      if (m) newDay = Number(m[1]);
+    }
+    if (newDay >= 27 && newDay <= 31) {
+      e.preventDefault();
+      e.stopPropagation();
+      window.location.href = 'day' + newDay + '.html';
+    }
   }, true);
-
   // 3. Кнопка-домик внизу экрана
   const btn = document.createElement('a');
   btn.href = 'days17_26.html';
@@ -20792,6 +20802,9 @@ document.addEventListener('click', function (e) {
   ].join(';');
   document.body.appendChild(btn);
 })();
+  const fix = document.createElement('style');
+  fix.textContent = '[data-day], a, button { cursor: pointer; touch-action: manipulation; } canvas { pointer-events: none !important; }';
+  document.head.appendChild(fix);
 </script>
 </body>
 </html>
