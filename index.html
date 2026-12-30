@@ -9442,6 +9442,30 @@
   animation: none !important;
 }
 
+/* ГЛАВНЫЙ ФИКС ЛАГОВ (Chrome + iPhone): убираем бесконечную перерисовку 6-слойного box-shadow на всех окнах */
+.advent-window.is-available:not(.is-opened) .window-frame {
+  animation: none !important;
+  box-shadow:
+    0 0 14px rgba(255, 209, 102, 0.55),
+    0 8px 12px #35160d,
+    0 0 0 2px #e6b85c,
+    0 0 0 4px #6e321b !important;
+}
+
+.hud-secrets-btn.is-complete::after {
+  animation: none !important;
+}
+
+/* Упрощаем клики на iOS Safari / Telegram WebView */
+.advent-window, .front-door-btn, [data-day], a, button {
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+#snow-canvas, #fireworks-canvas, .top-garland-arch, .sky-backdrop, .house-warm-aura {
+  pointer-events: none !important;
+}
+
   </style>
 </head>
 <body>
@@ -14107,6 +14131,9 @@
        ========================================================================== */
     function getMaxUnlockedDayInNormalMode() {
       const now = new Date();
+      if (now.getMonth() === 0) {
+        return 31;
+      }
       if (now.getMonth() !== 11) {
         return 0;
       }
@@ -19448,7 +19475,7 @@ ${
         canvas.height = Math.floor(height * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        const targetCount = Math.min(95, Math.max(42, Math.floor((width * height) / 13500)));
+        const targetCount = width < 640 ? 22 : 34;
         while (flakes.length < targetCount) {
           flakes.push(createFlake(true));
         }
@@ -19528,9 +19555,19 @@ ${
         }
       }, { passive: true });
 
-      function animateSnow() {
+      let lastSnowFrame = 0;
+      function animateSnow(ts) {
+        if (document.hidden) {
+          requestAnimationFrame(animateSnow);
+          return;
+        }
+        if (ts && ts - lastSnowFrame < 32) {
+          requestAnimationFrame(animateSnow);
+          return;
+        }
+        lastSnowFrame = ts || performance.now();
         ctx.clearRect(0, 0, width, height);
-        const now = performance.now();
+        const now = lastSnowFrame;
         const swirlActive = now < pointerActiveUntil;
         const atmo = typeof atmosphereController !== "undefined" ? atmosphereController.getModeId() : "night";
         const speedMult = atmo === "blizzard" ? 2.25 : atmo === "cozy" ? 0.66 : 1;
@@ -20678,133 +20715,146 @@ ${
 <!-- ==================== КОНЕЦ БЛОКА ДНЯ 6 ==================== -->
 <script src="day7.js"></script>
 <script src="santa-quest.js"></script>
-<script>document.addEventListener('click',e=>{const w=e.target.closest('.advent-window[data-day="8"]');if(w)setTimeout(()=>{if(w.classList.contains('is-opened')||document.querySelector('.modal-overlay.open'))location.href='day8.html';},80);});</script>
-<script>
-document.addEventListener('click', function (e) {
-  const target = e.target.closest('button, a, [role="button"], [data-day], .day, .calendar-day, .advent-day');
-  if (!target) return;
-  const dayAttr = target.getAttribute('data-day');
-  const txt = (target.textContent || '').trim();
-  if (dayAttr === '9' || txt === '9' || txt.includes('9 декабря') || txt.includes('Завтрак в постель')) {
-    e.preventDefault();
-    e.stopPropagation();
-    window.location.href = 'day9.html';
-  }
-}, true);
-</script>
-<script>
-document.addEventListener('click', function (e) {
-  const target = e.target.closest('button, a, [role="button"], [data-day], .day, .calendar-day, .advent-day, .door, .window');
-  if (!target) return;
-  const dayAttr = target.getAttribute('data-day');
-  const txt = (target.textContent || '').replace(/\s+/g, ' ').trim();
-
-  if (dayAttr === '11' || (txt.length < 30 && /\b11\b/.test(txt))) {
-    e.preventDefault();
-    e.stopPropagation();
-    window.location.href = 'day11.html';
-  } else if (dayAttr === '10' || (txt.length < 30 && /\b10\b/.test(txt))) {
-    e.preventDefault();
-    e.stopPropagation();
-    window.location.href = 'day10.html';
-  } else if (dayAttr === '9' || (txt.length < 30 && /\b9\b/.test(txt)) || txt.includes('Завтрак в постель')) {
-    e.preventDefault();
-    e.stopPropagation();
-    window.location.href = 'day9.html';
-  }
-}, true);
-</script>
-<script>
-document.addEventListener('click', function (e) {
-  let el = e.target;
-
-  for (let i = 0; i < 5 && el && el !== document.body; i++, el = el.parentElement) {
-    const dataDay = (el.dataset?.day || '').trim();
-    const text = (el.textContent || '').replace(/\s+/g, ' ').trim();
-
-    let day = null;
-
-    if (/^0?(12|13|14|15|16|17)$/.test(dataDay)) {
-      day = dataDay.replace(/^0/, '');
-    } else if (text.length <= 25 && !text.includes(':')) {
-      const m = text.match(/(?:^|[^\d])0?(12|13|14|15|16|17)(?:[^\d]|$)/);
-      if (m) day = m[1];
-    }
-
-    if (day) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      const map = {
-        '12': 'day12_13.html',
-        '13': 'day12_13.html',
-        '14': 'day14.html',
-        '15': 'day15.html',
-        '16': 'day16.html',
-        '17': 'day17.html'
-      };
-      window.location.href = map[day];
-      return;
-    }
-  }
-}, true);
-</script>
 <script>
 (() => {
-  // 1. Закрываем все дни с 1 по 27 в памяти браузера
-  const all = Array.from({ length: 27 }, (_, i) => i + 1);
-  ['nika_advent_opened', 'advent_opened'].forEach((k) => {
-    try { localStorage.setItem(k, JSON.stringify(all)); } catch (e) {}
+  const REAL_KEY = 'gingerbread_advent_opened_days_v2';
+  const EXTERNAL_DAYS = {
+    8: 'day8.html',
+    9: 'day9.html',
+    10: 'day10.html',
+    11: 'day11.html',
+    12: 'day12_13.html',
+    13: 'day12_13.html',
+    14: 'day14.html',
+    15: 'day15.html',
+    16: 'day16.html',
+    17: 'days17_26.html',
+    18: 'days17_26.html',
+    19: 'days17_26.html',
+    20: 'days17_26.html',
+    21: 'days17_26.html',
+    22: 'days17_26.html',
+    23: 'days17_26.html',
+    24: 'days17_26.html',
+    25: 'days17_26.html',
+    26: 'days17_26.html',
+    27: 'day27.html',
+    28: 'day28.html',
+    29: 'day29.html',
+    30: 'day30.html',
+    31: 'day31.html'
+  };
+
+  function readOpened() {
+    try {
+      const raw = localStorage.getItem(REAL_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(arr) ? arr.filter((n) => Number.isInteger(n) && n >= 1 && n <= 31) : []);
+    } catch (e) {
+      return new Set();
+    }
+  }
+
+  function writeOpened(set) {
+    const sorted = Array.from(set).sort((a, b) => a - b);
+    try {
+      localStorage.setItem(REAL_KEY, JSON.stringify(sorted));
+    } catch (e) {}
+    return sorted;
+  }
+
+  function syncOpenedUI() {
+    const opened = readOpened();
+    document.querySelectorAll('.advent-window[data-day]').forEach((btn) => {
+      const d = Number(btn.dataset.day);
+      if (opened.has(d)) {
+        btn.classList.add('is-opened');
+        const dot = btn.querySelector('.window-status-dot');
+        if (dot) dot.textContent = '✨';
+      }
+    });
+    const door31 = document.getElementById('front-door-31');
+    if (door31 && opened.has(31)) {
+      door31.classList.add('is-opened');
+    }
+    const countEl = document.getElementById('opened-count');
+    const fillEl = document.getElementById('progress-fill');
+    if (countEl) countEl.textContent = String(opened.size);
+    if (fillEl) fillEl.style.width = Math.round((opened.size / 31) * 100) + '%';
+  }
+
+  function markDayOpened(dayNum, el) {
+    const opened = readOpened();
+    opened.add(dayNum);
+    writeOpened(opened);
+    if (el) {
+      el.classList.add('is-opened');
+      const dot = el.querySelector('.window-status-dot');
+      if (dot) dot.textContent = '✨';
+    }
+    syncOpenedUI();
+  }
+
+  let navigating = false;
+
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('.advent-window[data-day], #front-door-31, [data-day]');
+    if (!el) return;
+    const dayNum = Number(el.dataset.day);
+    if (!dayNum || !EXTERNAL_DAYS[dayNum]) return;
+
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (navigating) return;
+    navigating = true;
+
+    // 1. Засчитываем день в реальный localStorage и сразу запускаем анимацию створок/двери
+    markDayOpened(dayNum, el);
+
+    // 2. Искры при нажатии (если функция доступна)
+    if (typeof window.spawnTapBurst === 'function') {
+      const r = el.getBoundingClientRect();
+      window.spawnTapBurst(r.left + r.width / 2, r.top + r.height / 2, dayNum === 31 ? 'finale' : 'gold');
+    }
+
+    // 3. Даём проиграться анимации открытия створки (0.55с) или парадной двери №31 (0.75с) и переходим
+    const delay = dayNum === 31 ? 750 : 550;
+    const targetUrl = EXTERNAL_DAYS[dayNum];
+    setTimeout(() => {
+      navigating = false;
+      window.location.href = targetUrl;
+    }, delay);
+  }, true);
+
+  // Синхронизируем счётчик при загрузке и при возврате кнопкой «Назад» на iPhone
+  syncOpenedUI();
+  window.addEventListener('pageshow', () => {
+    navigating = false;
+    syncOpenedUI();
   });
 
-  // 2. Перехватываем клики по окошкам 17–26 и ведём на days17_26.html
-  document.addEventListener('click', (e) => {
-    const el = e.target.closest('a, button, [data-day], [onclick]');
-    if (!el) return;
-    const href = (el.getAttribute('href') || '') + ' ' + (el.getAttribute('onclick') || '');
-    const dayAttr = Number(el.dataset.day);
-    const isTargetDay = (dayAttr >= 17 && dayAttr <= 26) || /day(1[7-9]|2[0-6])(\.html)?/i.test(href);
-    if (isTargetDay) {
-      e.preventDefault();
-      e.stopPropagation();
-      window.location.href = 'days17_26.html';
-    }
-    // Дни 27–31 -> отдельные файлы day27.html ... day31.html
-    let newDay = (dayAttr >= 27 && dayAttr <= 31) ? dayAttr : 0;
-    if (!newDay) {
-      const m = href.match(/day(2[7-9]|3[0-1])(\.html)?/i);
-      if (m) newDay = Number(m[1]);
-    }
-    if (newDay >= 27 && newDay <= 31) {
-      e.preventDefault();
-      e.stopPropagation();
-      window.location.href = 'day' + newDay + '.html';
-    }
-  }, true);
-  // 3. Кнопка-домик внизу экрана
+  // Кнопка-домик внизу экрана (сдвинута чуть компактнее, чтобы не мешать кликам)
   const btn = document.createElement('a');
   btn.href = 'days17_26.html';
   btn.textContent = '🏠 Домик в Устюге (17–26 дек) →';
   btn.style.cssText = [
     'position:fixed',
     'left:50%',
-    'bottom:max(14px, env(safe-area-inset-bottom))',
+    'bottom:max(12px, env(safe-area-inset-bottom))',
     'transform:translateX(-50%)',
     'z-index:9999',
-    'padding:12px 18px',
+    'padding:11px 16px',
     'border-radius:999px',
     'background:linear-gradient(135deg,#fff0c2 0%,#e4b866 55%,#c78632 100%)',
     'color:#211408',
-    'font:800 13.5px/1 -apple-system,BlinkMacSystemFont,sans-serif',
+    'font:800 13px/1 -apple-system,BlinkMacSystemFont,sans-serif',
     'text-decoration:none',
     'white-space:nowrap',
     'border:1.5px solid rgba(255,244,210,0.8)',
-    'box-shadow:0 10px 26px rgba(0,0,0,0.55)'
+    'box-shadow:0 8px 20px rgba(0,0,0,0.48)'
   ].join(';');
   document.body.appendChild(btn);
 })();
-  const fix = document.createElement('style');
-  fix.textContent = '[data-day], a, button { cursor: pointer; touch-action: manipulation; } canvas { pointer-events: none !important; }';
-  document.head.appendChild(fix);
 </script>
 </body>
 </html>
