@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>31 декабря · Главный сюрприз</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500;1,600&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #0F1221;
+      --bg-glow: #1D223D;
+      --paper: #F5ECD9;
+      --paper-edge: #E9DEC5;
+      --frame: #C7A86B;
+      --wax: #8B2332;
+      --wax-dark: #631622;
+      --gold: #E2C07D;
+      --gold-bright: #F5D796;
+      --ink: #241C18;
+      --ink-soft: #4F4037;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100dvh;
+      background-color: var(--bg-deep);
+      background-image: radial-gradient(circle at 50% 22%, var(--bg-glow) 0%, var(--bg-deep) 68%);
+      color: var(--paper);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+      overscroll-behavior-y: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: max(16px, env(safe-area-inset-top)) 14px max(26px, env(safe-area-inset-bottom));
+      position: relative;
+    }
+
+    .page-frame {
+      position: fixed;
+      inset: 8px;
+      border: 1px solid rgba(226, 192, 125, 0.14);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .app {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 410px;
+      min-height: calc(100dvh - 42px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage {
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      opacity: 0;
+      transform: translate3d(0, 14px, 0);
+      transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stage.active { display: flex; }
+    .stage.visible { opacity: 1; transform: translate3d(0, 0, 0); }
+
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      opacity: 0.9;
+    }
+
+    .kicker svg { width: 12px; height: 12px; flex-shrink: 0; }
+
+    /* =============================================
+       STAGE 1: PROTOCOL + REAL CUT-OUT STENCIL
+    ============================================= */
+    .stencil-hint {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      color: rgba(245, 236, 217, 0.72);
+      text-align: center;
+      margin-bottom: 12px;
+      min-height: 18px;
+      line-height: 1.35;
+    }
+
+    .protocol-stage {
+      position: relative;
+      width: 100%;
+      margin-bottom: 14px;
+      transition: padding-bottom 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .protocol-card {
+      position: relative;
+      width: 100%;
+      background: linear-gradient(165deg, var(--paper) 0%, var(--paper-edge) 100%);
+      color: var(--ink);
+      border-radius: 4px;
+      padding: 20px 18px 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(199, 168, 107, 0.38);
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .double-border {
+      position: absolute;
+      inset: 6px;
+      border: 1px solid var(--frame);
+      pointer-events: none;
+    }
+
+    .double-border::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border: 1px solid rgba(199, 168, 107, 0.52);
+    }
+
+    .corner {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      pointer-events: none;
+      color: var(--frame);
+    }
+    .corner.tl { top: 4px; left: 4px; }
+    .corner.tr { top: 4px; right: 4px; transform: scaleX(-1); }
+    .corner.bl { bottom: 4px; left: 4px; transform: scaleY(-1); }
+    .corner.br { bottom: 4px; right: 4px; transform: scale(-1, -1); }
+
+    .protocol-header {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(199, 168, 107, 0.48);
+    }
+
+    .proto-code {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.16em;
+      color: var(--wax);
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .proto-title {
+      font-family: var(--font-serif);
+      font-size: 17.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+
+    .proto-body {
+      position: relative;
+      z-index: 2;
+      font-family: var(--font-serif);
+      font-size: 16.5px;
+      line-height: 1.54;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .proto-body p { margin-bottom: 7px; }
+    .proto-body p:last-child { margin-bottom: 0; }
+
+    .secret {
+      display: inline;
+      color: var(--ink);
+      font-weight: 600;
+      transition: color 0.45s ease;
+    }
+
+    .protocol-card.locked .secret {
+      color: #4A111A;
+    }
+
+    .protocol-footer {
+      position: relative;
+      z-index: 2;
+      margin-top: 12px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .proto-sign {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      letter-spacing: 0.1em;
+      color: var(--ink-soft);
+      line-height: 1.55;
+      text-transform: uppercase;
+    }
+
+    .wax-seal { width: 46px; height: 46px; flex-shrink: 0; }
+
+    /* REAL CUT-OUT STENCIL: RESTS CLEANLY BELOW THE LETTER, EXPANDS TO 1:1 ON DRAG */
+    .stencil-sheet {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 20;
+      cursor: grab;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      transform-origin: top center;
+      will-change: transform;
+      border-radius: 4px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.72);
+    }
+
+    .stencil-sheet.dragging {
+      cursor: grabbing;
+      box-shadow: 0 26px 56px rgba(0, 0, 0, 0.85);
+    }
+
+    .stencil-sheet.locked {
+      cursor: default;
+      box-shadow: 0 0 0 1px rgba(245, 215, 150, 0.65), 0 18px 46px rgba(0, 0, 0, 0.7);
+    }
+
+    .stencil-sheet svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    .stencil-grip {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      background: rgba(13, 10, 17, 0.94);
+      border: 1px solid rgba(226, 192, 125, 0.65);
+      padding: 10px 18px;
+      border-radius: 3px;
+      white-space: nowrap;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .stencil-sheet.dragging .stencil-grip,
+    .stencil-sheet.fullsize .stencil-grip,
+    .stencil-sheet.locked .stencil-grip {
+      opacity: 0;
+    }
+
+    .btn-gold {
+      margin-top: 6px;
+      appearance: none;
+      -webkit-appearance: none;
+      border: 1px solid var(--gold);
+      background: linear-gradient(180deg, rgba(226, 192, 125, 0.2) 0%, rgba(199, 168, 107, 0.09) 100%);
+      color: var(--gold-bright);
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      padding: 13px 28px;
+      border-radius: 3px;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: opacity 0.55s ease, transform 0.25s ease, background-color 0.25s ease;
+    }
+
+    .btn-gold:active {
+      transform: translate3d(0, 1px, 0) scale(0.98);
+      background: rgba(226, 192, 125, 0.28);
+    }
+
+    .btn-hidden { opacity: 0; pointer-events: none; transform: translate3d(0, 8px, 0); }
+    .btn-shown { opacity: 1; pointer-events: auto; transform: translate3d(0, 0, 0); }
+
+    /* =============================================
+       STAGE 2: ANTIQUE BRASS CRYPTEX
+    ============================================= */
+    .cryptex-card {
+      width: 100%;
+      background: linear-gradient(168deg, #161A2E 0%, #0E111E 100%);
+      border: 1px solid rgba(226, 192, 125, 0.38);
+      border-radius: 5px;
+      padding: 30px 18px 28px;
+      position: relative;
+      text-align: center;
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.62);
+    }
+
+    .riddle-text {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 20px;
+      line-height: 1.5;
+      color: var(--paper);
+      margin: 10px 0 24px;
+      font-weight: 400;
+    }
+
+    .cryptex-housing {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 14px 10px;
+      background: linear-gradient(180deg, #1a1510 0%, #0b0907 100%);
+      border: 1px solid rgba(226, 192, 125, 0.55);
+      border-radius: 6px;
+      box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.75), 0 8px 24px rgba(0, 0, 0, 0.45);
+      margin-bottom: 16px;
+    }
+
+    .cryptex-housing.shake {
+      animation: cryptexShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes cryptexShake {
+      10%, 90% { transform: translate3d(-2px, 0, 0); }
+      20%, 80% { transform: translate3d(4px, 0, 0); }
+      30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+      40%, 60% { transform: translate3d(6px, 0, 0); }
+    }
+
+    .dial { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+
+    .dial-btn {
+      width: 54px; height: 38px;
+      appearance: none; -webkit-appearance: none;
+      background: linear-gradient(180deg, #2b241c 0%, #1c1712 100%);
+      border: 1px solid rgba(226, 192, 125, 0.42);
+      border-radius: 3px; color: var(--gold); cursor: pointer;
+      touch-action: manipulation; display: flex; align-items: center; justify-content: center;
+      transition: background-color 0.16s ease, transform 0.12s ease;
+      -webkit-user-select: none; user-select: none;
+    }
+
+    .dial-btn:active { background: rgba(226, 192, 125, 0.24); transform: scale(0.94); }
+
+    .dial-window {
+      width: 54px; height: 60px; border-radius: 3px; border: 1px solid var(--gold);
+      background: linear-gradient(180deg, #2d2417 0%, #c8a45e 16%, #f2dca6 50%, #c8a45e 84%, #2d2417 100%);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .dial-digit {
+      font-family: var(--font-mono); font-size: 28px; font-weight: 600; color: var(--ink); line-height: 1;
+      transition: transform 0.13s ease, opacity 0.13s ease;
+    }
+
+    .dial-sep {
+      width: 1px; height: 54px;
+      background: linear-gradient(180deg, transparent, rgba(226, 192, 125, 0.55), transparent);
+      margin: 0 2px;
+    }
+
+    .cryptex-msg {
+      min-height: 22px; font-family: var(--font-sans); font-size: 12px; color: #e38c98;
+      letter-spacing: 0.02em; margin-bottom: 6px; opacity: 0; transition: opacity 0.3s ease;
+    }
+
+    .cryptex-msg.show { opacity: 1; }
+
+    .flash-overlay {
+      position: fixed; inset: 0;
+      background: radial-gradient(circle at center, rgba(245, 215, 150, 0.92) 0%, rgba(226, 192, 125, 0.45) 45%, transparent 78%);
+      opacity: 0; pointer-events: none; z-index: 60; transition: opacity 0.55s ease;
+    }
+    .flash-overlay.fire { opacity: 1; }
+
+    /* =============================================
+       STAGE 3: CLASSIFIED DOSSIER
+    ============================================= */
+    .dossier-card {
+      position: relative; width: 100%;
+      background: linear-gradient(170deg, #161A2D 0%, #0D101D 100%);
+      border: 1px solid rgba(226, 192, 125, 0.5); border-radius: 5px;
+      padding: 34px 22px 30px; text-align: center;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.68); overflow: hidden;
+    }
+
+    .geo-frame { position: absolute; inset: 8px; border: 1px solid rgba(226, 192, 125, 0.38); pointer-events: none; }
+    .geo-frame::before { content: ''; position: absolute; inset: 4px; border: 1px solid rgba(226, 192, 125, 0.16); }
+
+    .dossier-badge {
+      font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.22em;
+      text-transform: uppercase; color: var(--gold-bright); margin-bottom: 14px;
+    }
+
+    .dossier-divider { width: 84px; height: 12px; margin: 0 auto 20px; color: var(--gold); }
+
+    .dossier-body {
+      font-family: var(--font-serif); font-size: 19px; line-height: 1.56;
+      color: var(--paper); font-weight: 500; text-align: left; margin-bottom: 22px;
+    }
+    .dossier-body p { margin-bottom: 12px; }
+    .dossier-body p:last-child { margin-bottom: 0; }
+
+    .dossier-sign {
+      font-family: var(--font-serif); font-style: italic; font-size: 17.5px; line-height: 1.48;
+      color: var(--gold-bright); padding-top: 16px; border-top: 1px solid rgba(226, 192, 125, 0.28); text-align: center;
+    }
+
+    .back-link {
+      margin-top: 22px; font-family: var(--font-sans); font-size: 12px; letter-spacing: 0.1em;
+      text-transform: uppercase; color: rgba(226, 192, 125, 0.8); text-decoration: none;
+      padding: 10px 18px; border-bottom: 1px solid rgba(226, 192, 125, 0.28); touch-action: manipulation;
+    }
+
+    .sparks-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 3; opacity: 0; transition: opacity 0.8s ease; }
+    .sparks-layer.active { opacity: 1; }
+    .spark { position: absolute; top: -12px; width: 3px; height: 3px; border-radius: 50%; background-color: var(--gold-bright); opacity: 0; animation: sparkFall linear infinite; }
+    @keyframes sparkFall {
+      0% { transform: translate3d(0, 0, 0) scale(0.8); opacity: 0; }
+      12% { opacity: 0.85; }
+      85% { opacity: 0.5; }
+      100% { transform: translate3d(18px, 108dvh, 0) scale(0.4); opacity: 0; }
+    }
+
+    @media (max-width: 360px) {
+      .dial-btn, .dial-window { width: 46px; }
+      .dial-digit { font-size: 24px; }
+      .proto-body { font-size: 15.5px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-frame" aria-hidden="true"></div>
+  <div class="flash-overlay" id="flashOverlay" aria-hidden="true"></div>
+  <div class="sparks-layer" id="sparksLayer" aria-hidden="true"></div>
+
+  <main class="app">
+    <div class="kicker">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M8 1L9.6 6.4L15 8L9.6 9.6L8 15L6.4 9.6L1 8L6.4 6.4L8 1Z"/></svg>
+      <span>31 декабря · Главный сюрприз</span>
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M8 1L9.6 6.4L15 8L9.6 9.6L8 15L6.4 9.6L1 8L6.4 6.4L8 1Z"/></svg>
+    </div>
+
+    <!-- ЭТАП 1: ПРОТОКОЛ + НАСТОЯЩИЙ ВЫРЕЗНОЙ ТРАФАРЕТ СНИЗУ -->
+    <section class="stage active visible" id="stage1" aria-label="Официальный протокол">
+      <p class="stencil-hint" id="stencilHint">Прочитай протокол, затем перетащи трафарет снизу на письмо и совмести углы</p>
+
+      <div class="protocol-stage" id="protocolStage">
+        <article class="protocol-card" id="protocolCard">
+          <div class="double-border"></div>
+          <svg class="corner tl" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 18V2H18M2 7H7V2"/></svg>
+          <svg class="corner tr" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 18V2H18M2 7H7V2"/></svg>
+          <svg class="corner bl" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 18V2H18M2 7H7V2"/></svg>
+          <svg class="corner br" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 18V2H18M2 7H7V2"/></svg>
+
+          <header class="protocol-header">
+            <div class="proto-code">ПРОТОКОЛ №31-ДМ · ОТДЕЛ ДОСТАВКИ</div>
+            <h1 class="proto-title">Уведомление об изъятии</h1>
+          </header>
+
+          <div class="proto-body">
+            <p><span class="secret">Стоп</span>, Ника — не злись сразу, просто дочитай уведомление до конца.</p>
+            <p>Главный <span class="secret">Дед Мороз</span> проверил твой адвент и заморозил подарок на самом финише.</p>
+            <p>Сказал, что кто-то <span class="secret">врёт</span> про терпение и вечно угадывает сюрпризы за три дня.</p>
+            <p>Честно, <span class="secret">я</span> до последнего спорил со старым, но он <span class="secret">всё забрал</span> и уехал.</p>
+            <p>Короче, <span class="secret">31-го</span> можешь не искать коробку под ёлкой — там будет пусто.</p>
+            <p>Просто <span class="secret">жди</span>, развязка и главный виновник уже <span class="secret">у меня дома</span>.</p>
+          </div>
+
+          <footer class="protocol-footer">
+            <div class="proto-sign">
+              Реестр: 31.12.2026<br />
+              Статус: на удержании<br />
+              Подпись: Канцелярия
+            </div>
+            <svg class="wax-seal" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <path d="M32 4C37 4 40 7 45 7C50 7 54 11 55 16C56 21 60 25 60 31C60 37 56 41 55 46C54 51 49 55 44 56C39 57 36 60 31 60C25 60 21 56 16 55C11 54 7 49 6 44C5 39 4 36 4 31C4 25 7 21 8 16C9 11 14 7 19 6C24 5 27 4 32 4Z" fill="#8B2332"/>
+              <circle cx="32" cy="32" r="21" stroke="#631622" stroke-width="1.5"/>
+              <circle cx="32" cy="32" r="18" stroke="#E2C07D" stroke-width="0.9" stroke-opacity="0.65"/>
+              <path d="M32 19L34.4 29.6L45 32L34.4 34.4L32 45L29.6 34.4L19 32L29.6 29.6L32 19Z" stroke="#F5D796" stroke-width="1" stroke-opacity="0.85"/>
+            </svg>
+          </footer>
+        </article>
+
+        <!-- ТРАФАРЕТ ЛЕЖИТ ПОД ПИСЬМОМ (НИЧЕГО НЕ ЗАКРЫВАЕТ), ПРИ ЗАХВАТЕ РАСКРЫВАЕТСЯ В 1:1 -->
+        <div class="stencil-sheet" id="stencilSheet" aria-label="Трафарет с вырезанными окошками — перетащи на письмо">
+          <svg id="stencilSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+          <span class="stencil-grip">Трафарет · потяни на письмо ↑</span>
+        </div>
+      </div>
+
+      <button type="button" class="btn-gold btn-hidden" id="btnToCryptex">
+        <span>Взломать архив</span>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 8H13M9 4L13 8L9 12"/></svg>
+      </button>
+    </section>
+
+    <!-- ЭТАП 2: ЛАТУННЫЙ КРИПТЕКС -->
+    <section class="stage" id="stage2" aria-label="Антикварный криптекс">
+      <div class="cryptex-card">
+        <div class="geo-frame"></div>
+        <div class="proto-code" style="color: var(--gold); margin-bottom: 12px;">АРХИВ КАНЦЕЛЯРИИ · КОДОВЫЙ ЗАМОК</div>
+        <p class="riddle-text">
+          Замок откроет лишь одно число —<br />
+          день, когда всё началось,<br />
+          и месяц, в который зима стала теплее.<br />
+          Четыре цифры. Ты знаешь их без подсказок.
+        </p>
+
+        <div class="cryptex-housing" id="cryptexHousing">
+          <div class="dial" data-index="0">
+            <button type="button" class="dial-btn" data-dir="1" aria-label="Увеличить первую цифру">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 9L7 5L11 9"/></svg>
+            </button>
+            <div class="dial-window"><span class="dial-digit" id="d0">0</span></div>
+            <button type="button" class="dial-btn" data-dir="-1" aria-label="Уменьшить первую цифру">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 5L7 9L11 5"/></svg>
+            </button>
+          </div>
+
+          <div class="dial" data-index="1">
+            <button type="button" class="dial-btn" data-dir="1" aria-label="Увеличить вторую цифру">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 9L7 5L11 9"/></svg>
+            </button>
+            <div class="dial-window"><span class="dial-digit" id="d1">0</span></div>
+            <button type="button" class="dial-btn" data-dir="-1" aria-label="Уменьшить вторую цифру">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 5L7 9L11 5"/></svg>
+            </button>
+          </div>
+
+          <div class="dial-sep" aria-hidden="true"></div>
+
+          <div class="dial" data-index="2">
+            <button type="button" class="dial-btn" data-dir="1" aria-label="Увеличить третью цифру">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 9L7 5L11 9"/></svg>
+            </button>
+            <div class="dial-window"><span class="dial-digit" id="d2">0</span></div>
+            <button type="button" class="dial-btn" data-dir="-1" aria-label="Уменьшить третью цифру">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 5L7 9L11 5"/></svg>
+            </button>
+          </div>
+
+          <div class="dial" data-index="3">
+            <button type="button" class="dial-btn" data-dir="1" aria-label="Увеличить четвёртую цифру">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 9L7 5L11 9"/></svg>
+            </button>
+            <div class="dial-window"><span class="dial-digit" id="d3">0</span></div>
+            <button type="button" class="dial-btn" data-dir="-1" aria-label="Уменьшить четвёртую цифру">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 5L7 9L11 5"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="cryptex-msg" id="cryptexMsg">Механизм не поддаётся. Подумай о феврале</div>
+
+        <button type="button" class="btn-gold btn-shown" id="btnUnlock" style="margin-top: 6px;">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="5.5" cy="8" r="3"/><path d="M8.5 8H14M12 8V10.5M14 8V10"/></svg>
+          <span>Повернуть ключ</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ЭТАП 3: ЗАСЕКРЕЧЕННОЕ ДОСЬЕ -->
+    <section class="stage" id="stage3" aria-label="Досье №31">
+      <div class="dossier-card">
+        <div class="geo-frame"></div>
+        <svg class="corner tl" viewBox="0 0 20 20" fill="none" stroke="#E2C07D" stroke-width="1.1"><path d="M2 18V2H18M2 7H7V2"/></svg>
+        <svg class="corner tr" viewBox="0 0 20 20" fill="none" stroke="#E2C07D" stroke-width="1.1"><path d="M2 18V2H18M2 7H7V2"/></svg>
+        <svg class="corner bl" viewBox="0 0 20 20" fill="none" stroke="#E2C07D" stroke-width="1.1"><path d="M2 18V2H18M2 7H7V2"/></svg>
+        <svg class="corner br" viewBox="0 0 20 20" fill="none" stroke="#E2C07D" stroke-width="1.1"><path d="M2 18V2H18M2 7H7V2"/></svg>
+
+        <div class="dossier-badge">ДОСЬЕ №31 · ДОСТУП ОТКРЫТ</div>
+        <svg class="dossier-divider" viewBox="0 0 90 12" fill="none" stroke="currentColor" stroke-width="1">
+          <line x1="0" y1="6" x2="36" y2="6" stroke-opacity="0.5"/>
+          <path d="M45 1L48 6L45 11L42 6L45 1Z"/>
+          <line x1="54" y1="6" x2="90" y2="6" stroke-opacity="0.5"/>
+        </svg>
+
+        <div class="dossier-body">
+          <p>Архив взломан.</p>
+          <p>Дед Мороз действительно пытался всё испортить, но просчитался — главный сюрприз уже перехвачен и спрятан в очень неожиданном месте.</p>
+          <p>Когда придёшь ко мне в комнату — не торопись. Просто оглянись по сторонам: тебя там ждёт кое-кто, кого придётся спасать.</p>
+          <p>И поверь — то, что ты найдёшь, окажется только первой главой нашей новогодней ночи.</p>
+        </div>
+
+        <p class="dossier-sign">
+          С наступающим 2027-м, любимая Ника.<br />
+          Не пытайся угадать заранее — в этот раз не получится.
+        </p>
+      </div>
+
+      <a href="./index.html" class="back-link">← Вернуться к домику</a>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var protocolStage = document.getElementById('protocolStage');
+      var protocolCard = document.getElementById('protocolCard');
+      var stencilSheet = document.getElementById('stencilSheet');
+      var stencilSvg = document.getElementById('stencilSvg');
+      var stencilHint = document.getElementById('stencilHint');
+      var btnToCryptex = document.getElementById('btnToCryptex');
+
+      var REST_SCALE = 0.42;
+      var cardH = 380;
+      var restY = 396;
+      var curX = 0;
+      var curY = 396;
+      var curScale = REST_SCALE;
+      var dragging = false;
+      var locked = false;
+      var startX = 0;
+      var startY = 0;
+      var originX = 0;
+      var originY = 0;
+      var movedDist = 0;
+      var activePointerId = null;
+
+      function applyTransform(withTransition) {
+        stencilSheet.style.transition = withTransition
+          ? 'transform 0.34s cubic-bezier(0.22, 1, 0.36, 1)'
+          : 'none';
+        stencilSheet.style.transform =
+          'translate3d(' + curX.toFixed(1) + 'px, ' + curY.toFixed(1) + 'px, 0) scale(' + curScale + ')';
+      }
+
+      function parkBelow(withTransition) {
+        curX = 0;
+        curY = restY;
+        curScale = REST_SCALE;
+        stencilSheet.classList.remove('fullsize');
+        applyTransform(withTransition);
+      }
+
+      function buildStencilMask() {
+        var pRect = protocolCard.getBoundingClientRect();
+        var w = Math.round(pRect.width);
+        var h = Math.round(pRect.height);
+        if (w < 10 || h < 10) return;
+
+        cardH = h;
+        restY = h + 16;
+        stencilSheet.style.width = w + 'px';
+        stencilSheet.style.height = h + 'px';
+
+        var secrets = protocolCard.querySelectorAll('.secret');
+        var holeRects = [];
+        var padX = 5;
+        var padY = 2;
+
+        secrets.forEach(function (el) {
+          var rects = el.getClientRects();
+          for (var i = 0; i < rects.length; i++) {
+            var r = rects[i];
+            if (r.width < 2 || r.height < 2) continue;
+            holeRects.push({
+              x: (r.left - pRect.left - padX).toFixed(1),
+              y: (r.top - pRect.top - padY).toFixed(1),
+              w: (r.width + padX * 2).toFixed(1),
+              h: (r.height + padY * 2).toFixed(1)
+            });
+          }
+        });
+
+        var maskHoles = '';
+        var holeBorders = '';
+        for (var j = 0; j < holeRects.length; j++) {
+          var hr = holeRects[j];
+          maskHoles += '<rect x="' + hr.x + '" y="' + hr.y + '" width="' + hr.w + '" height="' + hr.h + '" rx="3" fill="black"/>';
+          holeBorders += '<rect x="' + hr.x + '" y="' + hr.y + '" width="' + hr.w + '" height="' + hr.h + '" rx="3" fill="none" stroke="#E2C07D" stroke-opacity="0.72" stroke-width="1"/>';
+        }
+
+        var svgMarkup =
+          '<defs>' +
+            '<mask id="realCutoutMask" maskUnits="userSpaceOnUse" x="0" y="0" width="' + w + '" height="' + h + '">' +
+              '<rect x="0" y="0" width="' + w + '" height="' + h + '" fill="white"/>' +
+              maskHoles +
+            '</mask>' +
+            '<linearGradient id="stencilGrad" x1="0" y1="0" x2="1" y2="1">' +
+              '<stop offset="0%" stop-color="#1A1520"/>' +
+              '<stop offset="100%" stop-color="#0D0A11"/>' +
+            '</linearGradient>' +
+          '</defs>' +
+          '<rect x="0" y="0" width="' + w + '" height="' + h + '" rx="4" fill="url(#stencilGrad)" fill-opacity="0.97" mask="url(#realCutoutMask)"/>' +
+          '<rect x="6" y="6" width="' + (w - 12) + '" height="' + (h - 12) + '" rx="2" fill="none" stroke="#E2C07D" stroke-opacity="0.45" stroke-width="1"/>' +
+          '<path d="M12 24V12H24 M' + (w - 24) + ' 12H' + (w - 12) + 'V24 M12 ' + (h - 24) + 'V' + (h - 12) + 'H24 M' + (w - 24) + ' ' + (h - 12) + 'H' + (w - 12) + 'V' + (h - 24) + '" fill="none" stroke="#F5D796" stroke-width="1.4" stroke-opacity="0.85"/>' +
+          holeBorders;
+
+        stencilSvg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+        stencilSvg.innerHTML = svgMarkup;
+
+        if (!locked && !dragging) {
+          protocolStage.style.paddingBottom = Math.round(h * REST_SCALE + 26) + 'px';
+          parkBelow(false);
+        }
+      }
+
+      function lockAligned() {
+        if (locked) return;
+        locked = true;
+        dragging = false;
+        curX = 0;
+        curY = 0;
+        curScale = 1;
+        stencilSheet.classList.remove('dragging');
+        stencilSheet.classList.add('locked', 'fullsize');
+        protocolCard.classList.add('locked');
+        protocolStage.style.paddingBottom = '10px';
+        applyTransform(true);
+        stencilHint.textContent = 'Трафарет совпал — прочитай скрытое послание в прорезях';
+
+        setTimeout(function () {
+          btnToCryptex.classList.remove('btn-hidden');
+          btnToCryptex.classList.add('btn-shown');
+        }, 1500);
+      }
+
+      function onStart(clientX, clientY) {
+        if (locked) return;
+        dragging = true;
+        originX = clientX;
+        originY = clientY;
+        movedDist = 0;
+
+        // If picked up from parked miniature state, expand to 1:1 under finger
+        if (curScale < 0.99) {
+          var pRect = protocolCard.getBoundingClientRect();
+          curScale = 1;
+          curX = 0;
+          curY = Math.max(0, (clientY - pRect.top) - cardH * 0.72);
+          stencilSheet.classList.add('fullsize');
+          applyTransform(true);
+        }
+
+        startX = clientX - curX;
+        startY = clientY - curY;
+        stencilSheet.classList.add('dragging');
+      }
+
+      function onMove(clientX, clientY) {
+        if (!dragging || locked) return;
+        movedDist = Math.max(movedDist, Math.hypot(clientX - originX, clientY - originY));
+        curX = clientX - startX;
+        curY = clientY - startY;
+
+        curX = Math.max(-130, Math.min(130, curX));
+        curY = Math.max(-80, Math.min(restY + 40, curY));
+        applyTransform(false);
+
+        if (Math.hypot(curX, curY) <= 14) {
+          lockAligned();
+        }
+      }
+
+      function onEnd() {
+        if (!dragging || locked) return;
+        dragging = false;
+        stencilSheet.classList.remove('dragging');
+
+        if (Math.hypot(curX, curY) <= 30) {
+          lockAligned();
+          return;
+        }
+
+        // If just tapped without dragging, park back neatly and remind to drag
+        if (movedDist < 12 || curY > cardH * 0.72) {
+          stencilHint.textContent = 'Зажми трафарет и потяни вверх, чтобы совместить углы с письмом';
+          parkBelow(true);
+        }
+      }
+
+      stencilSheet.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+      if (window.PointerEvent) {
+        stencilSheet.addEventListener('pointerdown', function (e) {
+          if (locked) return;
+          activePointerId = e.pointerId;
+          try { stencilSheet.setPointerCapture(e.pointerId); } catch (err) {}
+          onStart(e.clientX, e.clientY);
+        });
+        window.addEventListener('pointermove', function (e) {
+          if (!dragging || (activePointerId !== null && e.pointerId !== activePointerId)) return;
+          e.preventDefault();
+          onMove(e.clientX, e.clientY);
+        }, { passive: false });
+        window.addEventListener('pointerup', function (e) {
+          if (activePointerId !== null && e.pointerId !== activePointerId) return;
+          activePointerId = null;
+          onEnd();
+        });
+        window.addEventListener('pointercancel', function () {
+          activePointerId = null;
+          onEnd();
+        });
+      } else {
+        stencilSheet.addEventListener('touchstart', function (e) {
+          if (locked) return;
+          var t = e.touches[0];
+          if (t) onStart(t.clientX, t.clientY);
+        }, { passive: true });
+        window.addEventListener('touchmove', function (e) {
+          if (!dragging || locked) return;
+          var t = e.touches[0];
+          if (!t) return;
+          e.preventDefault();
+          onMove(t.clientX, t.clientY);
+        }, { passive: false });
+        window.addEventListener('touchend', function () { onEnd(); }, { passive: true });
+      }
+
+      buildStencilMask();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(buildStencilMask);
+      }
+      window.addEventListener('resize', buildStencilMask);
+
+      function switchStage(fromEl, toEl) {
+        fromEl.classList.remove('visible');
+        setTimeout(function () {
+          fromEl.classList.remove('active');
+          toEl.classList.add('active');
+          window.scrollTo(0, 0);
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+              toEl.classList.add('visible');
+            });
+          });
+        }, 460);
+      }
+
+      var stage1 = document.getElementById('stage1');
+      var stage2 = document.getElementById('stage2');
+      var stage3 = document.getElementById('stage3');
+
+      btnToCryptex.addEventListener('click', function () {
+        switchStage(stage1, stage2);
+      });
+
+      var digits = [0, 0, 0, 0];
+      var cryptexHousing = document.getElementById('cryptexHousing');
+      var cryptexMsg = document.getElementById('cryptexMsg');
+      var btnUnlock = document.getElementById('btnUnlock');
+      var flashOverlay = document.getElementById('flashOverlay');
+      var unlocked = false;
+
+      function stepDial(idx, dir, digitEl) {
+        if (unlocked) return;
+        digits[idx] = (digits[idx] + dir + 10) % 10;
+        digitEl.style.transform = 'translate3d(0, ' + (dir > 0 ? -6 : 6) + 'px, 0)';
+        digitEl.style.opacity = '0.35';
+        cryptexMsg.classList.remove('show');
+        setTimeout(function () {
+          digitEl.textContent = String(digits[idx]);
+          digitEl.style.transform = 'translate3d(0, 0, 0)';
+          digitEl.style.opacity = '1';
+        }, 85);
+      }
+
+      document.querySelectorAll('.dial').forEach(function (dialEl) {
+        var idx = Number(dialEl.getAttribute('data-index'));
+        var digitEl = document.getElementById('d' + idx);
+        dialEl.querySelectorAll('.dial-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            stepDial(idx, Number(btn.getAttribute('data-dir')), digitEl);
+          });
+        });
+        var winEl = dialEl.querySelector('.dial-window');
+        if (winEl) {
+          winEl.addEventListener('click', function () {
+            stepDial(idx, 1, digitEl);
+          });
+        }
+      });
+
+      btnUnlock.addEventListener('click', function () {
+        if (unlocked) return;
+        if (digits.join('') === '1402') {
+          unlocked = true;
+          cryptexMsg.classList.remove('show');
+          flashOverlay.classList.add('fire');
+          setTimeout(function () {
+            switchStage(stage2, stage3);
+            initSparks();
+          }, 260);
+          setTimeout(function () {
+            flashOverlay.classList.remove('fire');
+          }, 680);
+        } else {
+          cryptexHousing.classList.remove('shake');
+          void cryptexHousing.offsetWidth;
+          cryptexHousing.classList.add('shake');
+          cryptexMsg.classList.add('show');
+        }
+      });
+
+      var sparksBuilt = false;
+      function initSparks() {
+        var layer = document.getElementById('sparksLayer');
+        if (!sparksBuilt) {
+          sparksBuilt = true;
+          var frag = document.createDocumentFragment();
+          for (var i = 0; i < 20; i++) {
+            var s = document.createElement('span');
+            s.className = 'spark';
+            var size = 2 + (i % 3);
+            s.style.width = size + 'px';
+            s.style.height = size + 'px';
+            s.style.left = (Math.random() * 96 + 2).toFixed(1) + '%';
+            s.style.animationDuration = (6.5 + Math.random() * 6.5).toFixed(2) + 's';
+            s.style.animationDelay = (-Math.random() * 10).toFixed(2) + 's';
+            frag.appendChild(s);
+          }
+          layer.appendChild(frag);
+        }
+        layer.classList.add('active');
+      }
+    })();
+  </script>
+</body>
+</html>
